@@ -28,8 +28,9 @@ against the real tool. An agent harness calls throwline from a hook after a fail
 agent or a person can also call it by hand. It works offline, and `why` and `hook` run nothing.
 
 > Status: v0.1, not released yet. The engine, the rows and the command line work and are tested
-> on macOS and Linux, where CI replays every row. The agent hook adapters were written from each
-> vendor's documentation and have not been run on a real install. See [Measured](#measured).
+> on macOS and Linux: CI replays every row on macOS, and on Linux every row marked for any system
+> (99 of 179). The agent hook adapters were written from each vendor's documentation and have not
+> been run on a real install. See [Measured](#measured).
 
 ## What a hint looks like
 
@@ -191,8 +192,16 @@ replay: 179 rows, 179 passed, 0 skipped (pinned), 0 skipped (optional), 0 failed
 ```
 
 CI replays the rows on every push, on GitHub's `macos-latest` and `ubuntu-latest` runners. The first
-Linux run ([run 50492160004](https://github.com/ravistakumar/throwline/actions/runs/50492160004),
-then 180 rows) gave:
+fully green run on both ([run 50492994939](https://github.com/ravistakumar/throwline/actions/runs/50492994939),
+on commit 2cf8ef3) gave:
+
+```text
+macOS: replay: 179 rows, 178 passed, 0 skipped (pinned), 1 skipped (optional), 0 failed
+Linux: replay: 99 rows, 99 passed, 0 skipped (pinned), 0 skipped (optional), 0 failed
+```
+
+The run before it ([run 50492160004](https://github.com/ravistakumar/throwline/actions/runs/50492160004),
+then 180 rows) was the first on Linux:
 
 ```text
 macOS: replay: 180 rows, 179 passed, 0 skipped (pinned), 1 skipped (optional), 0 failed
@@ -200,11 +209,11 @@ Linux: FAILED: replay: 100 rows, 99 passed, 0 skipped (pinned), 0 skipped (optio
 ```
 
 Linux replays only the rows marked for any system, since the rest are for macOS. The macOS runner
-has no Docker, so `docker-no-daemon` skipped there, as its pin allows. The Linux failure was
+has no Docker, so `docker-no-daemon` skips there, as its pin allows. The Linux failure was
 `sh-pipefail`: newer dash accepts `set -o pipefail`, so its failing example did not fail. A row
 cannot yet say which version of a program it is for, so it was dropped rather than pinned.
 
-The versions of the tools in that run are listed in
+The versions of the tools in the local macOS run are listed in
 [docs/replay.md](docs/replay.md#tool-versions-the-rows-were-proved-with).
 
 Before release the rows were also run once against 448 real failures on macOS, each of which should
