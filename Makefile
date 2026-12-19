@@ -1,7 +1,8 @@
-# throwline: build, test and prove the rows. Every Go command runs with a cache under TMPDIR and the
-# local toolchain only, so it works inside a sandbox and never downloads a toolchain.
+# throwline: build, test and prove the rows. Every Go command uses the local toolchain only, so it
+# never downloads one. Go's own per-user build cache is used; inside a sandbox that cannot write it,
+# set GOCACHE to a folder of your own (never a shared one such as /tmp/gocache).
 
-GO        := GOCACHE=$${TMPDIR:-/tmp}/gocache GOTOOLCHAIN=local go
+GO        := GOTOOLCHAIN=local go
 GOOS      := $(shell $(GO) env GOOS)
 BIN       := bin/throwline
 PLATFORMS := darwin/amd64 darwin/arm64 linux/amd64 linux/arm64

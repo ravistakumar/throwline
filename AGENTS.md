@@ -25,9 +25,10 @@ bin/throwline lint hints/sed.hints                         # one file, read from
 bin/throwline replay --only sed-inplace-suffix hints/sed.hints  # one row, read from disk
 ```
 
-The Makefile runs Go with `GOCACHE` under `TMPDIR` and `GOTOOLCHAIN=local`, so it works in a
-sandbox and never downloads a toolchain. Run Go by hand the same way:
-`GOCACHE=$TMPDIR/gocache GOTOOLCHAIN=local go test ./...`.
+The Makefile runs Go with `GOTOOLCHAIN=local`, so it never downloads a toolchain, and with Go's own
+per-user build cache. In a sandbox that cannot write that cache, set `GOCACHE` to a folder only you
+can write, such as one under a per-user `TMPDIR`; never a shared path like `/tmp/gocache`. Run Go by
+hand the same way: `GOTOOLCHAIN=local go test ./...`.
 
 ## Adding or changing a row
 

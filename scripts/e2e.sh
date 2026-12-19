@@ -26,7 +26,7 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' INT TERM
 
 step "build"
-(cd "$root" && GOCACHE="${GOCACHE:-${TMPDIR:-/tmp}/gocache}" GOTOOLCHAIN="${GOTOOLCHAIN:-local}" \
+(cd "$root" && GOTOOLCHAIN="${GOTOOLCHAIN:-local}" \
 	go build -o "$tmp/bin/throwline" ./cmd/throwline)
 PATH="$tmp/bin:$PATH"
 export PATH

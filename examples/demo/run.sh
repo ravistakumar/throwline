@@ -37,7 +37,6 @@ export LC_ALL=C LANG=C
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_CEILING_DIRECTORIES="$(dirname "$work")"
 export GOTOOLCHAIN=local GOFLAGS=
-export GOCACHE="${GOCACHE:-${TMPDIR:-/tmp}/gocache}"
 unset THROWLINE_ROWS
 
 if [[ -n "${THROWLINE:-}" ]]; then
