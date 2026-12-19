@@ -192,16 +192,20 @@ replay: 179 rows, 179 passed, 0 skipped (pinned), 0 skipped (optional), 0 failed
 ```
 
 CI replays the rows on every push, on GitHub's `macos-latest` and `ubuntu-latest` runners. The first
-fully green run on both ([run 50492994939](https://github.com/ravistakumar/throwline/actions/runs/50492994939),
-on commit 2cf8ef3) gave:
+fully green run on both that also checks the demo
+([run 50493336263](https://github.com/ravistakumar/throwline/actions/runs/50493336263), on commit 21c68f1)
+gave:
 
 ```text
 macOS: replay: 179 rows, 178 passed, 0 skipped (pinned), 1 skipped (optional), 0 failed
 Linux: replay: 99 rows, 99 passed, 0 skipped (pinned), 0 skipped (optional), 0 failed
 ```
 
-The run before it ([run 50492160004](https://github.com/ravistakumar/throwline/actions/runs/50492160004),
-then 180 rows) was the first on Linux:
+On both, the demo's output matched [its transcript](examples/demo/transcript.txt) and the
+end-to-end script passed.
+
+The first run on Linux ([run 50492160004](https://github.com/ravistakumar/throwline/actions/runs/50492160004),
+then 180 rows) gave:
 
 ```text
 macOS: replay: 180 rows, 179 passed, 0 skipped (pinned), 1 skipped (optional), 0 failed
