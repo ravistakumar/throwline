@@ -2,7 +2,7 @@
 name: set-up-failure-hint-hook
 description: Installs the throwline program and adds its failure hook to the coding agent in use - Claude Code, Codex, Grok Build, Copilot CLI or an Agent Plugins client - so that every failed shell command gets one tested hint beside its error. It prints the exact change with throwline setup, shows it to the user, and saves no settings file until the user says yes. Use when the user asks to install, set up or configure throwline, to add a failure-hint hook, or says the agent keeps retrying the same failing command. Skip it when hint lines already follow failed commands, and when one hint is needed now (use fix-failed-shell-commands).
 license: Apache-2.0
-compatibility: Needs Go 1.25 or later to install the program, and write access to the agent's settings file after the user agrees. macOS and Linux. The hook itself runs offline and always exits 0.
+compatibility: Needs the throwline program, built with Go 1.25 or later (the skill installs it after a check), and write access to the agent's settings file after the user agrees. macOS and Linux. The hook itself runs offline and always exits 0.
 metadata:
   project: throwline
   version: "0.1.0"
@@ -13,20 +13,29 @@ metadata:
 The hook runs `throwline hook NAME` after a shell command fails and puts the hint into the
 agent's context, so the agent sees the fix without asking for it. Setting it up changes a settings
 file that every later session reads, so the user sees the change and says yes before anything is
-saved. Paths such as `examples/` and `docs/` are in the throwline repository.
+saved. Paths such as `examples/` and `docs/` are in the throwline repository,
+https://github.com/ravistakumar/throwline; `throwline setup` prints all you need from them.
+
+The hook needs the throwline program: this skill cannot work without it. Until the first release,
+the program is built with Go, so step 2 needs Go 1.25 or later. Without the program, the
+`fix-failed-shell-commands` skill still gives hints from its tables.
 
 1. Check what is there. `command -v throwline` prints a path when the program is installed, and
    `throwline version` prints its version. If failed commands already show a line that starts
    with `hint:`, the hook works: stop here.
-2. Install the program when `command -v throwline` printed nothing. It needs Go 1.25 or later
-   (`go version`):
+2. Install the program when `command -v throwline` printed nothing. First check for Go:
+   `command -v go` prints a path when it is installed, and `go version` must say 1.25 or later.
+   When `command -v go` prints nothing, stop here and run no `go` command; when the version is
+   older, stop too. Tell the user that the hook needs the throwline program, that it builds with
+   Go 1.25 or later, and that the `fix-failed-shell-commands` skill works without it. Install or
+   update Go only after their yes. With Go:
 
    ```sh
    go install github.com/ravistakumar/throwline/cmd/throwline@latest
    ```
 
-   In a clone of the repository, `go install ./cmd/throwline` installs the code at hand instead.
-   Both put the program in `$(go env GOPATH)/bin`, or in `$GOBIN` when that is set. If
+   It fetches the code from GitHub. In a clone of the repository, `go install ./cmd/throwline`
+   installs the code at hand instead. Both put the program in `$(go env GOPATH)/bin`, or in `$GOBIN` when that is set. If
    `command -v throwline` still prints nothing, that folder is not on PATH: tell the user, and
    change a shell profile only after their yes.
 3. Find the name of the agent you run in, in "Which agent" below.

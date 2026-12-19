@@ -5,7 +5,8 @@
   "folders": ["docs", "skills"],
   "excludeFolders": ["testdata", "internal", "cmd"],
   "rules": [
-    "Install with: go install github.com/ravistakumar/throwline/cmd/throwline@latest",
+    "Skills only, no binary: npx skills add ravistakumar/throwline. fix-failed-shell-commands then looks errors up in its tables in references/ when throwline is not on PATH; set-up-failure-hint-hook needs the program; add-failure-hint-row needs a clone and Go 1.25 or later.",
+    "Install the program with: go install github.com/ravistakumar/throwline/cmd/throwline@latest",
     "Pipe a failed command's output to throwline why --cmd 'COMMAND' --exit STATUS. Exit 0 means it printed one hint line; exit 1 means no hint and nothing printed.",
     "A hint line reads: hint: write: WHAT TO WRITE | cause: WHY [throwline ID]. Apply the write part only if it fits the command.",
     "throwline never runs, retries or changes a command, and uses no network.",

@@ -12,7 +12,7 @@ ifeq ($(GOOS),darwin)
 REPLAY_ENV := PATH=/usr/bin:/bin:/usr/sbin:/sbin:$$PATH
 endif
 
-.PHONY: build test fmt fmt-check vet lint replay gen gen-check cross check clean e2e dist links vulncheck
+.PHONY: build test fmt fmt-check vet lint replay gen gen-check cross check clean e2e dist links vulncheck demo demo-check
 
 build:
 	$(GO) build -trimpath -o $(BIN) ./cmd/throwline
@@ -62,6 +62,14 @@ dist:
 
 links:
 	sh scripts/links.sh
+
+# The demo in examples/demo, in a temporary directory (a few seconds once Go has its build cache).
+# demo-check fails when its output differs from examples/demo/transcript.txt; CI runs it.
+demo:
+	bash examples/demo/run.sh
+
+demo-check:
+	sh scripts/demo-check.sh
 
 vulncheck:
 	$(GO) run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...

@@ -61,7 +61,7 @@ Claude Code places next to the tool result.
 - Plugin: this repository is a Claude Code plugin. [.claude-plugin/plugin.json](../.claude-plugin/plugin.json)
   is the manifest, [.claude-plugin/marketplace.json](../.claude-plugin/marketplace.json) lists it,
   and [hooks/hooks.json](../hooks/hooks.json) holds the hook. The plugin also carries the skills.
-  The install lines are in the [README](../README.md#agent-plugins-and-skills).
+  The install lines are in the [README](../README.md#agent-plugins).
 - Settings: add this to `.claude/settings.json` (the project, shared), `.claude/settings.local.json`
   (only you) or `~/.claude/settings.json` (every project). If the file already has a `hooks`
   object, add the `PostToolUseFailure` entry to it.
@@ -272,7 +272,10 @@ line or nothing. `throwline setup plain` shows the form, and how to call `throwl
 They get two things instead. The skill
 [fix-failed-shell-commands](../skills/fix-failed-shell-commands/SKILL.md) tells the agent to pass a
 failed command's output to `throwline why`, or, without the program, to look the error up in a
-table. And these three lines in a project's `AGENTS.md` do the same in short:
+table that ships with the skill. It needs no binary, and
+`npx skills add ravistakumar/throwline --skill fix-failed-shell-commands` adds it; the README's
+[skills install](../README.md#the-skills-only) lists the other ways and the folder each agent
+reads. And these three lines in a project's `AGENTS.md` do the same in short:
 
 ```markdown
 ## When a shell command fails

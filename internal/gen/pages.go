@@ -108,8 +108,9 @@ func systemTable(goos, name string, rows []*row.Row) []byte {
 	b.WriteString(generatedBy("hints/*.hints"))
 	fmt.Fprintf(&b, "# Failure hints for %s\n\n", name)
 	fmt.Fprintf(&b, "Every row throwline applies on %s. Find the row whose Seen text is in the error output and whose\n", name)
-	b.WriteString("tool you ran, then do what its Write column says. `throwline show ID` prints the whole row, with\n")
-	b.WriteString("its failing and fixed examples.\n\n")
+	b.WriteString("tool you ran, then do what its Write column says. The whole row, with its failing and fixed\n")
+	b.WriteString("examples, is under its ID in the repository's docs/hints pages; if throwline is installed,\n")
+	b.WriteString("`throwline show ID` prints it.\n\n")
 	b.WriteString("| Tool | Seen | Write | Cause | Row |\n| --- | --- | --- | --- | --- |\n")
 	n := 0
 	for _, r := range rows {

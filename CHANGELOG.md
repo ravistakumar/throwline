@@ -34,5 +34,9 @@ macOS and Linux.
   tables for the `fix-failed-shell-commands` skill.
 - **Three Agent Skills:** `fix-failed-shell-commands`, `set-up-failure-hint-hook` and
   `add-failure-hint-row`.
+- **Skills without the binary:** the README leads with `npx skills add ravistakumar/throwline`, and `fix-failed-shell-commands` uses its tables first when `throwline` is not on PATH; each skill states what it needs.
 - **CI** on macOS and Linux running `make check` and `scripts/e2e.sh`, and a release workflow that
   builds archives for linux and darwin, amd64 and arm64, with `SHA256SUMS`, as a draft release.
+- **A demo** in `examples/demo` (`make demo`) and `docs/demo.gif`: macOS sed and date failures
+  (replayed), a live git failure through `throwline why` and the Claude Code hook, and the silence
+  when no row is sure. CI checks on macOS and Linux that its output still matches `transcript.txt`.

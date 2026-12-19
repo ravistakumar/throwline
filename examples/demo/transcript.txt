@@ -1,0 +1,94 @@
+
+Building throwline from this checkout
+
+Step 1: a GNU habit on macOS (replayed)
+This step replays error texts recorded from macOS's own sed and date (macOS 27.2),
+so it shows the same on every system. --os darwin tells throwline where they ran.
+On a Mac, the commands fail this way live.
+
+$ sed -i 's/a/b/' config.txt
+sed: 1: "config.txt
+": command c expects \ followed by text
+(exit 1, recorded on macOS)
+
+$ throwline why --os darwin --cmd "sed -i 's/a/b/' config.txt" --exit 1 < sed-output.txt
+hint: write: sed -i '' 's/a/b/' FILE | cause: BSD sed (macOS) reads the argument after -i as the backup suffix, so the file name was read as the script. [throwline sed-inplace-no-suffix]
+
+$ date -d yesterday +%Y-%m-%d
+date: illegal option -- d
+usage: date [-jnRu] [-I[date|hours|minutes|seconds|ns]] [-f input_fmt]
+            [ -z output_zone ] [-r filename|seconds] [-v[+|-]val[y|m|w|d|H|M|S]]
+            [[[[mm]dd]HH]MM[[cc]yy][.SS] | new_date] [+output_fmt]
+(exit 1, recorded on macOS)
+
+$ throwline why --os darwin --cmd 'date -d yesterday +%Y-%m-%d' --exit 1 < date-output.txt
+hint: write: date -v-1d +%Y-%m-%d | cause: BSD date (macOS) has no -d; -v moves the date instead: -v-1d, -v+2H, -v-1m. [throwline date-d-relative]
+
+GNU sed on Linux accepts sed -i without a suffix, so that row is for macOS only:
+
+$ throwline why --os linux --cmd "sed -i 's/a/b/' config.txt" --exit 1 < sed-output.txt
+(exit 1: no hint, nothing printed)
+
+Step 2: a failure, run live
+The agent is one folder above the repository and runs git status:
+
+$ git status
+fatal: not a git repository (or any of the parent directories): .git
+(exit 128)
+
+$ throwline why --cmd 'git status' --exit 128 < git-output.txt
+hint: write: cd into the repository, or git -C DIR ARGS; git init only for a new project | cause: No .git was found here or in any parent folder. [throwline git-not-a-repo]
+
+Step 3: the same failure through the Claude Code hook (live)
+Claude Code runs throwline hook claude after a Bash command fails and sends a
+payload on stdin. These are the fields throwline reads; Claude Code sends a few more.
+
+$ cat payload.json
+{
+  "hook_event_name": "PostToolUseFailure",
+  "tool_name": "Bash",
+  "tool_input": {"command": "git status"},
+  "error": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git"
+}
+
+$ throwline hook claude < payload.json
+{"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"hint: write: cd into the repository, or git -C DIR ARGS; git init only for a new project | cause: No .git was found here or in any parent folder. [throwline git-not-a-repo]"}}
+(exit 0)
+Claude Code puts additionalContext next to the failed command's output, so the
+agent reads the hint before its next step.
+
+Step 4: the fixed command works (live)
+The agent follows the hint:
+
+$ git -C app status --short
+?? calc.go
+?? calc_test.go
+?? go.mod
+(exit 0)
+
+Step 5: no hint unless a row is sure (live)
+A test fails. No row is sure what is wrong, so throwline stays silent.
+(Test timings are left out of the output below.)
+
+$ cd app && go test ./...
+--- FAIL: TestAdd
+    calc_test.go:7: Add(2, 2) = 5, want 4
+FAIL
+FAIL	example.com/app
+FAIL
+(exit 1)
+
+$ throwline why --cmd 'go test ./...' --exit 1 < test-output.txt
+(exit 1: no hint, nothing printed)
+
+$ throwline hook claude < payload.json
+(exit 0: no reply, and the agent goes on as before)
+
+$ echo 'not a payload' | throwline hook claude
+(exit 0: a hook never blocks or breaks the agent)
+
+What happened
+- Each hint is one line: what to write first, then why, then the row's ID.
+  throwline show ID prints the row and the scripts it was tested with.
+- The hook's reply is the same hint, in the shape Claude Code reads.
+- A failure that no row is sure about gets nothing, and a hook always exits 0.

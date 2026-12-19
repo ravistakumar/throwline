@@ -2,7 +2,7 @@
 name: add-failure-hint-row
 description: Writes a new throwline row from a real failing run - the error text as printed, its cause, what to write instead, and a failing and a fixed script - then lints and replays it until the real tool proves it, and breaks it once on purpose. Use when a shell command failed with an error throwline gives no hint for, when someone asks for a hint for an error message or wants to contribute a row, when a hint was wrong, or when throwline lint or throwline replay prints an E-ROW or E-REPLAY code. Skip it for fixing the user's own failed command (use fix-failed-shell-commands) and for errors whose message already says what to type.
 license: Apache-2.0
-compatibility: Needs the throwline program (Go 1.25 or later to build it), a POSIX shell, and the failing tool on this machine. Contributing to the repository also needs make. macOS and Linux. No network.
+compatibility: Needs a clone of the throwline repository, Go 1.25 or later and make to build the program in it, a POSIX shell, and the failing tool on this machine. macOS and Linux. No network after the clone.
 metadata:
   project: throwline
   version: "0.1.0"
@@ -14,6 +14,18 @@ A row teaches throwline one failure. It ships only when replay has run its faili
 script against the real tool on this machine, so the work is: reproduce, copy, write, replay, break.
 Paths below are relative to the throwline repository root, except `references/`, which is in this
 skill's folder. `throwline` is the program on PATH, or `bin/throwline` after `make build`.
+
+This skill needs a clone of the repository and Go 1.25 or later, even for a row you keep for
+yourself: replay runs the row with the program, and step 7 replays it against the shipped rows.
+Check before you start. `command -v go` must print a path and `go version` must say 1.25 or
+later; when it does not, stop, run no `go` or `make` command, and tell the user what is missing.
+Without a clone, and after the user agrees, get one and build the program in it:
+
+```sh
+git clone https://github.com/ravistakumar/throwline && cd throwline && make build
+```
+
+Then `bin/throwline version` prints the version, and `REPO` in step 7 is this folder.
 
 Where the row goes:
 
@@ -119,8 +131,8 @@ The steps, with the real output of a trial run on macOS:
      --skips "$REPO/replay/skips-darwin.txt" "$REPO/hints" rows
    ```
 
-   It took a minute and ended `replay: 181 rows, 181 passed, 0 skipped (pinned), 0 skipped
-   (optional), 0 failed`, exit 0. On Linux, use `skips-linux.txt` and leave out `PATH=...`. Then
+   It takes about a minute and must end `replay: N rows, N passed, 0 skipped (pinned), 0 skipped
+   (optional), 0 failed` with exit 0, where N is the shipped rows plus yours. On Linux, use `skips-linux.txt` and leave out `PATH=...`. Then
    this must print the hint that ends `[throwline cat-show-all]`:
 
    ```sh

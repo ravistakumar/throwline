@@ -71,6 +71,9 @@ jobs:
         run: make check
       - name: End to end
         run: sh scripts/e2e.sh
+      # The demo in examples/demo must still run and print exactly transcript.txt, on both systems.
+      - name: Demo transcript
+        run: make demo-check
       - name: Links in the Markdown files
         run: sh scripts/links.sh
       # The release archives, as the release workflow builds them, so GNU tar and gzip run

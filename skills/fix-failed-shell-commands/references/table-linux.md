@@ -3,8 +3,9 @@
 # Failure hints for Linux
 
 Every row throwline applies on Linux. Find the row whose Seen text is in the error output and whose
-tool you ran, then do what its Write column says. `throwline show ID` prints the whole row, with
-its failing and fixed examples.
+tool you ran, then do what its Write column says. The whole row, with its failing and fixed
+examples, is under its ID in the repository's docs/hints pages; if throwline is installed,
+`throwline show ID` prints it.
 
 | Tool | Seen | Write | Cause | Row |
 | --- | --- | --- | --- | --- |

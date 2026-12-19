@@ -25,7 +25,9 @@ sessions would be better.
 
 ## How to run them
 
-1. Install the three skills, and no other throwline files, in the agent under test.
+1. Install the three skills, and no other throwline files, in the agent under test: for example
+   `npx skills add ravistakumar/throwline` in an empty project. Note whether the `throwline`
+   program is on PATH, since `fix-failed-shell-commands` takes a different step without it.
 2. For each query, start a new session, send the query as the user's first message, and record
    whether the agent loaded the skill named by the file. Stop the session there; the eval is about
    the choice, not the work.
