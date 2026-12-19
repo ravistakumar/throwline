@@ -20,8 +20,8 @@ macOS and Linux.
   on macOS, and every row marked for any system on Linux, in CI.
 - Rows for argument-order mistakes whose messages do not say what to write: a jq filter that
   is missing or after the file, `--arg` name and value swapped, `make -f` taking a target, go and
-  git options before the command name, `go list` without `-f`, `git apply` with no patch, and on
-  macOS `openssl` without `-in` or with options after the file, `tar` without `-f`, and an awk
+  git options before the command name, `go list` without `-f`, `git apply` with no patch, `openssl`
+  without `-in`, and on macOS `openssl` with options after the file, `tar` without `-f`, and an awk
   program file without `-f`. A new file, `hints/openssl.hints`.
 - **`throwline why`** reads a failed command's output and prints the one hint that fits, or nothing.
   Exit 0 for a hint, 1 for none, 2 for a usage error. `--json` prints the row instead.

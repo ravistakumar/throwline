@@ -12,16 +12,16 @@ example against the real tool. The rows live in [hints/openssl.hints](../../hint
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| matches `(?m)^unknown option '[^-'][^']*'$` | These commands read a file only after -in; a bare file name is an unknown option. | `openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text` | [openssl-in-file](#openssl-in-file) | macOS |
+| matches `(?m)^(unknown option '[^-'][^']*'\|[a-z0-9]+: Extra option: "[^"-][^"]*")$` | These commands read a file only after -in; a bare file name is refused. | `openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text` | [openssl-in-file](#openssl-in-file) | any |
 | matches `(?m)^-[A-Za-z0-9-]+: No such file or directory$` | LibreSSL stops reading options at the first file; a later -OPTION is a file. | `openssl dgst -sha256 FILE, options first, or shasum -a 256 FILE` | [openssl-option-after-file](#openssl-option-after-file) | macOS |
 
 ## openssl-in-file
 
-Output matches the regular expression `(?m)^unknown option '[^-'][^']*'$`.
+Output matches the regular expression `(?m)^(unknown option '[^-'][^']*'|[a-z0-9]+: Extra option: "[^"-][^"]*")$`.
 
 Only when the command matches `\bopenssl\s+(x509|req|rsa|pkey|ec|enc|base64|crl|pkcs7|pkcs12|asn1parse)\b`.
 
-Cause: These commands read a file only after -in; a bare file name is an unknown option.
+Cause: These commands read a file only after -in; a bare file name is refused.
 
 Write instead:
 
@@ -29,7 +29,7 @@ Write instead:
 openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text
 ```
 
-Tool: openssl. Systems: macOS. Reference: man openssl, option -in.
+Tool: openssl. Systems: any. Reference: man openssl, option -in.
 
 Fails:
 
@@ -48,7 +48,7 @@ openssl base64 -in note.txt
 The hint line:
 
 ```text
-hint: write: openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text | cause: These commands read a file only after -in; a bare file name is an unknown option. [throwline openssl-in-file]
+hint: write: openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text | cause: These commands read a file only after -in; a bare file name is refused. [throwline openssl-in-file]
 ```
 
 

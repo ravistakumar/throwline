@@ -1,13 +1,13 @@
 # openssl: rows for failures of the openssl command. Format: see docs/rows.md.
-# macOS ships LibreSSL as openssl; Linux distributions ship OpenSSL 3, whose messages differ.
-# Each row below was replayed against /usr/bin/openssl (LibreSSL 3.3.6) on macOS.
+# macOS ships LibreSSL as /usr/bin/openssl; Homebrew, GitHub's macOS runners and Linux ship OpenSSL 3
+# or 4, whose messages differ. A row marked for any system matches both wordings.
 
 == openssl-in-file
 tool: openssl
-os: darwin
-seen-re: (?m)^unknown option '[^-'][^']*'$
+os: any
+seen-re: (?m)^(unknown option '[^-'][^']*'|[a-z0-9]+: Extra option: "[^"-][^"]*")$
 cmd-re: \bopenssl\s+(x509|req|rsa|pkey|ec|enc|base64|crl|pkcs7|pkcs12|asn1parse)\b
-cause: These commands read a file only after -in; a bare file name is an unknown option.
+cause: These commands read a file only after -in; a bare file name is refused.
 write: openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text
 ref: man openssl, option -in
 fails:

@@ -28,7 +28,7 @@ and what to write instead. The same rows are in [hints.json](../hints.json) for 
 | [make](make.md) | 4 | 4 | 3 |
 | [missing](missing.md) | 16 | 16 | 0 |
 | [node](node.md) | 8 | 8 | 8 |
-| [openssl](openssl.md) | 2 | 2 | 0 |
+| [openssl](openssl.md) | 2 | 2 | 1 |
 | [python](python.md) | 6 | 6 | 3 |
 | [sed](sed.md) | 7 | 7 | 0 |
 | [sh](sh.md) | 13 | 13 | 13 |

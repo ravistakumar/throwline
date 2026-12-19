@@ -82,6 +82,7 @@ examples, is under its ID in the repository's docs/hints pages; if throwline is 
 | node | `does not provide an export named`<br>matches `The requested module '[^']+\.[mc]?ts' does not provide an export named '[A-Z]` | `a type or interface: import type { NAME } from "./FILE.ts"; else check FILE exports it` | Node erases .ts types, so a type has no run-time export. | node-ts-type-import |
 | node | `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`<br>`is not supported in strip-only mode` | `node --experimental-transform-types FILE.ts, or use a const object for enum` | Node runs .ts files by erasing types, and this syntax needs generated code. | node-ts-syntax |
 | node | `requireStack: []`<br>command matches `\bnode\b[^;&\|]*\s--test(\s\|$)` | `node --test with no path, or a glob: node --test 'test/**/*.test.js'` | node --test treats each argument as a file or glob, not a folder. | node-test-folder |
+| openssl | matches `(?m)^(unknown option '[^-'][^']*'\|[a-z0-9]+: Extra option: "[^"-][^"]*")$`<br>command matches `\bopenssl\s+(x509\|req\|rsa\|pkey\|ec\|enc\|base64\|crl\|pkcs7\|pkcs12\|asn1parse)\b` | `openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text` | These commands read a file only after -in; a bare file name is refused. | openssl-in-file |
 | python3 | `attempted relative import with no known parent package` | `python3 -m PKG.MODULE, run from the folder above PKG` | Run by file path, a script has no parent package, so from . imports cannot resolve. | python-relative-import |
 | python3 | `Error while finding module specification for '`<br>matches `specification for '[^']*/[^']*'` | `python3 -m PKG.MODULE (dots, no .py), or python3 PATH/FILE.py to run the file` | python3 -m takes a dotted module name, not a file path. | python-m-with-path |
 | python3 | `IndentationError: unexpected indent`<br>`File "<string>", line`<br>command matches `(^\|\s)-c(\s\|$)` | `dedent the code so top-level lines start at column 0` | -c code is read like a file: top-level lines may not be indented (3.14 strips a shared indent). | python-c-indented |
@@ -116,4 +117,4 @@ examples, is under its ID in the repository's docs/hints pages; if throwline is 
 | shell | matches `(zsh\|:[0-9]+): unmatched ['"]` | `"it's", or 'it'\''s' for an apostrophe inside single quotes` | A quote was never closed; an apostrophe inside '...' ends the quote early. | zsh-unmatched-quote |
 | shell | matches `(?m):\.:[0-9]+: no such file or directory: [^/\s]+$` | `. ./FILE (add ./), or source FILE` | zsh looks up a dot-sourced name without a slash in PATH, not in the current folder. | zsh-dot-no-slash |
 
-106 rows.
+107 rows.

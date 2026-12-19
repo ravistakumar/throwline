@@ -29,7 +29,7 @@ agent or a person can also call it by hand. It works offline, and `why` and `hoo
 
 > Status: v0.1, not released yet. The engine, the rows and the command line work and are tested
 > on macOS and Linux: CI replays every row on macOS, and on Linux every row marked for any system
-> (106 of 190). The agent hook adapters were written from each vendor's documentation and have not
+> (107 of 190). The agent hook adapters were written from each vendor's documentation and have not
 > been run on a real install. See [Measured](#measured).
 
 ## What a hint looks like
