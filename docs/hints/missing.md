@@ -2,6 +2,10 @@
 
 # Hints for missing failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/missing.hints](../../hints/missing.hints).

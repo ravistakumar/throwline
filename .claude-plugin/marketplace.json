@@ -1,0 +1,14 @@
+{
+  "name": "throwline",
+  "description": "throwline: tested hints for failed shell commands",
+  "owner": { "name": "Ravi Subedi" },
+  "plugins": [
+    {
+      "name": "throwline",
+      "source": "./",
+      "description": "One short, tested hint when a coding agent's shell command fails: what to write instead, and why.",
+      "category": "developer-tools",
+      "tags": ["failed-command", "shell", "hints"]
+    }
+  ]
+}

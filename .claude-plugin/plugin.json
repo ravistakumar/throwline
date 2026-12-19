@@ -1,0 +1,11 @@
+{
+  "name": "throwline",
+  "displayName": "throwline",
+  "version": "0.1.0",
+  "description": "One short, tested hint when a coding agent's shell command fails: what to write instead, and why. Local only; it never runs or rewrites a command. The hook needs the throwline program on PATH and does nothing without it.",
+  "author": { "name": "Ravi Subedi", "url": "https://github.com/ravistakumar" },
+  "homepage": "https://github.com/ravistakumar/throwline",
+  "repository": "https://github.com/ravistakumar/throwline",
+  "license": "Apache-2.0",
+  "keywords": ["failed-command", "shell-error", "error-hint", "macos", "bsd-gnu", "agent-hooks", "agent-skills"]
+}

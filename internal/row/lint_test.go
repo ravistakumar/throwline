@@ -12,7 +12,7 @@ func TestLintDuplicateIDAcrossFiles(t *testing.T) {
 	rows, problems := Read([]File{
 		{Name: "hints/a.hints", Data: []byte(valid)},
 		{Name: "hints/b.hints", Data: []byte(valid)},
-	}, nil)
+	})
 	if len(rows) != 2 {
 		t.Fatalf("got %d rows", len(rows))
 	}
@@ -33,20 +33,20 @@ func TestLintPrivacy(t *testing.T) {
 	// e-mail address itself.
 	at := "@"
 	tests := []struct {
-		name    string
-		line    string
-		private []string
-		bad     bool
+		name string
+		line string
+		bad  bool
 	}{
-		{"mac home path", "seen: cannot open /" + "Users/someone/x", nil, true},
-		{"linux home path", "ref: see /" + "home/someone/notes", nil, true},
-		{"relative path", "seen: cannot open ./x", nil, false},
-		{"e-mail address", "ref: write to someone" + at + "mail.example.co", nil, true},
-		{"e-mail at example.com", "ref: write to someone" + at + "example.com", nil, false},
-		{"git ssh address", "not: git" + at + "github.com: Permission denied (publickey)", nil, true},
-		{"package version is no e-mail", "not: npm error left-pad@1.3.0 not found", nil, false},
-		{"user name as a word", "not: drwxr-xr-x  2 Someone  staff", []string{"someone"}, true},
-		{"user name inside a word", "not: somebody wrote it", []string{"some"}, false},
+		{"mac home path", "seen: cannot open /" + "Users/someone/x", true},
+		{"linux home path", "ref: see /" + "home/someone/notes", true},
+		{"relative path", "seen: cannot open ./x", false},
+		{"e-mail address", "ref: write to someone" + at + "mail.example.co", true},
+		{"e-mail at example.com", "ref: write to someone" + at + "example.com", false},
+		{"git ssh address", "not: git" + at + "github.com: Permission denied (publickey)", true},
+		{"package version is no e-mail", "not: npm error left-pad@1.3.0 not found", false},
+		// Lint does not know who runs it, so a word that happens to be someone's login name is
+		// fine: rows that name git, node or root must lint the same on every machine.
+		{"a login name is an ordinary word", "not: drwxr-xr-x  2 git  staff", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -55,7 +55,7 @@ func TestLintPrivacy(t *testing.T) {
 			if len(problems) != 0 {
 				t.Fatalf("parse problems: %v", problems)
 			}
-			got := Lint(rows, tt.private)
+			got := Lint(rows)
 			if tt.bad && (len(got) != 1 || got[0].Code != CodePrivate || got[0].Line != 4) {
 				t.Errorf("want one %s at line 4, got %v", CodePrivate, got)
 			}
@@ -71,7 +71,7 @@ func TestReadSortsProblemsByFileThenLine(t *testing.T) {
 	_, problems := Read([]File{
 		{Name: "z.hints", Data: []byte(bad)},
 		{Name: "a.hints", Data: []byte(strings.Replace(bad, "good-row", "other-row", 1))},
-	}, nil)
+	})
 	if len(problems) != 2 || problems[0].File != "z.hints" || problems[1].File != "a.hints" {
 		t.Errorf("problems not in file order: %v", problems)
 	}

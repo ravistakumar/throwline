@@ -2,6 +2,10 @@
 
 # Hints for python failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/python.hints](../../hints/python.hints).
@@ -11,9 +15,9 @@ example against the real tool. The rows live in [hints/python.hints](../../hints
 | `attempted relative import with no known parent package` | Run by file path, a script has no parent package, so from . imports cannot resolve. | `python3 -m PKG.MODULE, run from the folder above PKG` | [python-relative-import](#python-relative-import) | any |
 | `Error while finding module specification for '`<br>matches `specification for '[^']*/[^']*'` | python3 -m takes a dotted module name, not a file path. | `python3 -m PKG.MODULE (dots, no .py), or python3 PATH/FILE.py to run the file` | [python-m-with-path](#python-m-with-path) | any |
 | `IndentationError: unexpected indent`<br>`File "<string>", line` | -c code is read like a file: top-level lines may not be indented (3.14 strips a shared indent). | `dedent the code so top-level lines start at column 0` | [python-c-indented](#python-c-indented) | any |
-| `unsupported operand type(s) for \|:`<br>matches `for \\|: '(type\|types\.GenericAlias)' and '(type\|NoneType\|types\.GenericAlias)'` | X \| Y types need Python 3.10; this python3 is older (macOS ships 3.9). | `from __future__ import annotations at the top, or Optional[X] / Union[X, Y]` | [python-union-old](#python-union-old) | macOS |
-| matches `(cannot import name 'UTC' from 'datetime'\|module 'datetime' has no attribute 'UTC')` | datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9). | `use timezone.utc instead: from datetime import timezone` | [python-utc-old](#python-utc-old) | macOS |
-| `f-string: unmatched '['` | Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}. | `use the other quote inside the braces: f"{d['key']}"` | [python-fstring-old](#python-fstring-old) | macOS |
+| `unsupported operand type(s) for \|:`<br>matches `for \\|: '(type\|types\.GenericAlias)' and '(type\|NoneType\|types\.GenericAlias)'` | This python3 has no X \| Y between types (macOS ships 3.9). | `hints: from __future__ import annotations or Union[X, Y]; isinstance: a tuple (X, Y)` | [python-union-old](#python-union-old) | macOS |
+| matches `(cannot import name 'UTC' from 'datetime'\|module 'datetime' has no attribute 'UTC')` | This python3 has no datetime.UTC; it is older (macOS ships Python 3.9). | `use timezone.utc instead: from datetime import timezone` | [python-utc-old](#python-utc-old) | macOS |
+| `f-string: unmatched '['` | This old python3 (macOS has 3.9) ends an f-string at the next quote of its kind, even in {}. | `use the other quote inside the braces: f"{d['key']}"` | [python-fstring-old](#python-fstring-old) | macOS |
 
 ## python-relative-import
 
@@ -155,12 +159,12 @@ unsupported operand type(s) for |:
 
 Output matches the regular expression `for \|: '(type|types\.GenericAlias)' and '(type|NoneType|types\.GenericAlias)'`.
 
-Cause: X | Y types need Python 3.10; this python3 is older (macOS ships 3.9).
+Cause: This python3 has no X | Y between types (macOS ships 3.9).
 
 Write instead:
 
 ```text
-from __future__ import annotations at the top, or Optional[X] / Union[X, Y]
+hints: from __future__ import annotations or Union[X, Y]; isinstance: a tuple (X, Y)
 ```
 
 Tool: python3. Systems: macOS. Reference: https://docs.python.org/3/library/stdtypes.html#types-union.
@@ -197,7 +201,7 @@ EOF
 The hint line:
 
 ```text
-hint: write: from __future__ import annotations at the top, or Optional[X] / Union[X, Y] | cause: X | Y types need Python 3.10; this python3 is older (macOS ships 3.9). [throwline python-union-old]
+hint: write: hints: from __future__ import annotations or Union[X, Y]; isinstance: a tuple (X, Y) | cause: This python3 has no X | Y between types (macOS ships 3.9). [throwline python-union-old]
 ```
 
 
@@ -205,7 +209,7 @@ hint: write: from __future__ import annotations at the top, or Optional[X] / Uni
 
 Output matches the regular expression `(cannot import name 'UTC' from 'datetime'|module 'datetime' has no attribute 'UTC')`.
 
-Cause: datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9).
+Cause: This python3 has no datetime.UTC; it is older (macOS ships Python 3.9).
 
 Write instead:
 
@@ -238,7 +242,7 @@ EOF
 The hint line:
 
 ```text
-hint: write: use timezone.utc instead: from datetime import timezone | cause: datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9). [throwline python-utc-old]
+hint: write: use timezone.utc instead: from datetime import timezone | cause: This python3 has no datetime.UTC; it is older (macOS ships Python 3.9). [throwline python-utc-old]
 ```
 
 
@@ -250,7 +254,7 @@ Seen in the output:
 f-string: unmatched '['
 ```
 
-Cause: Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}.
+Cause: This old python3 (macOS has 3.9) ends an f-string at the next quote of its kind, even in {}.
 
 Write instead:
 
@@ -283,6 +287,6 @@ EOF
 The hint line:
 
 ```text
-hint: write: use the other quote inside the braces: f"{d['key']}" | cause: Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}. [throwline python-fstring-old]
+hint: write: use the other quote inside the braces: f"{d['key']}" | cause: This old python3 (macOS has 3.9) ends an f-string at the next quote of its kind, even in {}. [throwline python-fstring-old]
 ```
 

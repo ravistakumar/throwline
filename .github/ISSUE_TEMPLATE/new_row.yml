@@ -1,0 +1,60 @@
+name: New row
+description: A failure that has no hint yet, and what to write instead.
+labels: [new-row]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A row needs the error text from a real run, not from memory, and a fix that you have run.
+        If you can, open a pull request with the row instead (CONTRIBUTING.md, "Adding a row").
+        A failure whose message already says what to type needs no row.
+
+        Command output can hold tokens, paths and other private text. Remove them before you paste.
+  - type: textarea
+    id: fails
+    attributes:
+      label: The failing command, with any setup it needs
+      description: Commands that fail the same way in an empty folder, without network.
+      render: sh
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Its output, copied from the run
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: works
+    attributes:
+      label: The fixed command
+      description: The same setup, then the command that works. It must exit 0 without hiding errors (no `|| true`, `2>/dev/null` or `--force`).
+      render: sh
+    validations:
+      required: true
+  - type: input
+    id: cause
+    attributes:
+      label: The cause, in one sentence
+    validations:
+      required: true
+  - type: input
+    id: ref
+    attributes:
+      label: Where the cause can be checked
+      description: A man page and section, or a URL.
+  - type: input
+    id: platform
+    attributes:
+      label: System and tool version
+      description: Where you ran it, and the tool's version where it prints one.
+    validations:
+      required: true
+  - type: dropdown
+    id: pr
+    attributes:
+      label: Can you open the pull request?
+      options:
+        - "Yes, with lint and replay passing"
+        - "No, please write the row"

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Set up failure hint hook"
+  short_description: "Add the throwline failure hook"
+  default_prompt: "Install throwline and add its failure hook to this agent. Show me the change before saving it."
+policy:
+  allow_implicit_invocation: true

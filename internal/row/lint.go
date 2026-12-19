@@ -12,9 +12,10 @@ var (
 )
 
 // Lint checks rows read from one or more files as one set: every ID must be unique, and no row may
-// hold an absolute home path, an e-mail address (other than at example.com and other reserved
-// domains), or any of the private words, such as the local user name, as a whole word.
-func Lint(rows []*Row, private []string) []Problem {
+// hold an absolute home path or an e-mail address (other than at example.com and other reserved
+// domains). Lint looks only at the rows, never at the machine it runs on, so every machine gets
+// the same answer for the same rows.
+func Lint(rows []*Row) []Problem {
 	var out []Problem
 	first := make(map[string]*Row)
 	for _, r := range rows {
@@ -25,12 +26,12 @@ func Lint(rows []*Row, private []string) []Problem {
 				first[r.ID] = r
 			}
 		}
-		out = append(out, privacy(r, private)...)
+		out = append(out, privacy(r)...)
 	}
 	return out
 }
 
-func privacy(r *Row, private []string) []Problem {
+func privacy(r *Row) []Problem {
 	var out []Problem
 	for i, line := range strings.Split(r.Source, "\n") {
 		n := r.Line + i
@@ -41,11 +42,6 @@ func privacy(r *Row, private []string) []Problem {
 			if !reservedDomain(m[1]) {
 				out = append(out, ForRow(r, n, CodePrivate, fmt.Sprintf("replace the e-mail address %q with one at example.com; rows must not hold real addresses", m[0])))
 				break
-			}
-		}
-		for _, w := range private {
-			if containsWord(line, w) {
-				out = append(out, ForRow(r, n, CodePrivate, fmt.Sprintf("remove the user name %q; rows must not name a local user", w)))
 			}
 		}
 	}
@@ -65,27 +61,4 @@ func reservedDomain(domain string) bool {
 		}
 	}
 	return false
-}
-
-// containsWord reports whether w occurs in s, ignoring case, with no letter, digit or underscore on either side.
-func containsWord(s, w string) bool {
-	if w == "" {
-		return false
-	}
-	ls, lw := strings.ToLower(s), strings.ToLower(w)
-	for from := 0; ; {
-		i := strings.Index(ls[from:], lw)
-		if i < 0 {
-			return false
-		}
-		start, end := from+i, from+i+len(lw)
-		if (start == 0 || !wordByte(ls[start-1])) && (end == len(ls) || !wordByte(ls[end])) {
-			return true
-		}
-		from = start + 1
-	}
-}
-
-func wordByte(b byte) bool {
-	return b == '_' || ('a' <= b && b <= 'z') || ('A' <= b && b <= 'Z') || ('0' <= b && b <= '9')
 }

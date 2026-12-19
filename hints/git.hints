@@ -6,6 +6,7 @@
 tool: git
 os: any
 seen: not a git repository (or any of the parent directories)
+seen-re: (?m)^fatal: not a git repository \(or any of the parent directories\)
 cause: No .git was found here or in any parent folder.
 write: cd into the repository, or git -C DIR ARGS; git init only for a new project
 ref: man git, option -C
@@ -16,12 +17,13 @@ works:
     git init -q -b main proj
     git -C proj status
 not: fatal: not a git repository: 'nosuch'
+not: +fatal: not a git repository (or any of the parent directories): .git
 
 == git-add-pathspec
 tool: git
 os: any
 seen: did not match any files
-cmd-re: \badd\b
+cmd-re: \bgit\s+(-[Cc]\s+\S+\s+)*add\b
 cause: No file matches it; git reads paths from the current folder, not the repository root.
 write: use the path git status --short prints; it is relative to here
 ref: man gitglossary, pathspec
@@ -42,7 +44,7 @@ not: error: pathspec 'app.txt' did not match any file(s) known to git
 tool: git
 os: any
 seen-re: did not match any file\(s\) known to git|invalid reference:
-cmd-re: \bgit (checkout|switch) [^-]
+cmd-re: \bgit\s+(checkout|switch)\s+[^-\s.][^\s.]*(\.[0-9][^\s.]*)*\s*($|[;&|)<>]|[0-9]>)
 cause: Nothing local has that name; a branch made on the remote needs git fetch first.
 write: git fetch origin && git switch NAME (git branch -a lists names)
 ref: man git-switch, section DESCRIPTION
@@ -63,7 +65,7 @@ os: any
 seen: error: src refspec
 seen: does not match any
 cause: No local branch has that name; it may be master, or there are no commits yet.
-write: git push -u origin HEAD (pushes the current branch, whatever its name)
+write: git branch lists local names; git push -u origin NAME (or HEAD)
 ref: man git-push, section <refspec>
 fails:
     git init -q --bare r.git
@@ -80,6 +82,7 @@ works:
 tool: git
 os: any
 seen: unknown revision or path not in the working tree
+seen-re: ambiguous argument '([^H']|H[^E']|HE[^A']|HEA[^D'])
 cause: No branch, tag, commit or file has that name; the branch may be master.
 write: git branch -a lists the names (git fetch first); for a deleted file: -- FILE
 ref: man gitrevisions
@@ -92,6 +95,7 @@ works:
     git commit -q --allow-empty -m a
     git diff master
 not: fatal: your current branch 'main' does not have any commits yet
+not: fatal: ambiguous argument 'HEAD~1': unknown revision or path not in the working tree.
 
 == git-identity
 tool: git
@@ -185,9 +189,11 @@ works:
 tool: git
 os: any
 seen: refusing to merge unrelated histories
-cause: The two branches share no commit; often git init was used instead of git clone.
-write: check git remote -v, then git rebase origin/BRANCH
+seen-re: (?m)^fatal: refusing to merge unrelated histories
+cause: The histories share no commit, often from git init instead of git clone.
+write: check git remote -v; ask the user before git rebase origin/BRANCH
 ref: man git-merge, option --allow-unrelated-histories
+ref: man git-rebase
 fails:
     git init -q -b main a && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a
     git init -q -b main b && cd b && git config user.name example && git config user.email example
@@ -200,6 +206,7 @@ works:
     printf 'b\n' > README && git add README && git commit -q -m b
     git remote add origin ../a && git fetch -q origin
     git rebase origin/main
+not: +fatal: refusing to merge unrelated histories
 
 == git-unmerged
 tool: git
@@ -323,7 +330,7 @@ tool: git
 os: any
 seen: exists; cannot create 'refs/heads/
 cause: A branch cannot be named like a folder of another: feature and feature/x clash.
-write: use NAME-x instead of NAME/x, or rename the old branch: git branch -m
+write: use NAME-x instead of NAME/x; ask the user before renaming the old one
 ref: man git-branch, option -m
 fails:
     git init -q -b main . && git config user.name example && git config user.email example

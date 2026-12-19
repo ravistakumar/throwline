@@ -2,6 +2,10 @@
 
 # Hints for jq failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/jq.hints](../../hints/jq.hints).
@@ -175,6 +179,8 @@ hint: write: check the raw input with head -c 300 FILE; fetch with curl -fsS URL
 ## jq-bare-word
 
 Output matches the regular expression `error: [A-Za-z_][A-Za-z0-9_]*/0 is not defined`.
+
+Only when the command matches `\.[A-Za-z_][A-Za-z0-9_]*-[A-Za-z_]|\bjq\s+(-\S+\s+)*"`.
 
 Cause: jq took a bare word for a function: a string lost its quotes, or a key has a dash.
 

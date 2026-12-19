@@ -9,8 +9,8 @@
 tool: go
 os: any
 seen: go.mod file not found in current directory or any parent directory; see
-cause: Go finds the module by looking for go.mod here and in parent folders, and found none.
-write: cd to the folder with go.mod, or run go mod init example.com/NAME
+cause: Go looks for go.mod here and in parent folders, and found none.
+write: cd to the folder with go.mod; go mod init example.com/NAME only for a new project
 ref: go help go.mod
 fails:
     export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
@@ -117,8 +117,8 @@ not: example.com/m: no non-test Go files in m
 tool: go
 os: any
 seen: build constraints exclude all Go files in
-cause: Every .go file there has a build constraint that this build does not meet.
-write: go build -tags NAME . (or set GOOS), as the //go:build lines ask
+cause: Each .go file there has a build constraint this build misses.
+write: meet the //go:build lines: go build -tags NAME ., or GOOS, GOARCH or CGO_ENABLED=1
 ref: go help buildconstraint
 fails:
     export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
@@ -138,7 +138,7 @@ tool: go
 os: any
 seen: # command-line-arguments
 seen: undefined:
-cmd-re: \.go(\s|$)
+cmd-re: [\w-]\.go(\s|$)
 cause: Given .go files, Go compiles only those, not the rest of the package.
 write: go run . (or go build ., go test .): name the folder, not .go files
 ref: go help packages
@@ -209,7 +209,7 @@ os: any
 seen: found packages
 seen-re: found packages \w+ \([^)]+\) and \w+ \([^)]+\) in
 cause: All non-test .go files in one folder must declare the same package name.
-write: move the other package's files to their own folder (./NAME/) and import it
+write: fix the package line, or move the other package into its own folder ./NAME/
 ref: go help packages, section Package names
 fails:
     export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local

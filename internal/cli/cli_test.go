@@ -115,8 +115,20 @@ func TestExitStatuses(t *testing.T) {
 		{"gen", "", []string{"gen", "--out", gen}, 0},
 		{"gen --check of a stale folder", "", []string{"gen", "--out", empty, "--check"}, 1},
 		{"setup plain", "", []string{"setup", "plain"}, 0},
+		{"setup claude", "", []string{"setup", "claude"}, 0},
+		{"setup codex", "", []string{"setup", "codex"}, 0},
+		{"setup grok-build", "", []string{"setup", "grok-build"}, 0},
+		{"setup cursor", "", []string{"setup", "cursor"}, 0},
+		{"setup copilot", "", []string{"setup", "copilot"}, 0},
+		{"setup agent-plugins", "", []string{"setup", "agent-plugins"}, 0},
 		{"setup an unknown agent", "", []string{"setup", "no-such-agent"}, 2},
 		{"setup without an agent", "", []string{"setup"}, 2},
+		{"setup with two agents", "", []string{"setup", "claude", "codex"}, 2},
+		{"hook claude with bad JSON", "{", []string{"hook", "claude"}, 0},
+		{"hook codex with bad JSON", "{", []string{"hook", "codex"}, 0},
+		{"hook grok-build with bad JSON", "{", []string{"hook", "grok-build"}, 0},
+		{"hook copilot with bad JSON", "{", []string{"hook", "copilot"}, 0},
+		{"hook agent-plugins with bad JSON", "{", []string{"hook", "agent-plugins"}, 0},
 		{"version", "", []string{"version"}, 0},
 		{"help", "", []string{"help"}, 0},
 		{"why -h", "", []string{"why", "-h"}, 0},
@@ -231,6 +243,11 @@ func TestLintOutput(t *testing.T) {
 	if lastLine(r.stdout) != "lint: 2 rows in 2 files, 0 problems" {
 		t.Errorf("last line %q", lastLine(r.stdout))
 	}
+	// One of each is written in the singular.
+	r = run(t, "", "lint", "../../testdata/must-fail/over-budget.hints")
+	if lastLine(r.stdout) != "FAILED: lint: 1 row in 1 file, 1 problem" {
+		t.Errorf("last line %q", lastLine(r.stdout))
+	}
 }
 
 func TestReplayWithOptionalPins(t *testing.T) {
@@ -326,6 +343,69 @@ func TestHookPlain(t *testing.T) {
 	r := run(t, `{"command":"cat missing.txt","output":"cat: missing.txt: No such file or directory","exit":1}`, "hook", "plain")
 	if r.stdout != controlHint+"\n" {
 		t.Errorf("stdout %q, stderr %q", r.stdout, r.stderr)
+	}
+}
+
+// agents are the names throwline setup and throwline hook take, other than plain.
+var agents = []string{"claude", "codex", "grok-build", "cursor", "copilot", "agent-plugins"}
+
+// TestSetupEveryAgent: setup prints the config and the file it belongs in, says it edited nothing,
+// and writes no file, in the working folder or in HOME.
+func TestSetupEveryAgent(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	env := map[string]string{"HOME": dir, "TMPDIR": dir}
+	for _, agent := range append(agents, "plain") {
+		r := runEnv(t, "", env, "setup", agent)
+		if r.code != 0 || r.stderr != "" || !strings.HasSuffix(r.stdout, "Nothing was edited.\n") {
+			t.Errorf("setup %s: exit %d, stderr %q, stdout ends %q", agent, r.code, r.stderr, lastLine(r.stdout))
+		}
+		if !strings.Contains(r.stdout, "throwline hook ") {
+			t.Errorf("setup %s does not show the hook command", agent)
+		}
+		if agent != "plain" && !strings.Contains(r.stdout, ".json") {
+			t.Errorf("setup %s does not name the file the config belongs in", agent)
+		}
+	}
+	if left, _ := os.ReadDir(dir); len(left) != 0 {
+		t.Errorf("setup wrote %d files", len(left))
+	}
+	r := run(t, "", "setup", "nosuch")
+	for _, agent := range append(agents, "plain") {
+		if !strings.Contains(r.stderr, agent) {
+			t.Errorf("the refusal of an unknown agent does not list %s: %q", agent, r.stderr)
+		}
+	}
+}
+
+// TestHookEveryAgent sends each agent's failure payload for the control cat row through the whole
+// command line, and checks that the reply holds the hint and that hook writes no file (P5).
+func TestHookEveryAgent(t *testing.T) {
+	out := `"` + strings.TrimSpace(catOutput) + `"`
+	payloads := map[string]string{
+		"claude":        `{"hook_event_name":"PostToolUseFailure","tool_name":"Bash","tool_input":{"command":"cat missing.txt"},"error":"Exit code 1\n` + strings.TrimSpace(catOutput) + `"}`,
+		"codex":         `{"hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"cat missing.txt"},"tool_response":{"exit_code":1,"output":` + out + `}}`,
+		"grok-build":    `{"hook_event_name":"postToolUseFailure","tool_name":"Shell","tool_input":{"command":"cat missing.txt"},"error_message":` + out + `,"failure_type":"error"}`,
+		"copilot":       `{"toolName":"bash","toolArgs":{"command":"cat missing.txt"},"error":` + out + `}`,
+		"agent-plugins": `{"tool_profile":{"name":"shell","input":{"command":"cat missing.txt"},"result":{"output":` + out + `,"exit_code":1}}}`,
+	}
+	payloads["cursor"] = payloads["grok-build"]
+	dir := t.TempDir()
+	t.Chdir(dir)
+	env := map[string]string{"HOME": dir, "TMPDIR": dir}
+	for _, agent := range agents {
+		r := runEnv(t, payloads[agent], env, "hook", agent)
+		if r.code != 0 || r.stderr != "" || !json.Valid([]byte(r.stdout)) || !strings.Contains(r.stdout, controlHint) {
+			t.Errorf("hook %s: exit %d, stdout %q, stderr %q", agent, r.code, r.stdout, r.stderr)
+		}
+		// The same payload with exit status 0, or with no row that fits, prints nothing.
+		quiet := strings.NewReplacer("Exit code 1", "Exit code 0", `"exit_code":1`, `"exit_code":0`, "No such file", "Is a directory").Replace(payloads[agent])
+		if r := runEnv(t, quiet, env, "hook", agent); r.code != 0 || r.all != "" {
+			t.Errorf("hook %s with nothing to say: exit %d, printed %q", agent, r.code, r.all)
+		}
+	}
+	if left, _ := os.ReadDir(dir); len(left) != 0 {
+		t.Errorf("hook wrote %d files", len(left))
 	}
 }
 

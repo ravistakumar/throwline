@@ -6,7 +6,7 @@
 tool: date
 os: darwin
 seen: date: illegal option --
-cmd-re: (^|\s)(-d|--date)(\s+|=)?['"]?@[0-9]
+cmd-re: (^|\s)(-d|--date)(\s+|=)?['"]?@[0-9$]
 cause: BSD date (macOS) has no -d; -r takes seconds since the epoch.
 write: date -r SECONDS '+%Y-%m-%d %H:%M:%S'
 ref: man date, option -r
@@ -21,7 +21,7 @@ tool: date
 os: darwin
 seen: date: illegal option --
 cmd-re: (^|\s)(-d|--date)
-cmd-re: (?i)(yesterday|tomorrow|ago|[0-9]+\s*(sec|min|hour|day|week|month|year))
+cmd-re: (?i)(yesterday|tomorrow|ago|\b(next|last)\s+[a-z]|[0-9]+\s*(sec|min|hour|day|week|month|year))
 cause: BSD date (macOS) has no -d; -v moves the date instead: -v-1d, -v+2H, -v-1m.
 write: date -v-1d +%Y-%m-%d
 ref: man date, option -v

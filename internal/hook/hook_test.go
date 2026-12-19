@@ -11,16 +11,21 @@ import (
 	"github.com/ravistakumar/throwline/internal/row"
 )
 
-// useControlRows makes Hint answer from the control row in testdata, for the length of the test.
+// useControlRows makes Hint answer from the control rows in testdata (a cat row for any system and
+// a copy of the sed row for macOS), for the length of the test.
 func useControlRows(t *testing.T) {
 	t.Helper()
-	data, err := os.ReadFile("../../testdata/control/control.hints")
-	if err != nil {
-		t.Fatal(err)
-	}
-	rows, problems := row.Parse("control.hints", data)
-	if len(problems) != 0 {
-		t.Fatal(problems)
+	var rows []*row.Row
+	for _, name := range []string{"control.hints", "sed-darwin.hints"} {
+		data, err := os.ReadFile("../../testdata/control/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parsed, problems := row.Parse(name, data)
+		if len(problems) != 0 {
+			t.Fatal(problems)
+		}
+		rows = append(rows, parsed...)
 	}
 	old := hinter
 	t.Cleanup(func() { hinter = old })
@@ -33,8 +38,12 @@ func useControlRows(t *testing.T) {
 }
 
 func run(name, payload string) (stdout, stderr string) {
+	return runOn("linux", name, payload)
+}
+
+func runOn(goos, name, payload string) (stdout, stderr string) {
 	var out, errOut bytes.Buffer
-	Run(name, strings.NewReader(payload), &out, &errOut, "linux")
+	Run(name, strings.NewReader(payload), &out, &errOut, goos)
 	return out.String(), errOut.String()
 }
 
@@ -51,6 +60,17 @@ func TestPlain(t *testing.T) {
 		{"no row fits", `{"command": "cat missing.txt", "output": "cat: x: Is a directory", "exit": 1}`, ""},
 		{"not JSON", `cat: missing.txt: No such file or directory`, ""},
 		{"wrong type", `{"command": 7, "output": ` + output + `, "exit": 1}`, ""},
+		// Exit 0 in each accepted form gives no hint; an exit that cannot be read leaves the
+		// status unknown, so the hint comes from the text alone.
+		{"exit 1.0", `{"command": "cat missing.txt", "output": ` + output + `, "exit": 1.0}`, hint},
+		{"exit as a string", `{"command": "cat missing.txt", "output": ` + output + `, "exit": "1"}`, hint},
+		{"exit 0.0", `{"command": "cat missing.txt", "output": ` + output + `, "exit": 0.0}`, ""},
+		{"exit 0 as a string", `{"command": "cat missing.txt", "output": ` + output + `, "exit": "0"}`, ""},
+		{"exit 0.5 is unknown, not 0", `{"command": "cat missing.txt", "output": ` + output + `, "exit": 0.5}`, hint},
+		{"exit null is unknown, not 0", `{"command": "cat missing.txt", "output": ` + output + `, "exit": null}`, hint},
+		{"exit true is unknown", `{"command": "cat missing.txt", "output": ` + output + `, "exit": true}`, hint},
+		{"exit as words is unknown", `{"command": "cat missing.txt", "output": ` + output + `, "exit": "zero"}`, hint},
+		{"exit as an object is unknown", `{"command": "cat missing.txt", "output": ` + output + `, "exit": {"code": 0}}`, hint},
 		{"empty", ``, ""},
 	}
 	for _, tt := range tests {

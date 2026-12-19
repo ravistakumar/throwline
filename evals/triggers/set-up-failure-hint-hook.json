@@ -1,0 +1,22 @@
+[
+  {"query": "install throwline and hook it into Claude Code", "should_trigger": true},
+  {"query": "set up the throwline failure hook for Codex", "should_trigger": true},
+  {"query": "configure throwline for the Cursor agent window", "should_trigger": true},
+  {"query": "the agent keeps retrying the same broken shell command. I want it to get a hint after every failure without asking", "should_trigger": true},
+  {"query": "add a PostToolUseFailure hook that runs throwline", "should_trigger": true},
+  {"query": "go install throwline and wire up the Copilot CLI hook", "should_trigger": true},
+  {"query": "how do I get throwline hints to appear on their own instead of running throwline why each time?", "should_trigger": true},
+  {"query": "set up failure hints for this repository so everyone on the team gets them", "should_trigger": true},
+  {"query": "throwline setup claude printed some JSON. please add it to my settings", "should_trigger": true},
+  {"query": "I installed the throwline plugin but no hint shows after a failed command. can you check the hook?", "should_trigger": true},
+  {"query": "sed says invalid command code. what do I write instead?", "should_trigger": false},
+  {"query": "write a new throwline row for mktemp --suffix on macOS", "should_trigger": false},
+  {"query": "add a git pre-commit hook that runs gofmt", "should_trigger": false},
+  {"query": "set up a GitHub Actions workflow that runs make check on every push", "should_trigger": false},
+  {"query": "configure Claude Code to allow npm test without asking each time", "should_trigger": false},
+  {"query": "install jq on my mac", "should_trigger": false},
+  {"query": "add a PostToolUse hook that formats files after every edit", "should_trigger": false},
+  {"query": "what exit status does throwline why give when there is no hint?", "should_trigger": false},
+  {"query": "set up a git hook that blocks commits containing secrets", "should_trigger": false},
+  {"query": "my shell command failed with command not found: gsed", "should_trigger": false}
+]

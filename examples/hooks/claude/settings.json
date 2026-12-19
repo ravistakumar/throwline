@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v throwline >/dev/null 2>&1 || exit 0; exec throwline hook claude",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

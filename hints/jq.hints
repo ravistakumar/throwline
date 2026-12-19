@@ -62,6 +62,7 @@ not: jq: parse error: Expected another key-value pair at line 1, column 8
 tool: jq
 os: any
 seen-re: error: [A-Za-z_][A-Za-z0-9_]*/0 is not defined
+cmd-re: \.[A-Za-z_][A-Za-z0-9_]*-[A-Za-z_]|\bjq\s+(-\S+\s+)*"
 cause: jq took a bare word for a function: a string lost its quotes, or a key has a dash.
 write: single-quote the filter: jq '.["a-b"] | select(.k == "v")' FILE
 ref: man jq, section Object Identifier-Index

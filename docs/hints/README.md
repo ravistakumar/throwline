@@ -2,6 +2,10 @@
 
 # Failure hints by tool
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 Each page lists the failures throwline knows for one tool: the text seen in the output, the cause,
 and what to write instead. The same rows are in [hints.json](../hints.json) for programs.
 
@@ -14,7 +18,7 @@ and what to write instead. The same rows are in [hints.json](../hints.json) for 
 | [coreutils](coreutils.md) | 9 | 9 | 0 |
 | [curl](curl.md) | 3 | 3 | 0 |
 | [date](date.md) | 4 | 4 | 0 |
-| [docker](docker.md) | 2 | 2 | 1 |
+| [docker](docker.md) | 1 | 1 | 1 |
 | [exec](exec.md) | 7 | 7 | 4 |
 | [find](find.md) | 6 | 6 | 0 |
 | [git](git.md) | 25 | 25 | 25 |
@@ -35,4 +39,4 @@ and what to write instead. The same rows are in [hints.json](../hints.json) for 
 | [xargs](xargs.md) | 3 | 3 | 0 |
 | [zsh](zsh.md) | 13 | 13 | 13 |
 
-181 rows in all.
+180 rows in all.

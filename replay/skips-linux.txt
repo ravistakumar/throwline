@@ -3,3 +3,4 @@
 # "? ID<TAB>reason" means the row may be skipped: it runs where its programs are found and skips
 # without error where they are not (for example docker, present on one Mac and absent on another).
 # Replay fails when a row is skipped without a line here.
+? docker-no-daemon	docker is not installed on every Linux machine; it replays where the docker CLI is found

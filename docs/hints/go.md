@@ -2,22 +2,26 @@
 
 # Hints for go failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/go.hints](../../hints/go.hints).
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| `go.mod file not found in current directory or any parent directory; see` | Go finds the module by looking for go.mod here and in parent folders, and found none. | `cd to the folder with go.mod, or run go mod init example.com/NAME` | [go-no-go-mod](#go-no-go-mod) | any |
+| `go.mod file not found in current directory or any parent directory; see` | Go looks for go.mod here and in parent folders, and found none. | `cd to the folder with go.mod; go mod init example.com/NAME only for a new project` | [go-no-go-mod](#go-no-go-mod) | any |
 | `does not contain main module or its selected dependencies` | Go matches ./... only inside the current module; that code is under another go.mod. | `cd DIR && go test ./... where DIR holds the go.mod for that code` | [go-other-module](#go-other-module) | any |
 | `does not contain package`<br>matches `main module \([^)]+\) does not contain package` | That folder has its own go.mod, so its packages form a separate module. | `cd DIR && go build . (DIR is the folder with its own go.mod)` | [go-nested-module](#go-nested-module) | any |
 | `is not in std` | Without ./ Go reads a path as an import path, and dotless ones mean the standard library. | `go build ./cmd/NAME (start folder paths with ./)` | [go-path-needs-dot-slash](#go-path-needs-dot-slash) | any |
 | `no Go files in` | The folder named (the current one when none is named) holds no .go files; ./... also takes every folder below. | `go build ./... (or go build ./cmd/NAME)` | [go-no-go-files](#go-no-go-files) | any |
-| `build constraints exclude all Go files in` | Every .go file there has a build constraint that this build does not meet. | `go build -tags NAME . (or set GOOS), as the //go:build lines ask` | [go-build-constraints](#go-build-constraints) | any |
+| `build constraints exclude all Go files in` | Each .go file there has a build constraint this build misses. | `meet the //go:build lines: go build -tags NAME ., or GOOS, GOARCH or CGO_ENABLED=1` | [go-build-constraints](#go-build-constraints) | any |
 | `# command-line-arguments`<br>`undefined:` | Given .go files, Go compiles only those, not the rest of the package. | `go run . (or go build ., go test .): name the folder, not .go files` | [go-files-not-package](#go-files-not-package) | any |
 | `matches multiple packages` | go run builds and runs exactly one main package. | `go run ./cmd/NAME (one main package)` | [go-run-several-packages](#go-run-several-packages) | any |
 | `cannot write multiple packages to non-directory` | With several packages, -o must name a folder: one that exists or ends in a slash. | `go build -o bin/ ./... (end the -o path with a slash)` | [go-build-o-not-folder](#go-build-o-not-folder) | any |
-| `found packages`<br>matches `found packages \w+ \([^)]+\) and \w+ \([^)]+\) in` | All non-test .go files in one folder must declare the same package name. | `move the other package's files to their own folder (./NAME/) and import it` | [go-two-packages](#go-two-packages) | any |
+| `found packages`<br>matches `found packages \w+ \([^)]+\) and \w+ \([^)]+\) in` | All non-test .go files in one folder must declare the same package name. | `fix the package line, or move the other package into its own folder ./NAME/` | [go-two-packages](#go-two-packages) | any |
 | `main redeclared in this block` | All .go files in a folder form one package, so two files with func main clash. | `put each program in its own folder: cmd/NAME/main.go` | [go-main-redeclared](#go-main-redeclared) | any |
 | `is not a main package` | go run needs package main with func main, and this folder is a library package. | `go run ./cmd/NAME for a program; go test ./... for a library` | [go-run-not-main](#go-run-not-main) | any |
 
@@ -29,12 +33,12 @@ Seen in the output:
 go.mod file not found in current directory or any parent directory; see
 ```
 
-Cause: Go finds the module by looking for go.mod here and in parent folders, and found none.
+Cause: Go looks for go.mod here and in parent folders, and found none.
 
 Write instead:
 
 ```text
-cd to the folder with go.mod, or run go mod init example.com/NAME
+cd to the folder with go.mod; go mod init example.com/NAME only for a new project
 ```
 
 Tool: go. Systems: any. Reference: go help go.mod.
@@ -61,7 +65,7 @@ go build .
 The hint line:
 
 ```text
-hint: write: cd to the folder with go.mod, or run go mod init example.com/NAME | cause: Go finds the module by looking for go.mod here and in parent folders, and found none. [throwline go-no-go-mod]
+hint: write: cd to the folder with go.mod; go mod init example.com/NAME only for a new project | cause: Go looks for go.mod here and in parent folders, and found none. [throwline go-no-go-mod]
 ```
 
 
@@ -261,12 +265,12 @@ Seen in the output:
 build constraints exclude all Go files in
 ```
 
-Cause: Every .go file there has a build constraint that this build does not meet.
+Cause: Each .go file there has a build constraint this build misses.
 
 Write instead:
 
 ```text
-go build -tags NAME . (or set GOOS), as the //go:build lines ask
+meet the //go:build lines: go build -tags NAME ., or GOOS, GOARCH or CGO_ENABLED=1
 ```
 
 Tool: go. Systems: any. Reference: go help buildconstraint.
@@ -294,7 +298,7 @@ go build -tags integration .
 The hint line:
 
 ```text
-hint: write: go build -tags NAME . (or set GOOS), as the //go:build lines ask | cause: Every .go file there has a build constraint that this build does not meet. [throwline go-build-constraints]
+hint: write: meet the //go:build lines: go build -tags NAME ., or GOOS, GOARCH or CGO_ENABLED=1 | cause: Each .go file there has a build constraint this build misses. [throwline go-build-constraints]
 ```
 
 
@@ -307,7 +311,7 @@ Seen in the output:
 undefined:
 ```
 
-Only when the command matches `\.go(\s|$)`.
+Only when the command matches `[\w-]\.go(\s|$)`.
 
 Cause: Given .go files, Go compiles only those, not the rest of the package.
 
@@ -459,7 +463,7 @@ Cause: All non-test .go files in one folder must declare the same package name.
 Write instead:
 
 ```text
-move the other package's files to their own folder (./NAME/) and import it
+fix the package line, or move the other package into its own folder ./NAME/
 ```
 
 Tool: go. Systems: any. Reference: go help packages, section Package names.
@@ -489,7 +493,7 @@ go build ./...
 The hint line:
 
 ```text
-hint: write: move the other package's files to their own folder (./NAME/) and import it | cause: All non-test .go files in one folder must declare the same package name. [throwline go-two-packages]
+hint: write: fix the package line, or move the other package into its own folder ./NAME/ | cause: All non-test .go files in one folder must declare the same package name. [throwline go-two-packages]
 ```
 
 

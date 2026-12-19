@@ -2,6 +2,10 @@
 
 # Hints for tar failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/tar.hints](../../hints/tar.hints).
@@ -10,7 +14,7 @@ example against the real tool. The rows live in [hints/tar.hints](../../hints/ta
 | --- | --- | --- | --- | --- |
 | `Option --wildcards`<br>`is not supported` | bsdtar (macOS tar) has no --wildcards; it already matches member names as shell patterns. | `tar -xf ARCHIVE '*.txt'` | [tar-wildcards](#tar-wildcards) | macOS |
 | `Option --transform`<br>`is not supported` | bsdtar (macOS tar) has no --transform; -s '/OLD/NEW/' renames members as they are read or written. | `tar -xf ARCHIVE -s '/^OLD/NEW/'` | [tar-transform](#tar-transform) | macOS |
-| `Error opening archive: Unrecognized archive format` | bsdtar (macOS tar) found no archive format it knows in the file. | `file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL)` | [tar-not-an-archive](#tar-not-an-archive) | macOS |
+| `Error opening archive: Unrecognized archive format` | bsdtar (macOS tar) found no archive format it knows in the file. | `file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL` | [tar-not-an-archive](#tar-not-an-archive) | macOS |
 
 ## tar-wildcards
 
@@ -113,7 +117,7 @@ Cause: bsdtar (macOS tar) found no archive format it knows in the file.
 Write instead:
 
 ```text
-file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL)
+file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL
 ```
 
 Tool: tar. Systems: macOS. Reference: man tar; man file; man curl, option -f.
@@ -135,6 +139,6 @@ file x.tar.gz
 The hint line:
 
 ```text
-hint: write: file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL) | cause: bsdtar (macOS tar) found no archive format it knows in the file. [throwline tar-not-an-archive]
+hint: write: file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL | cause: bsdtar (macOS tar) found no archive format it knows in the file. [throwline tar-not-an-archive]
 ```
 

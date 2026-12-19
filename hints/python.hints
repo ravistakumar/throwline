@@ -65,8 +65,8 @@ tool: python3
 os: darwin
 seen: unsupported operand type(s) for |:
 seen-re: for \|: '(type|types\.GenericAlias)' and '(type|NoneType|types\.GenericAlias)'
-cause: X | Y types need Python 3.10; this python3 is older (macOS ships 3.9).
-write: from __future__ import annotations at the top, or Optional[X] / Union[X, Y]
+cause: This python3 has no X | Y between types (macOS ships 3.9).
+write: hints: from __future__ import annotations or Union[X, Y]; isinstance: a tuple (X, Y)
 ref: https://docs.python.org/3/library/stdtypes.html#types-union
 fails:
     cat > a.py <<'EOF'
@@ -95,7 +95,7 @@ not: TypeError: unsupported operand type(s) for |: 'type' and 'str'
 tool: python3
 os: darwin
 seen-re: (cannot import name 'UTC' from 'datetime'|module 'datetime' has no attribute 'UTC')
-cause: datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9).
+cause: This python3 has no datetime.UTC; it is older (macOS ships Python 3.9).
 write: use timezone.utc instead: from datetime import timezone
 ref: https://docs.python.org/3/library/datetime.html#datetime.UTC
 fails:
@@ -115,7 +115,7 @@ works:
 tool: python3
 os: darwin
 seen: f-string: unmatched '['
-cause: Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}.
+cause: This old python3 (macOS has 3.9) ends an f-string at the next quote of its kind, even in {}.
 write: use the other quote inside the braces: f"{d['key']}"
 ref: https://docs.python.org/3/whatsnew/3.12.html#pep-701-syntactic-formalization-of-f-strings
 fails:

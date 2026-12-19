@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/ravistakumar/throwline/security/advisories/new
+    about: Please report vulnerabilities privately, not in a public issue. See SECURITY.md.
+  - name: Read the row format
+    url: https://github.com/ravistakumar/throwline/blob/main/docs/rows.md
+    about: How a row is written and proved, before you suggest one.

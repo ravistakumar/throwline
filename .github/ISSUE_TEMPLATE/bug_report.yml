@@ -1,0 +1,48 @@
+name: Bug report
+description: The program did something it should not, or did not do something it should (for a wrong hint, use "Wrong hint").
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. If this is a security problem, stop here and report it
+        privately instead (see SECURITY.md).
+
+        Command output can hold tokens, paths and other private text. Remove them before you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The smallest set of commands that shows it. For a hook, the payload sent to `throwline hook AGENT`.
+      placeholder: |
+        1. printf '%s' '{"command": "...", "output": "...", "exit": 1}' | throwline hook plain
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: What throwline printed, on stdout and stderr, and its exit status (`echo $?`).
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: throwline version or commit
+      description: The output of `throwline version`, or the commit you built.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: System and agent
+      description: The operating system and its version, and the coding agent and its version if a hook is involved.
+    validations:
+      required: true

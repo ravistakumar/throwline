@@ -1,11 +1,5 @@
 package hook
 
-import (
-	"encoding/json"
-
-	"github.com/ravistakumar/throwline/internal/match"
-)
-
 func init() { Register(plain{}) }
 
 // plain is the adapter for any program that can send a small JSON object after a command fails:
@@ -16,18 +10,14 @@ func (plain) Name() string { return "plain" }
 
 func (plain) Reply(payload []byte, goos string) []byte {
 	var p struct {
-		Command string `json:"command"`
-		Output  string `json:"output"`
-		Exit    *int   `json:"exit"`
+		Command string     `json:"command"`
+		Output  string     `json:"output"`
+		Exit    exitStatus `json:"exit"`
 	}
-	if err := json.Unmarshal(payload, &p); err != nil {
+	if !decode(payload, &p) {
 		return nil
 	}
-	in := match.Input{Command: p.Command, Output: p.Output, OS: goos}
-	if p.Exit != nil {
-		in.Exit, in.ExitKnown = *p.Exit, true
-	}
-	h := Hint(in)
+	h := hintFor(p.Command, p.Output, p.Exit.status(), goos)
 	if h == "" {
 		return nil
 	}
@@ -41,13 +31,14 @@ Send one JSON object on stdin to "throwline hook plain":
 
     {"command": "sed -i 's/a/b/' f.txt", "output": "...", "exit": 1}
 
-It prints the hint line, or nothing, and always exits 0. "exit" may be left out
-when it is not known; "command" may be empty.
+It prints the hint line, or nothing, and always exits 0. "exit" is a number
+such as 1, or a string of digits such as "1"; leave it out when it is not known.
+"command" may be empty.
 
 By hand, in a shell, no configuration is needed:
 
-    out=$(CMD 2>&1); status=$?
-    printf '%s\n' "$out" | throwline why --cmd 'CMD' --exit "$status"
+    out=$(CMD 2>&1); rc=$?
+    printf '%s\n' "$out" | throwline why --cmd 'CMD' --exit "$rc"
 
 Nothing was edited.
 `

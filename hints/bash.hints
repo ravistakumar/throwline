@@ -6,7 +6,7 @@ tool: shell
 os: darwin
 shell: bash
 seen: declare: -A: invalid option
-cause: macOS /bin/bash is 3.2; declare -A (associative arrays) needs bash 4.
+cause: macOS /bin/bash is 3.2, which has no declare -A (associative arrays).
 write: rewrite without declare -A: a case lookup or two indexed arrays
 ref: man bash, declare (no -A in 3.2)
 fails:
@@ -20,7 +20,7 @@ tool: shell
 os: darwin
 shell: bash
 seen-re: (?m)(mapfile|readarray): command not found|command not found: (mapfile|readarray)$
-cause: macOS /bin/bash is 3.2; mapfile and readarray arrived in bash 4.
+cause: macOS /bin/bash is 3.2, which has no mapfile or readarray.
 write: while IFS= read -r l; do arr+=("$l"); done < FILE
 ref: man bash, SHELL BUILTIN COMMANDS (3.2 has no mapfile)
 fails:
@@ -36,7 +36,7 @@ tool: shell
 os: darwin
 shell: bash
 seen-re: \$\{\w+(,,?|\^\^?)\}: bad substitution
-cause: macOS /bin/bash is 3.2; ${var,,} and ${var^^} need bash 4.
+cause: macOS /bin/bash is 3.2, which has no ${var,,} or ${var^^}.
 write: $(printf '%s' "$var" | tr '[:upper:]' '[:lower:]') (swap the classes for ^^)
 ref: man bash, Parameter Expansion (3.2 has no case modification)
 fails:
@@ -53,7 +53,7 @@ os: darwin
 shell: bash
 seen: syntax error near unexpected token `>'
 seen: &>>
-cause: macOS /bin/bash is 3.2; the &>> redirect arrived in bash 4.
+cause: macOS /bin/bash is 3.2, which has no &>> redirect.
 write: CMD >> FILE 2>&1
 ref: man bash, REDIRECTION
 fails:
@@ -67,7 +67,7 @@ os: darwin
 shell: bash
 seen: syntax error near unexpected token `&'
 seen: |&
-cause: macOS /bin/bash is 3.2; the |& pipe arrived in bash 4.
+cause: macOS /bin/bash is 3.2, which has no |& pipe.
 write: CMD 2>&1 | CMD2
 ref: man bash, Pipelines
 fails:
@@ -80,7 +80,7 @@ tool: shell
 os: darwin
 shell: bash
 seen: shopt: globstar: invalid shell option name
-cause: macOS /bin/bash is 3.2; globstar (**) arrived in bash 4.
+cause: macOS /bin/bash is 3.2, which has no globstar (**).
 write: find . -name '*.EXT' instead of **/*.EXT
 ref: man bash, shopt (3.2 has no globstar)
 fails:
@@ -97,7 +97,7 @@ tool: shell
 os: darwin
 shell: bash
 seen: wait: -n: invalid option
-cause: macOS /bin/bash is 3.2; wait -n arrived in bash 4.3.
+cause: macOS /bin/bash is 3.2, which has no wait -n.
 write: wait "$pid" for one job, or wait for all of them
 ref: man bash, wait
 fails:
@@ -111,7 +111,7 @@ os: darwin
 shell: bash
 seen: conditional binary operator expected
 seen-re: \[\[ -v\s
-cause: macOS /bin/bash is 3.2; [[ -v NAME ]] arrived in bash 4.2.
+cause: macOS /bin/bash is 3.2, which has no [[ -v NAME ]].
 write: [ -n "${NAME+set}" ]
 ref: man bash, CONDITIONAL EXPRESSIONS (3.2 has no -v)
 fails:
@@ -126,9 +126,9 @@ tool: shell
 os: darwin
 shell: bash
 seen: [@]: unbound variable
-cause: bash before 4.4 (macOS /bin/bash is 3.2) calls an empty array unbound under set -u.
+cause: macOS /bin/bash is 3.2, which calls an empty array unbound under set -u.
 write: ${arr[@]+"${arr[@]}"}
-ref: man bash, set -u; bash 4.4 NEWS
+ref: man bash, set -u
 fails:
     set -u
     arr=()
@@ -144,7 +144,7 @@ os: any
 shell: bash
 seen: : unbound variable
 cause: set -u (nounset) is on and this variable was never set.
-write: "${NAME:-}" for an optional value, or set NAME first
+write: set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe
 ref: man bash, set -u
 fails:
     set -u
@@ -187,7 +187,7 @@ tool: shell
 os: any
 shell: bash
 seen-re: cd: (too many arguments|can't cd to \S+|\S+: No such file or directory)
-cmd-re: (^|[;&|(]\s*)cd\s+[^-\s'"][^\s;&|]*\s+[^\s;&|]
+cmd-re: (^|[;&|(]\s*)cd\s+[^-\s'"][^\s;&|]*\s+([^\s;&|<>0-9]|[0-9]+[^\s;&|<>0-9])
 cause: A path with an unquoted space reached cd as two words.
 write: cd "DIR WITH SPACES" (quote the path)
 ref: man bash, cd

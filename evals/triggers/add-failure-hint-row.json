@@ -1,0 +1,22 @@
+[
+  {"query": "throwline gives no hint for cat: illegal option -- A. add one", "should_trigger": true},
+  {"query": "I want to contribute a throwline row for tail --pid failing on macOS", "should_trigger": true},
+  {"query": "throwline replay says E-REPLAY-FAILS-MISSED for my new row", "should_trigger": true},
+  {"query": "lint says shorten write or cause by 12 bytes [E-ROW-BUDGET]", "should_trigger": true},
+  {"query": "the throwline hint for git push was wrong for my case. fix the row", "should_trigger": true},
+  {"query": "write a .hints entry for uniq --group failing with unrecognized option on BSD", "should_trigger": true},
+  {"query": "my works script fails replay with E-REPLAY-WORKS-FAILED", "should_trigger": true},
+  {"query": "make a row in my THROWLINE_ROWS folder for our internal deploy tool's error message", "should_trigger": true},
+  {"query": "add a failure hint for readlink: illegal option -- m", "should_trigger": true},
+  {"query": "replay keeps choosing sed-inplace-no-suffix instead of my new row", "should_trigger": true},
+  {"query": "sed -i failed with invalid command code. fix my command", "should_trigger": false},
+  {"query": "install throwline for Codex", "should_trigger": false},
+  {"query": "add a row to the users table in the postgres migration", "should_trigger": false},
+  {"query": "write a unit test for the parser in internal/row", "should_trigger": false},
+  {"query": "my pytest test fails with AssertionError in test_totals", "should_trigger": false},
+  {"query": "add an entry to CHANGELOG.md for the next release", "should_trigger": false},
+  {"query": "explain the parts of a throwline hint line", "should_trigger": false},
+  {"query": "add an eslint rule that forbids console.log", "should_trigger": false},
+  {"query": "replay the last 10 kafka messages into the test topic", "should_trigger": false},
+  {"query": "add a hint tooltip to the password field of the signup form", "should_trigger": false}
+]

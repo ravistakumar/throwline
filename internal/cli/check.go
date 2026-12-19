@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/ravistakumar/throwline/internal/gen"
+	"github.com/ravistakumar/throwline/internal/plural"
 	"github.com/ravistakumar/throwline/internal/replay"
 	"github.com/ravistakumar/throwline/internal/row"
 )
@@ -29,7 +30,7 @@ func (e *Env) readRows(name string, paths []string) ([]*row.Row, []row.Problem, 
 	if len(files) == 0 {
 		return nil, nil, e.usageError(name, "name .hints files, or folders that hold them; %v holds none", paths), false
 	}
-	rows, problems := row.Read(files, e.privateWords())
+	rows, problems := row.Read(files)
 	return rows, problems, 0, true
 }
 
@@ -51,7 +52,7 @@ func lint(e *Env, args []string) int {
 	for _, r := range rows {
 		files[r.File] = true
 	}
-	summary := fmt.Sprintf("lint: %d rows in %d files, %d problems", len(rows), len(files), len(problems))
+	summary := fmt.Sprintf("lint: %s in %s, %s", plural.Count(len(rows), "row"), plural.Count(len(files), "file"), plural.Count(len(problems), "problem"))
 	if len(problems) > 0 {
 		fmt.Fprintln(e.Stdout, "FAILED: "+summary)
 		return exitNo
@@ -138,7 +139,7 @@ func genCmd(e *Env, args []string) int {
 		for _, p := range problems {
 			fmt.Fprintln(e.Stderr, p.Error())
 		}
-		fmt.Fprintf(e.Stderr, "FAILED: gen: fix the rows first (throwline lint); %d problems\n", len(problems))
+		fmt.Fprintf(e.Stderr, "FAILED: gen: fix the rows first (throwline lint); %s\n", plural.Count(len(problems), "problem"))
 		return exitNo
 	}
 	files := gen.Files(rows)
@@ -151,15 +152,23 @@ func genCmd(e *Env, args []string) int {
 			fmt.Fprintf(e.Stdout, "run make gen (throwline gen --out %s) to refresh %s; it is missing or out of date\n", *out, p)
 		}
 		if len(stale) > 0 {
-			fmt.Fprintf(e.Stdout, "FAILED: gen: %d of %d files are stale\n", len(stale), len(files))
+			fmt.Fprintf(e.Stdout, "FAILED: gen: %d of %s %s stale\n", len(stale), plural.Count(len(files), "file"), isAre(len(stale)))
 			return exitNo
 		}
-		fmt.Fprintf(e.Stdout, "gen: %d files are current\n", len(files))
+		fmt.Fprintf(e.Stdout, "gen: %s %s current\n", plural.Count(len(files), "file"), isAre(len(files)))
 		return exitOK
 	}
 	if err := gen.Write(*out, files); err != nil {
 		return e.usageError("gen", "name a folder that can be written with --out; %v", err)
 	}
-	fmt.Fprintf(e.Stdout, "gen: wrote %d files under %s\n", len(files), *out)
+	fmt.Fprintf(e.Stdout, "gen: wrote %s under %s\n", plural.Count(len(files), "file"), *out)
 	return exitOK
+}
+
+// isAre returns the verb for a count of n things.
+func isAre(n int) string {
+	if n == 1 {
+		return "is"
+	}
+	return "are"
 }

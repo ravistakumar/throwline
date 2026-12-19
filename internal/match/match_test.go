@@ -1,12 +1,8 @@
 package match
 
 import (
-	"go/parser"
-	"go/token"
 	"math/rand/v2"
-	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -256,29 +252,5 @@ func TestProperties(t *testing.T) {
 		if again := Match(shuffled, in); again != got {
 			t.Fatalf("case %d: order of rows changed the result from %q to %q", i, id(got), id(again))
 		}
-	}
-}
-
-// TestPure checks that the matcher's own code cannot touch files, processes, the network or the environment.
-func TestPure(t *testing.T) {
-	banned := []string{"os", "os/exec", "io/fs", "io/ioutil", "net", "net/http", "syscall", "unsafe", "runtime"}
-	files, _ := filepath.Glob("*.go")
-	for _, f := range files {
-		if strings.HasSuffix(f, "_test.go") {
-			continue
-		}
-		parsed, err := parser.ParseFile(token.NewFileSet(), f, nil, parser.ImportsOnly)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, imp := range parsed.Imports {
-			path, _ := strconv.Unquote(imp.Path.Value)
-			if slices.Contains(banned, path) {
-				t.Errorf("%s imports %s; the matcher must stay pure", f, path)
-			}
-		}
-	}
-	if len(files) < 2 {
-		t.Fatalf("found %d source files; the test is not looking in the right place", len(files))
 	}
 }

@@ -2,6 +2,10 @@
 
 # Hints for node failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/node.hints](../../hints/node.hints).
@@ -10,10 +14,10 @@ example against the real tool. The rows live in [hints/node.hints](../../hints/n
 | --- | --- | --- | --- | --- |
 | `Could not read package.json: Error: ENOENT` | npm found no package.json in this folder or in any folder above it. | `cd DIR (the folder with package.json), or npm --prefix DIR run NAME` | [npm-no-package-json](#npm-no-package-json) | any |
 | `echo "Error: no test specified" && exit 1` | npm init writes a placeholder test script that prints this error and exits 1. | `set a real test script, e.g. npm pkg set scripts.test="node --test"` | [npm-placeholder-test](#npm-placeholder-test) | any |
-| matches `(?m)^sh: (1: )?[^ :]+: (command )?not found$` | npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH. | `npm ci (or npm install), then npm run NAME again` | [npm-script-tool-missing](#npm-script-tool-missing) | any |
-| `ERR_MODULE_NOT_FOUND`<br>matches `Cannot find module '[^']*/[^'/.]+' imported from` | ES module imports must name the file in full; Node adds no .js and looks for no index.js. | `name the file in full: import { x } from "./NAME.js"` | [node-esm-no-extension](#node-esm-no-extension) | any |
-| `ERR_MODULE_NOT_FOUND`<br>matches `Cannot find module '[^']+\.js' imported from \S+\.[mc]?ts(\s\|$)` | Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts. | `import from "./NAME.ts" when Node runs the .ts files itself` | [node-ts-import-js](#node-ts-import-js) | any |
-| `does not provide an export named`<br>matches `The requested module '[^']+\.[mc]?ts' does not provide an export named` | Node erases types from .ts files, so a type or interface has no run-time export. | `import type { NAME } from "./FILE.ts" for interfaces and types` | [node-ts-type-import](#node-ts-type-import) | any |
+| matches `(?m)^sh: (1: )?[^ :]+: (command )?not found$` | The program is in neither node_modules/.bin nor PATH. | `if a dependency has it: npm ci and run again; if not, ask the user to install it` | [npm-script-tool-missing](#npm-script-tool-missing) | any |
+| `ERR_MODULE_NOT_FOUND`<br>matches `Cannot find module '[^']*/[^'/.]+' imported from` | ES module imports name the file in full; Node adds no .js and no index.js. | `name the file as on disk: ./NAME.js (or .ts), ./DIR/index.js` | [node-esm-no-extension](#node-esm-no-extension) | any |
+| `ERR_MODULE_NOT_FOUND`<br>matches `Cannot find module '[^']+\.js' imported from \S+\.[mc]?ts(\s\|$)` | Node runs .ts as is and does not map ./NAME.js to ./NAME.ts. | `run the built .js (tsc output), or import "./NAME.ts" if the project runs .ts as is` | [node-ts-import-js](#node-ts-import-js) | any |
+| `does not provide an export named`<br>matches `The requested module '[^']+\.[mc]?ts' does not provide an export named '[A-Z]` | Node erases .ts types, so a type has no run-time export. | `a type or interface: import type { NAME } from "./FILE.ts"; else check FILE exports it` | [node-ts-type-import](#node-ts-type-import) | any |
 | `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`<br>`is not supported in strip-only mode` | Node runs .ts files by erasing types, and this syntax needs generated code. | `node --experimental-transform-types FILE.ts, or use a const object for enum` | [node-ts-syntax](#node-ts-syntax) | any |
 | `requireStack: []` | node --test treats each argument as a file or glob, not a folder. | `node --test with no path, or a glob: node --test 'test/**/*.test.js'` | [node-test-folder](#node-test-folder) | any |
 
@@ -114,12 +118,12 @@ Output matches the regular expression `(?m)^sh: (1: )?[^ :]+: (command )?not fou
 
 Only when the command matches `\bnpm\s+(run|run-script|test|start|t)\b`.
 
-Cause: npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH.
+Cause: The program is in neither node_modules/.bin nor PATH.
 
 Write instead:
 
 ```text
-npm ci (or npm install), then npm run NAME again
+if a dependency has it: npm ci and run again; if not, ask the user to install it
 ```
 
 Tool: npm. Systems: any. Reference: npm help scripts.
@@ -150,7 +154,7 @@ npm run build
 The hint line:
 
 ```text
-hint: write: npm ci (or npm install), then npm run NAME again | cause: npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH. [throwline npm-script-tool-missing]
+hint: write: if a dependency has it: npm ci and run again; if not, ask the user to install it | cause: The program is in neither node_modules/.bin nor PATH. [throwline npm-script-tool-missing]
 ```
 
 
@@ -164,12 +168,12 @@ ERR_MODULE_NOT_FOUND
 
 Output matches the regular expression `Cannot find module '[^']*/[^'/.]+' imported from`.
 
-Cause: ES module imports must name the file in full; Node adds no .js and looks for no index.js.
+Cause: ES module imports name the file in full; Node adds no .js and no index.js.
 
 Write instead:
 
 ```text
-name the file in full: import { x } from "./NAME.js"
+name the file as on disk: ./NAME.js (or .ts), ./DIR/index.js
 ```
 
 Tool: node. Systems: any. Reference: https://nodejs.org/api/esm.html#mandatory-file-extensions.
@@ -193,7 +197,7 @@ node app.mjs
 The hint line:
 
 ```text
-hint: write: name the file in full: import { x } from "./NAME.js" | cause: ES module imports must name the file in full; Node adds no .js and looks for no index.js. [throwline node-esm-no-extension]
+hint: write: name the file as on disk: ./NAME.js (or .ts), ./DIR/index.js | cause: ES module imports name the file in full; Node adds no .js and no index.js. [throwline node-esm-no-extension]
 ```
 
 
@@ -207,12 +211,12 @@ ERR_MODULE_NOT_FOUND
 
 Output matches the regular expression `Cannot find module '[^']+\.js' imported from \S+\.[mc]?ts(\s|$)`.
 
-Cause: Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts.
+Cause: Node runs .ts as is and does not map ./NAME.js to ./NAME.ts.
 
 Write instead:
 
 ```text
-import from "./NAME.ts" when Node runs the .ts files itself
+run the built .js (tsc output), or import "./NAME.ts" if the project runs .ts as is
 ```
 
 Tool: node. Systems: any. Reference: https://nodejs.org/api/typescript.html#type-stripping.
@@ -236,7 +240,7 @@ node app.ts
 The hint line:
 
 ```text
-hint: write: import from "./NAME.ts" when Node runs the .ts files itself | cause: Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts. [throwline node-ts-import-js]
+hint: write: run the built .js (tsc output), or import "./NAME.ts" if the project runs .ts as is | cause: Node runs .ts as is and does not map ./NAME.js to ./NAME.ts. [throwline node-ts-import-js]
 ```
 
 
@@ -248,14 +252,14 @@ Seen in the output:
 does not provide an export named
 ```
 
-Output matches the regular expression `The requested module '[^']+\.[mc]?ts' does not provide an export named`.
+Output matches the regular expression `The requested module '[^']+\.[mc]?ts' does not provide an export named '[A-Z]`.
 
-Cause: Node erases types from .ts files, so a type or interface has no run-time export.
+Cause: Node erases .ts types, so a type has no run-time export.
 
 Write instead:
 
 ```text
-import type { NAME } from "./FILE.ts" for interfaces and types
+a type or interface: import type { NAME } from "./FILE.ts"; else check FILE exports it
 ```
 
 Tool: node. Systems: any. Reference: https://nodejs.org/api/typescript.html#type-stripping.
@@ -279,7 +283,7 @@ node app.ts
 The hint line:
 
 ```text
-hint: write: import type { NAME } from "./FILE.ts" for interfaces and types | cause: Node erases types from .ts files, so a type or interface has no run-time export. [throwline node-ts-type-import]
+hint: write: a type or interface: import type { NAME } from "./FILE.ts"; else check FILE exports it | cause: Node erases .ts types, so a type has no run-time export. [throwline node-ts-type-import]
 ```
 
 

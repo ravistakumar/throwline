@@ -2,6 +2,10 @@
 
 # Hints for make failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/make.hints](../../hints/make.hints).
@@ -10,7 +14,7 @@ example against the real tool. The rows live in [hints/make.hints](../../hints/m
 | --- | --- | --- | --- | --- |
 | `*** missing separator` | make needs a tab before each recipe line and stops at a line it cannot parse. | `indent recipes with a tab, not spaces; cat -et Makefile shows tabs as ^I` | [make-separator](#make-separator) | any |
 | matches `No rule to make target .[^']*'\.  Stop\.` | No Makefile here defines that target, or there is no Makefile here. | `grep -E '^[A-Za-z0-9_.-]+:' Makefile lists targets; or make -C DIR` | [make-no-target](#make-no-target) | any |
-| matches `unrecognized option .--output-sync\|invalid option -- O` | macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0. | `drop --output-sync/-O; make -jN still works, with mixed output` | [make-output-sync](#make-output-sync) | macOS |
+| matches `unrecognized option .--output-sync\|invalid option -- O` | macOS ships GNU make 3.81, which has no --output-sync (-O) option. | `drop --output-sync/-O; make -jN still works, with mixed output` | [make-output-sync](#make-output-sync) | macOS |
 
 ## make-separator
 
@@ -90,7 +94,7 @@ hint: write: grep -E '^[A-Za-z0-9_.-]+:' Makefile lists targets; or make -C DIR 
 
 Output matches the regular expression `unrecognized option .--output-sync|invalid option -- O`.
 
-Cause: macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0.
+Cause: macOS ships GNU make 3.81, which has no --output-sync (-O) option.
 
 Write instead:
 
@@ -98,7 +102,7 @@ Write instead:
 drop --output-sync/-O; make -jN still works, with mixed output
 ```
 
-Tool: make. Systems: macOS. Reference: make --help (no --output-sync listed); https://git.savannah.gnu.org/cgit/make.git/tree/NEWS (Version 4.0).
+Tool: make. Systems: macOS. Reference: make --help (no --output-sync listed).
 
 Fails:
 
@@ -117,6 +121,6 @@ make -j2
 The hint line:
 
 ```text
-hint: write: drop --output-sync/-O; make -jN still works, with mixed output | cause: macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0. [throwline make-output-sync]
+hint: write: drop --output-sync/-O; make -jN still works, with mixed output | cause: macOS ships GNU make 3.81, which has no --output-sync (-O) option. [throwline make-output-sync]
 ```
 

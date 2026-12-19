@@ -34,10 +34,9 @@ not: make: *** No rule to make target `main.o', needed by `all'.  Stop.
 tool: make
 os: darwin
 seen-re: unrecognized option .--output-sync|invalid option -- O
-cause: macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0.
+cause: macOS ships GNU make 3.81, which has no --output-sync (-O) option.
 write: drop --output-sync/-O; make -jN still works, with mixed output
 ref: make --help (no --output-sync listed)
-ref: https://git.savannah.gnu.org/cgit/make.git/tree/NEWS (Version 4.0)
 fails:
     printf 'all:\n\t@echo built\n' > Makefile
     make -j2 --output-sync=target

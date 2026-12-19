@@ -1,0 +1,6 @@
+interface:
+  display_name: "Fix failed shell commands"
+  short_description: "Tested fix for failed commands"
+  default_prompt: "The last shell command failed. Find its tested fix with throwline before trying again."
+policy:
+  allow_implicit_invocation: true

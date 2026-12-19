@@ -7,6 +7,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/ravistakumar/throwline/internal/plural"
 )
 
 type keyKind int
@@ -361,7 +363,7 @@ func (p *parser) endRow() {
 	}
 	if r.Write != "" && r.Cause != "" {
 		if n := len(r.Hint()); n > MaxHint {
-			p.problem(r.KeyLine("write"), CodeBudget, fmt.Sprintf("shorten write or cause by %d bytes; the hint line is %d bytes and may have at most %d", n-MaxHint, n, MaxHint))
+			p.problem(r.KeyLine("write"), CodeBudget, fmt.Sprintf("shorten write or cause by %s; the hint line is %d bytes and may have at most %d", plural.Count(n-MaxHint, "byte"), n, MaxHint))
 		}
 	}
 	p.cur = nil

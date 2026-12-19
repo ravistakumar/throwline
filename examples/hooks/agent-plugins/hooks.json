@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "command": "sh",
+        "args": ["-c", "command -v throwline >/dev/null 2>&1 || exit 0; exec throwline hook agent-plugins"]
+      }
+    ]
+  }
+}

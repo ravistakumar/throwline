@@ -1,0 +1,6 @@
+interface:
+  display_name: "Add failure hint row"
+  short_description: "Write and replay a hint row"
+  default_prompt: "This error has no throwline hint. Write a row for it from a real run and replay it."
+policy:
+  allow_implicit_invocation: true

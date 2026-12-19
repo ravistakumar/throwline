@@ -6,7 +6,13 @@ GOOS      := $(shell $(GO) env GOOS)
 BIN       := bin/throwline
 PLATFORMS := darwin/amd64 darwin/arm64 linux/amd64 linux/arm64
 
-.PHONY: build test fmt fmt-check vet lint replay gen gen-check cross check clean
+# On macOS the rows expect the system's own BSD tools and bash 3.2, so replay puts the system
+# folders first on PATH, ahead of Homebrew or GNU versions. Other programs are still found later.
+ifeq ($(GOOS),darwin)
+REPLAY_ENV := PATH=/usr/bin:/bin:/usr/sbin:/sbin:$$PATH
+endif
+
+.PHONY: build test fmt fmt-check vet lint replay gen gen-check cross check clean e2e dist links vulncheck
 
 build:
 	$(GO) build -trimpath -o $(BIN) ./cmd/throwline
@@ -27,7 +33,7 @@ lint: build
 	$(BIN) lint
 
 replay: build
-	$(BIN) replay --skips replay/skips-$(GOOS).txt
+	$(REPLAY_ENV) $(BIN) replay --skips replay/skips-$(GOOS).txt
 
 gen: build
 	$(BIN) gen --out .
@@ -43,6 +49,22 @@ cross:
 	done
 
 check: fmt-check vet test build lint replay gen-check
+
+# Not part of check. e2e builds and runs the program on real failures; dist takes VERSION from the
+# environment or the command line; vulncheck downloads govulncheck, so it needs the network.
+GOVULNCHECK_VERSION = v1.10.0
+
+e2e:
+	sh scripts/e2e.sh
+
+dist:
+	sh scripts/dist.sh
+
+links:
+	sh scripts/links.sh
+
+vulncheck:
+	$(GO) run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
 
 clean:
 	rm -rf bin dist

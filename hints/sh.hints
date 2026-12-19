@@ -6,6 +6,7 @@ tool: shell
 os: any
 shell: dash
 seen: [[: not found
+seen-re: : [0-9]+: \[\[: not found
 cause: dash (sh on Debian and Ubuntu) has no [[ ]]; that is bash and zsh syntax.
 write: [ "$a" = "$b" ] (POSIX test), or run it with bash FILE
 ref: man dash, test
@@ -21,6 +22,7 @@ tool: shell
 os: any
 shell: dash
 seen: source: not found
+seen-re: : [0-9]+: source: not found
 cause: dash (sh on Debian and Ubuntu) has no source builtin; POSIX sh uses a dot.
 write: . ./FILE (keep the ./ so it is read from this folder)
 ref: man dash, . file
@@ -143,7 +145,7 @@ os: any
 shell: dash
 needs: bash
 seen: Illegal option -o pipefail
-cause: dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.
+cause: This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.
 write: run it with bash: bash FILE, or #!/bin/bash as line 1
 ref: man dash, set
 fails:
@@ -175,6 +177,7 @@ os: any
 shell: dash
 needs: bash
 seen: : Illegal option -
+seen-re: : [0-9]+: [a-z]+: Illegal option -
 cause: dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash.
 write: run it with bash: bash FILE, or #!/bin/bash as line 1
 ref: man dash, Builtins
@@ -192,7 +195,7 @@ os: any
 shell: dash
 seen: : parameter not set
 cause: set -u (nounset) is on and this variable was never set.
-write: "${NAME:-}" for an optional value, or set NAME first
+write: set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe
 ref: man dash, set -u
 fails:
     set -u

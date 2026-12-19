@@ -2,6 +2,10 @@
 
 # Hints for cargo failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/cargo.hints](../../hints/cargo.hints).
@@ -9,7 +13,7 @@ example against the real tool. The rows live in [hints/cargo.hints](../../hints/
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
 | ``could not find `Cargo.toml` in`` | cargo looks for Cargo.toml in this folder and its parents, and found none. | `cargo build --manifest-path DIR/Cargo.toml, or cd DIR first` | [cargo-no-manifest](#cargo-no-manifest) | any |
-| `you might be missing a crate named` | rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it. | `cargo run (or cargo build) from the folder with Cargo.toml` | [rustc-without-cargo](#rustc-without-cargo) | any |
+| `you might be missing a crate named` | rustc alone links no crates; cargo links those in Cargo.toml. | `crate: cargo build in the Cargo.toml folder; file NAME.rs: put mod NAME; in main.rs` | [rustc-without-cargo](#rustc-without-cargo) | any |
 | `` a bin target must be available for `cargo run` `` | The package is a library, with no src/main.rs or \[\[bin\]\] for cargo run to start. | `cargo test, or cargo run --example NAME if the crate has examples` | [cargo-run-library](#cargo-run-library) | any |
 
 ## cargo-no-manifest
@@ -63,12 +67,12 @@ you might be missing a crate named
 
 Only when the command matches `(^|[\s;&|(])rustc\s`.
 
-Cause: rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it.
+Cause: rustc alone links no crates; cargo links those in Cargo.toml.
 
 Write instead:
 
 ```text
-cargo run (or cargo build) from the folder with Cargo.toml
+crate: cargo build in the Cargo.toml folder; file NAME.rs: put mod NAME; in main.rs
 ```
 
 Tool: rustc. Systems: any. Reference: rustc --help -v, option --extern; cargo help build.
@@ -100,7 +104,7 @@ cargo run
 The hint line:
 
 ```text
-hint: write: cargo run (or cargo build) from the folder with Cargo.toml | cause: rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it. [throwline rustc-without-cargo]
+hint: write: crate: cargo build in the Cargo.toml folder; file NAME.rs: put mod NAME; in main.rs | cause: rustc alone links no crates; cargo links those in Cargo.toml. [throwline rustc-without-cargo]
 ```
 
 

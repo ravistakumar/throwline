@@ -1,0 +1,14 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "throwline",
+  "description": "One short, tested hint when a coding agent's shell command fails: what to write instead, and why. Go command-line program with Agent Skills and agent hooks. Local only; why and hook run nothing.",
+  "folders": ["docs", "skills"],
+  "excludeFolders": ["testdata", "internal", "cmd"],
+  "rules": [
+    "Install with: go install github.com/ravistakumar/throwline/cmd/throwline@latest",
+    "Pipe a failed command's output to throwline why --cmd 'COMMAND' --exit STATUS. Exit 0 means it printed one hint line; exit 1 means no hint and nothing printed.",
+    "A hint line reads: hint: write: WHAT TO WRITE | cause: WHY [throwline ID]. Apply the write part only if it fits the command.",
+    "throwline never runs, retries or changes a command, and uses no network.",
+    "throwline setup AGENT prints the hook configuration for an agent and edits nothing."
+  ]
+}

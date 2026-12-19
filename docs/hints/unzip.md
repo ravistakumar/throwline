@@ -2,13 +2,17 @@
 
 # Hints for unzip failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/unzip.hints](../../hints/unzip.hints).
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| `End-of-central-directory signature not found` | The file is not a zip archive; a failed download often saves an HTML error page. | `file FILE shows what it is; download again with curl -fL -o FILE URL` | [unzip-not-zip](#unzip-not-zip) | any |
+| `End-of-central-directory signature not found` | The file is not a zip archive; a failed download often saves an HTML page. | `file FILE shows its type; if a download saved HTML, use curl -fL -o FILE URL` | [unzip-not-zip](#unzip-not-zip) | any |
 | `EOF or read error, treating as "[N]one"` | unzip asked whether to replace files; with no terminal it kept them. | `unzip -o FILE to replace, -n to keep, or -d NEWDIR to extract elsewhere` | [unzip-replace-prompt](#unzip-replace-prompt) | any |
 | `not in gzip format` | The file is not gzip data; it may be a zip, a plain tar or an error page. | `file FILE shows the real type: zip needs unzip, plain tar needs tar -xf` | [gzip-not-gzip](#gzip-not-gzip) | any |
 
@@ -20,12 +24,12 @@ Seen in the output:
 End-of-central-directory signature not found
 ```
 
-Cause: The file is not a zip archive; a failed download often saves an HTML error page.
+Cause: The file is not a zip archive; a failed download often saves an HTML page.
 
 Write instead:
 
 ```text
-file FILE shows what it is; download again with curl -fL -o FILE URL
+file FILE shows its type; if a download saved HTML, use curl -fL -o FILE URL
 ```
 
 Tool: unzip. Systems: any. Reference: man curl, option --fail.
@@ -47,7 +51,7 @@ unzip -q pkg.zip -d out
 The hint line:
 
 ```text
-hint: write: file FILE shows what it is; download again with curl -fL -o FILE URL | cause: The file is not a zip archive; a failed download often saves an HTML error page. [throwline unzip-not-zip]
+hint: write: file FILE shows its type; if a download saved HTML, use curl -fL -o FILE URL | cause: The file is not a zip archive; a failed download often saves an HTML page. [throwline unzip-not-zip]
 ```
 
 

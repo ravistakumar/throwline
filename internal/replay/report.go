@@ -6,6 +6,7 @@ import (
 	"io"
 	"strings"
 
+	"github.com/ravistakumar/throwline/internal/plural"
 	"github.com/ravistakumar/throwline/internal/row"
 )
 
@@ -14,8 +15,8 @@ const excerptLines = 20
 
 // Summary returns the last line of the report. It starts with "FAILED: " when the exit status is not 0.
 func (rep *Report) Summary() string {
-	s := fmt.Sprintf("replay: %d rows, %d passed, %d skipped (pinned), %d skipped (optional), %d failed",
-		rep.Rows, rep.Passed, rep.Skipped, rep.Optional, rep.Failed)
+	s := fmt.Sprintf("replay: %s, %d passed, %d skipped (pinned), %d skipped (optional), %d failed",
+		plural.Count(rep.Rows, "row"), rep.Passed, rep.Skipped, rep.Optional, rep.Failed)
 	if rep.Exit() != 0 {
 		s = "FAILED: " + s
 	}
@@ -94,7 +95,7 @@ func writeExcerpt(w io.Writer, script, output string) {
 	lines := strings.Split(strings.TrimRight(output, "\n"), "\n")
 	for i, line := range lines {
 		if i == excerptLines {
-			fmt.Fprintf(w, "        | ... %d more lines\n", len(lines)-i)
+			fmt.Fprintf(w, "        | ... %s more\n", plural.Count(len(lines)-i, "line"))
 			break
 		}
 		fmt.Fprintf(w, "        | %s\n", line)

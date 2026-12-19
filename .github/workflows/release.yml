@@ -1,0 +1,159 @@
+name: Release
+
+# A pushed tag v* runs the checks of ci.yml again, builds the archives with scripts/dist.sh and
+# creates a draft release with them, SHA256SUMS and the tag's CHANGELOG.md section as its notes.
+# It never publishes the release and never marks it latest: the maintainer reviews the draft and
+# publishes it (docs/releasing.md).
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  # The check job of ci.yml, step for step.
+  check:
+    name: make check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Replay proves the error texts of the programs it finds, so the programs whose texts change
+      # between versions are pinned to the versions the rows were proved with (docs/replay.md).
+      # The go rows were replayed with Go 1.27; raise this when they are replayed with a newer Go.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.x"
+          # No go.sum (standard library only), so there is nothing to cache.
+          cache: false
+      # The node rows need Node 22.18 or later by Node's release notes (TypeScript type stripping on
+      # by default, node --test globs); they were replayed with Node 22.22.3 and npm 10.9.8.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install zsh (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v zsh >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends zsh
+          fi
+      - name: Tool versions
+        run: |
+          uname -a
+          go version
+          for p in bash zsh dash git make jq curl node npm python3 cargo rustc docker rsync tar unzip perl; do
+            printf '%-8s %s\n' "$p" "$(command -v "$p" || echo 'not found')"
+          done
+          bash --version | sed -n 1p
+          if [ "$RUNNER_OS" = macOS ]; then echo "macOS $(sw_vers -productVersion)"; fi
+          for p in git node npm python3 docker cargo; do
+            if command -v "$p" >/dev/null 2>&1; then printf '%s: %s\n' "$p" "$("$p" --version 2>&1 | sed -n 1p)"; fi
+          done
+      - name: Check that go.mod is tidy and has no requirements
+        run: |
+          GOTOOLCHAIN=local go mod tidy
+          git diff --exit-code -- go.mod
+          test ! -e go.sum || { echo "throwline uses the standard library only; go.sum must not exist."; exit 1; }
+          if grep -q '^require' go.mod; then echo "throwline uses the standard library only; go.mod must not require a module."; exit 1; fi
+      - name: make check
+        run: make check
+      - name: End to end
+        run: sh scripts/e2e.sh
+      - name: Links in the Markdown files
+        run: sh scripts/links.sh
+
+  draft:
+    name: Draft release
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The only job that can write: it creates the draft release.
+    permissions:
+      contents: write
+    env:
+      # The tag reaches the scripts through the environment only.
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # All history, branches and tags: for the check that the tag is on main, and so that
+          # go build finds the tag and puts it in the binaries as their version.
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Check that the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::tag $TAG points at $GITHUB_SHA, which is not on main. Delete this tag and tag a commit on main (docs/releasing.md)."
+            exit 1
+          fi
+      - name: Check the tag against CHANGELOG.md
+        run: |
+          if ! printf '%s\n' "$TAG" | grep -Eqx 'v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z][0-9A-Za-z.-]*)?'; then
+            echo "::error::write the tag as v<major>.<minor>.<patch>[-suffix]; $TAG is not, so no release was made."
+            exit 1
+          fi
+          version="${TAG#v}"
+          # section H prints the lines after the heading H (the whole line, or H and a space) up
+          # to the next "## " heading; it fails when there is no such heading.
+          section() {
+            awk -v h="$1" '
+              index($0, h) == 1 && (length($0) == length(h) || substr($0, length(h) + 1, 1) == " ") { found = 1; on = 1; next }
+              on && /^## / { on = 0 }
+              on { print }
+              END { exit found ? 0 : 1 }
+            ' CHANGELOG.md
+          }
+          heading="## [$version]"
+          if section "$heading" >"$RUNNER_TEMP/notes.md"; then
+            :
+          elif [ "${version#*-}" != "$version" ] && section "## [Unreleased]" >"$RUNNER_TEMP/notes.md"; then
+            # A pre-release (v0.1.0-rc.1) with no heading of its own takes the [Unreleased]
+            # section; a release always needs its own.
+            heading="## [Unreleased]"
+          else
+            echo "::error::add a '$heading - YYYY-MM-DD' section to CHANGELOG.md, moving the [Unreleased] entries under it (docs/releasing.md), then tag that commit; $TAG has none."
+            exit 1
+          fi
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::write the release notes in the '$heading' section of CHANGELOG.md; it is empty."
+            exit 1
+          fi
+          echo "Release notes, from the '$heading' section of CHANGELOG.md:"
+          cat "$RUNNER_TEMP/notes.md"
+      - name: Go version
+        # The Go that builds the release is setup-go's stable at this moment; it is recorded
+        # here and at the end of the draft's notes.
+        run: |
+          go version
+          printf '\n---\n\nBuilt with %s.\n' "$(go version | cut -d' ' -f3)" >>"$RUNNER_TEMP/notes.md"
+      # scripts/dist.sh also checks that the binary for this runner reports the tag as its
+      # version, because HEAD carries the tag and the checkout is clean.
+      - name: Build the archives
+        run: VERSION="$TAG" sh scripts/dist.sh
+      - name: Check the sums
+        run: cd dist && sha256sum -c SHA256SUMS
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          prerelease=
+          case "$TAG" in *-*) prerelease=--prerelease ;; esac
+          gh release create "$TAG" --draft --verify-tag --latest=false $prerelease \
+            --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" \
+            dist/throwline_*.tar.gz dist/SHA256SUMS

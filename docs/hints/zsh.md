@@ -2,22 +2,26 @@
 
 # Hints for zsh failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/zsh.hints](../../hints/zsh.hints).
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| `no matches found:` | zsh expands an unquoted \* or ? itself and stops when no file here matches. | `find . -name '*.md' (quote the pattern)` | [zsh-glob-find-name](#zsh-glob-find-name) | any |
-| `no matches found:` | zsh reads --include=\*.md as a file pattern and stops when no file matches. | `grep -r --include='*.md' PATTERN . (quote the pattern)` | [zsh-glob-include](#zsh-glob-include) | any |
-| `no matches found:` | zsh reads ? and \[ \] in an unquoted URL as a file pattern and stops when none matches. | `curl 'https://HOST/PATH?a=b' (quote the URL)` | [zsh-glob-url](#zsh-glob-url) | any |
-| `no matches found:` | zsh reads \[dev\] in .\[dev\] as a file pattern and stops when no file matches. | `pip install -e '.[dev]' (quote the extras)` | [zsh-glob-extras](#zsh-glob-extras) | any |
-| `no matches found:` | zsh stops a command when an unquoted glob matches no file. | `rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern` | [zsh-nomatch-glob](#zsh-nomatch-glob) | any |
+| `no matches found:`<br>matches `(zsh\|:[0-9]+): no matches found:` | zsh expands an unquoted \* or ? itself and stops when no file here matches. | `find . -name '*.md' (quote the pattern)` | [zsh-glob-find-name](#zsh-glob-find-name) | any |
+| `no matches found:`<br>matches `(zsh\|:[0-9]+): no matches found:` | zsh reads --include=\*.md as a file pattern and stops when no file matches. | `grep -r --include='*.md' PATTERN . (quote the pattern)` | [zsh-glob-include](#zsh-glob-include) | any |
+| `no matches found:`<br>matches `(zsh\|:[0-9]+): no matches found:` | zsh reads ? and \[ \] in an unquoted URL as a file pattern and stops when none matches. | `curl 'https://HOST/PATH?a=b' (quote the URL)` | [zsh-glob-url](#zsh-glob-url) | any |
+| `no matches found:`<br>matches `(zsh\|:[0-9]+): no matches found:` | zsh reads \[dev\] in .\[dev\] as a file pattern and stops when no file matches. | `pip install -e '.[dev]' (quote the extras)` | [zsh-glob-extras](#zsh-glob-extras) | any |
+| `no matches found:`<br>matches `(zsh\|:[0-9]+): no matches found:` | zsh stops a command when an unquoted glob matches no file, so rm never ran. | `rm -f DIR/*.o(N) ((N) lets the pattern match no file)` | [zsh-nomatch-glob](#zsh-nomatch-glob) | any |
 | matches `(zsh\|:[0-9]+): = not found` | zsh reads a word starting with = as a command path, so == looks for a command named =. | `[ "$a" = "$b" ] (one =), or [[ $a == $b ]]` | [zsh-test-double-equals](#zsh-test-double-equals) | any |
 | matches `(zsh\|:[0-9]+): ==+ not found` | zsh treats an unquoted word starting with = as =cmd expansion and finds no such command. | `echo '=== TITLE ===' (quote words that start with =)` | [zsh-equals-word](#zsh-equals-word) | any |
 | `string not in pwd:` | zsh reads cd A B as "replace A with B in the current path", so a path with an unquoted space fails. | `cd "DIR WITH SPACES" (quote the path)` | [zsh-cd-two-args](#zsh-cd-two-args) | any |
 | matches `(zsh\|:[0-9]+): command not found: \S+ \S` | zsh does not split an unquoted $var on spaces, so the whole string is one command name. | `cmd=(ls -la); "${cmd[@]}", or ${=CMD} to split in zsh` | [zsh-var-not-split](#zsh-var-not-split) | any |
-| matches `(zsh\|:[0-9]+): bad substitution` | ${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}. | `${var:l} for lower case, ${var:u} for upper case` | [zsh-case-expansion](#zsh-case-expansion) | any |
+| matches `(zsh\|:[0-9]+): bad substitution` | ${var,,} and ${var^^} are bash syntax; zsh writes them ${var:l} and ${var:u}. | `${var:l} for lower case, ${var:u} for upper case` | [zsh-case-expansion](#zsh-case-expansion) | any |
 | `-p: no coprocess` | In zsh, read -p reads from a coprocess; a prompt goes after ? in the first name. | `read "NAME?Prompt: ", or printf 'Prompt: '; read NAME` | [zsh-read-prompt](#zsh-read-prompt) | any |
 | matches `(zsh\|:[0-9]+): unmatched ['"]` | A quote was never closed; an apostrophe inside '...' ends the quote early. | `"it's", or 'it'\''s' for an apostrophe inside single quotes` | [zsh-unmatched-quote](#zsh-unmatched-quote) | any |
 | matches `(?m):\.:[0-9]+: no such file or directory: [^/\s]+$` | zsh looks up a dot-sourced name without a slash in PATH, not in the current folder. | `. ./FILE (add ./), or source FILE` | [zsh-dot-no-slash](#zsh-dot-no-slash) | any |
@@ -29,6 +33,8 @@ Seen in the output:
 ```text
 no matches found:
 ```
+
+Output matches the regular expression `(zsh|:[0-9]+): no matches found:`.
 
 Only when the command matches `(^|\s)-i?(name|path|wholename)\s+[^'"\s]*[*?\[]`.
 
@@ -73,6 +79,8 @@ Seen in the output:
 no matches found:
 ```
 
+Output matches the regular expression `(zsh|:[0-9]+): no matches found:`.
+
 Only when the command matches `--(include|exclude|exclude-dir)=[^'"\s]*[*?\[]`.
 
 Cause: zsh reads --include=\*.md as a file pattern and stops when no file matches.
@@ -113,6 +121,8 @@ Seen in the output:
 ```text
 no matches found:
 ```
+
+Output matches the regular expression `(zsh|:[0-9]+): no matches found:`.
 
 Only when the command matches `[a-z]+://[^'"\s]*[?*\[]`.
 
@@ -155,6 +165,8 @@ Seen in the output:
 no matches found:
 ```
 
+Output matches the regular expression `(zsh|:[0-9]+): no matches found:`.
+
 Only when the command matches `\b(pip|pip3|pipx|uv|poetry|pdm)\b[^;&|]*\S\[[\w.,-]+\]`.
 
 Cause: zsh reads \[dev\] in .\[dev\] as a file pattern and stops when no file matches.
@@ -196,12 +208,16 @@ Seen in the output:
 no matches found:
 ```
 
-Cause: zsh stops a command when an unquoted glob matches no file.
+Output matches the regular expression `(zsh|:[0-9]+): no matches found:`.
+
+Only when the command matches `(^|[\s;&|('"])rm\s`.
+
+Cause: zsh stops a command when an unquoted glob matches no file, so rm never ran.
 
 Write instead:
 
 ```text
-rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern
+rm -f DIR/*.o(N) ((N) lets the pattern match no file)
 ```
 
 Tool: shell. Systems: any. Reference: man zshoptions, NOMATCH; man zshexpn, Glob Qualifiers (N).
@@ -223,7 +239,7 @@ rm -f build/*.o(N)
 The hint line:
 
 ```text
-hint: write: rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern | cause: zsh stops a command when an unquoted glob matches no file. [throwline zsh-nomatch-glob]
+hint: write: rm -f DIR/*.o(N) ((N) lets the pattern match no file) | cause: zsh stops a command when an unquoted glob matches no file, so rm never ran. [throwline zsh-nomatch-glob]
 ```
 
 
@@ -340,6 +356,8 @@ hint: write: cd "DIR WITH SPACES" (quote the path) | cause: zsh reads cd A B as 
 
 Output matches the regular expression `(zsh|:[0-9]+): command not found: \S+ \S`.
 
+Only when the command matches `\$\{?[A-Za-z_]`.
+
 Cause: zsh does not split an unquoted $var on spaces, so the whole string is one command name.
 
 Write instead:
@@ -377,7 +395,7 @@ Output matches the regular expression `(zsh|:[0-9]+): bad substitution`.
 
 Only when the command matches `\$\{\w+(,,?|\^\^?)\}`.
 
-Cause: ${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}.
+Cause: ${var,,} and ${var^^} are bash syntax; zsh writes them ${var:l} and ${var:u}.
 
 Write instead:
 
@@ -404,7 +422,7 @@ echo ${x:l}
 The hint line:
 
 ```text
-hint: write: ${var:l} for lower case, ${var:u} for upper case | cause: ${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}. [throwline zsh-case-expansion]
+hint: write: ${var:l} for lower case, ${var:u} for upper case | cause: ${var,,} and ${var^^} are bash syntax; zsh writes them ${var:l} and ${var:u}. [throwline zsh-case-expansion]
 ```
 
 

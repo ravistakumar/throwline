@@ -2,30 +2,34 @@
 
 # Hints for git failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/git.hints](../../hints/git.hints).
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| `not a git repository (or any of the parent directories)` | No .git was found here or in any parent folder. | `cd into the repository, or git -C DIR ARGS; git init only for a new project` | [git-not-a-repo](#git-not-a-repo) | any |
+| `not a git repository (or any of the parent directories)`<br>matches `(?m)^fatal: not a git repository \(or any of the parent directories\)` | No .git was found here or in any parent folder. | `cd into the repository, or git -C DIR ARGS; git init only for a new project` | [git-not-a-repo](#git-not-a-repo) | any |
 | `did not match any files` | No file matches it; git reads paths from the current folder, not the repository root. | `use the path git status --short prints; it is relative to here` | [git-add-pathspec](#git-add-pathspec) | any |
 | matches `did not match any file\(s\) known to git\|invalid reference:` | Nothing local has that name; a branch made on the remote needs git fetch first. | `git fetch origin && git switch NAME (git branch -a lists names)` | [git-checkout-unknown](#git-checkout-unknown) | any |
-| `error: src refspec`<br>`does not match any` | No local branch has that name; it may be master, or there are no commits yet. | `git push -u origin HEAD (pushes the current branch, whatever its name)` | [git-push-refspec](#git-push-refspec) | any |
-| `unknown revision or path not in the working tree` | No branch, tag, commit or file has that name; the branch may be master. | `git branch -a lists the names (git fetch first); for a deleted file: -- FILE` | [git-unknown-rev](#git-unknown-rev) | any |
+| `error: src refspec`<br>`does not match any` | No local branch has that name; it may be master, or there are no commits yet. | `git branch lists local names; git push -u origin NAME (or HEAD)` | [git-push-refspec](#git-push-refspec) | any |
+| `unknown revision or path not in the working tree`<br>matches `ambiguous argument '([^H']\|H[^E']\|HE[^A']\|HEA[^D'])` | No branch, tag, commit or file has that name; the branch may be master. | `git branch -a lists the names (git fetch first); for a deleted file: -- FILE` | [git-unknown-rev](#git-unknown-rev) | any |
 | `Please tell me who you are` | No user.name and user.email are set, and git will not guess them. | `ask the user, then git config user.name NAME && git config user.email EMAIL` | [git-identity](#git-identity) | any |
 | `nothing to commit, working tree clean` | git commit exits 1 when nothing is staged; it may be committed already. | `git diff --cached --quiet \|\| git commit -m MSG (commits only staged work)` | [git-nothing-staged](#git-nothing-staged) | any |
 | `paths are ignored by one of your .gitignore files` | A .gitignore rule excludes it, often because it is build output or secrets. | `see the rule with git check-ignore -v FILE; ask the user before git add -f` | [git-add-ignored](#git-add-ignored) | any |
 | `Need to specify how to reconcile divergent branches` | Both sides have new commits and git pull will not pick merge or rebase itself. | `git pull --rebase (or --no-rebase to merge), not a git config change` | [git-pull-diverged](#git-pull-diverged) | any |
 | matches `Updates were rejected because the (remote contains work\|tip of your current branch is behind)` | The remote branch has commits you do not have, so a plain push would drop them. | `git pull --rebase, then git push again; do not force-push` | [git-push-rejected](#git-push-rejected) | any |
-| `refusing to merge unrelated histories` | The two branches share no commit; often git init was used instead of git clone. | `check git remote -v, then git rebase origin/BRANCH` | [git-unrelated-histories](#git-unrelated-histories) | any |
+| `refusing to merge unrelated histories`<br>matches `(?m)^fatal: refusing to merge unrelated histories` | The histories share no commit, often from git init instead of git clone. | `check git remote -v; ask the user before git rebase origin/BRANCH` | [git-unrelated-histories](#git-unrelated-histories) | any |
 | matches `because you have unmerged files\|you need to resolve your current index first` | Conflicts from a merge, rebase or stash pop are still unresolved. | `git status lists conflicted files; fix them, git add FILE, then commit or --continue` | [git-unmerged](#git-unmerged) | any |
 | `a branch named`<br>`already exists` | -b and -c only create branches, and a branch with that name exists. | `drop -b or -c to use the existing branch (git switch NAME), or pick a new name` | [git-branch-exists](#git-branch-exists) | any |
 | matches `error: remote \S+ already exists` | git remote add only creates, and a remote with that name is already set. | `git remote set-url NAME URL; git remote -v shows where it points now` | [git-remote-exists](#git-remote-exists) | any |
 | `'origin' does not appear to be a git repository` | This repository has no remote named origin. | `git remote -v lists remotes; if none, ask the user for the URL, then git remote add origin URL` | [git-no-origin](#git-no-origin) | any |
 | `Terminal is dumb, but EDITOR unset` | rebase -i opens an editor for its todo list; this shell has no terminal. | `squash without an editor: git reset --soft BASE && git commit -m MSG` | [git-rebase-interactive](#git-rebase-interactive) | any |
 | `Terminal is dumb, but EDITOR unset` | --continue opens an editor for the message; rebase has no message option. | `GIT_EDITOR=true git rebase --continue (same for git merge --continue)` | [git-continue](#git-continue) | any |
-| `exists; cannot create 'refs/heads/` | A branch cannot be named like a folder of another: feature and feature/x clash. | `use NAME-x instead of NAME/x, or rename the old branch: git branch -m` | [git-ref-nested](#git-ref-nested) | any |
+| `exists; cannot create 'refs/heads/` | A branch cannot be named like a folder of another: feature and feature/x clash. | `use NAME-x instead of NAME/x; ask the user before renaming the old one` | [git-ref-nested](#git-ref-nested) | any |
 | matches `(unrecognized argument\|invalid option): --no-pager\|unknown option .no-pager'` | --no-pager is an option of git itself, not of its subcommands. | `git --no-pager log ARGS (put it before the subcommand)` | [git-no-pager](#git-no-pager) | any |
 | `not under version control` | git mv moves only tracked files, and this file was never added. | `mv FILE NEW for an untracked file; git add NEW if it should be tracked` | [git-mv-untracked](#git-mv-untracked) | any |
 | `refusing to clean` | git clean deletes untracked files for good, so it needs -f, or -n to preview. | `git clean -nd lists what would go; show the user before git clean -fd` | [git-clean](#git-clean) | any |
@@ -41,6 +45,8 @@ Seen in the output:
 ```text
 not a git repository (or any of the parent directories)
 ```
+
+Output matches the regular expression `(?m)^fatal: not a git repository \(or any of the parent directories\)`.
 
 Cause: No .git was found here or in any parent folder.
 
@@ -81,7 +87,7 @@ Seen in the output:
 did not match any files
 ```
 
-Only when the command matches `\badd\b`.
+Only when the command matches `\bgit\s+(-[Cc]\s+\S+\s+)*add\b`.
 
 Cause: No file matches it; git reads paths from the current folder, not the repository root.
 
@@ -122,7 +128,7 @@ hint: write: use the path git status --short prints; it is relative to here | ca
 
 Output matches the regular expression `did not match any file\(s\) known to git|invalid reference:`.
 
-Only when the command matches `\bgit (checkout|switch) [^-]`.
+Only when the command matches `\bgit\s+(checkout|switch)\s+[^-\s.][^\s.]*(\.[0-9][^\s.]*)*\s*($|[;&|)<>]|[0-9]>)`.
 
 Cause: Nothing local has that name; a branch made on the remote needs git fetch first.
 
@@ -173,7 +179,7 @@ Cause: No local branch has that name; it may be master, or there are no commits 
 Write instead:
 
 ```text
-git push -u origin HEAD (pushes the current branch, whatever its name)
+git branch lists local names; git push -u origin NAME (or HEAD)
 ```
 
 Tool: git. Systems: any. Reference: man git-push, section \<refspec\>.
@@ -199,7 +205,7 @@ git push -u origin HEAD
 The hint line:
 
 ```text
-hint: write: git push -u origin HEAD (pushes the current branch, whatever its name) | cause: No local branch has that name; it may be master, or there are no commits yet. [throwline git-push-refspec]
+hint: write: git branch lists local names; git push -u origin NAME (or HEAD) | cause: No local branch has that name; it may be master, or there are no commits yet. [throwline git-push-refspec]
 ```
 
 
@@ -210,6 +216,8 @@ Seen in the output:
 ```text
 unknown revision or path not in the working tree
 ```
+
+Output matches the regular expression `ambiguous argument '([^H']|H[^E']|HE[^A']|HEA[^D'])`.
 
 Cause: No branch, tag, commit or file has that name; the branch may be master.
 
@@ -461,15 +469,17 @@ Seen in the output:
 refusing to merge unrelated histories
 ```
 
-Cause: The two branches share no commit; often git init was used instead of git clone.
+Output matches the regular expression `(?m)^fatal: refusing to merge unrelated histories`.
+
+Cause: The histories share no commit, often from git init instead of git clone.
 
 Write instead:
 
 ```text
-check git remote -v, then git rebase origin/BRANCH
+check git remote -v; ask the user before git rebase origin/BRANCH
 ```
 
-Tool: git. Systems: any. Reference: man git-merge, option --allow-unrelated-histories.
+Tool: git. Systems: any. Reference: man git-merge, option --allow-unrelated-histories; man git-rebase.
 
 Fails:
 
@@ -494,7 +504,7 @@ git rebase origin/main
 The hint line:
 
 ```text
-hint: write: check git remote -v, then git rebase origin/BRANCH | cause: The two branches share no commit; often git init was used instead of git clone. [throwline git-unrelated-histories]
+hint: write: check git remote -v; ask the user before git rebase origin/BRANCH | cause: The histories share no commit, often from git init instead of git clone. [throwline git-unrelated-histories]
 ```
 
 
@@ -771,7 +781,7 @@ Cause: A branch cannot be named like a folder of another: feature and feature/x 
 Write instead:
 
 ```text
-use NAME-x instead of NAME/x, or rename the old branch: git branch -m
+use NAME-x instead of NAME/x; ask the user before renaming the old one
 ```
 
 Tool: git. Systems: any. Reference: man git-branch, option -m.
@@ -795,7 +805,7 @@ git checkout -b feature-login
 The hint line:
 
 ```text
-hint: write: use NAME-x instead of NAME/x, or rename the old branch: git branch -m | cause: A branch cannot be named like a folder of another: feature and feature/x clash. [throwline git-ref-nested]
+hint: write: use NAME-x instead of NAME/x; ask the user before renaming the old one | cause: A branch cannot be named like a folder of another: feature and feature/x clash. [throwline git-ref-nested]
 ```
 
 

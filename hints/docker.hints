@@ -14,17 +14,3 @@ fails:
 works:
     export DOCKER_HOST="unix://$PWD/docker.sock"
     docker context ls
-
-== docker-no-compose
-tool: docker
-os: darwin
-seen-re: unknown command: docker compose|Usage:  docker \[OPTIONS\] COMMAND \[ARG\.\.\.\]
-cmd-re: \bdocker\s+compose\b
-cause: The Compose plugin is missing, so docker misreads compose and its flags.
-write: ask the user to install Docker Compose; docker --help lists it once present
-ref: docker --help (Management Commands)
-fails:
-    docker compose up -d
-works:
-    docker --help
-not: unknown flag: --nosuch

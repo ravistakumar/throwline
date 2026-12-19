@@ -2,6 +2,10 @@
 
 # Hints for date failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/date.hints](../../hints/date.hints).
@@ -21,7 +25,7 @@ Seen in the output:
 date: illegal option --
 ```
 
-Only when the command matches `(^|\s)(-d|--date)(\s+|=)?['"]?@[0-9]`.
+Only when the command matches `(^|\s)(-d|--date)(\s+|=)?['"]?@[0-9$]`.
 
 Cause: BSD date (macOS) has no -d; -r takes seconds since the epoch.
 
@@ -62,7 +66,7 @@ date: illegal option --
 
 Only when the command matches `(^|\s)(-d|--date)`.
 
-Only when the command matches `(?i)(yesterday|tomorrow|ago|[0-9]+\s*(sec|min|hour|day|week|month|year))`.
+Only when the command matches `(?i)(yesterday|tomorrow|ago|\b(next|last)\s+[a-z]|[0-9]+\s*(sec|min|hour|day|week|month|year))`.
 
 Cause: BSD date (macOS) has no -d; -v moves the date instead: -v-1d, -v+2H, -v-1m.
 

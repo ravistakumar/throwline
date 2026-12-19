@@ -22,7 +22,7 @@ func load(t *testing.T, paths ...string) ([]*row.Row, []row.Problem) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return row.Read(files, nil)
+	return row.Read(files)
 }
 
 func pins(t *testing.T, path string) Pins {
@@ -63,7 +63,7 @@ func TestControlRowPasses(t *testing.T) {
 	if rep.Exit() != 0 || rep.Passed != 1 {
 		t.Fatalf("exit %d, passed %d\n%s", rep.Exit(), rep.Passed, out)
 	}
-	if got, want := lastLine(out), "replay: 1 rows, 1 passed, 0 skipped (pinned), 0 skipped (optional), 0 failed"; got != want {
+	if got, want := lastLine(out), "replay: 1 row, 1 passed, 0 skipped (pinned), 0 skipped (optional), 0 failed"; got != want {
 		t.Errorf("last line %q, want %q", got, want)
 	}
 }

@@ -2,32 +2,38 @@
 
 # Hints for exec failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/exec.hints](../../hints/exec.hints).
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| matches `(?m)permission denied: \S*/\S+$\|(^\|bash: \|sh: \|line [0-9]+: \|: [0-9]+: )\S*/[^\s:]+: Permission denied` | The file has no execute permission, so the shell will not run it as a program. | `chmod +x FILE, or run it with its interpreter: bash FILE` | [exec-no-execute-bit](#exec-no-execute-bit) | any |
+| matches `(?m)(^\|\s)(zsh\|\(eval\)\|/\S*):([0-9]+:)? permission denied: \S*/\S+$\|(^\|[\s/])(bash\|sh\|dash): \S*/[^\s:]+: Permission denied\|(^\|\s)(/\S*\|[\w.-]+)(: line [0-9]+\|: [0-9]+): \S*/[^\s:]+: Permission denied` | Permission denied: a program run by path needs execute permission. | `if ls -ld FILE shows a file with no x: chmod +x FILE, or run bash FILE` | [exec-no-execute-bit](#exec-no-execute-bit) | any |
 | matches `\^M: bad interpreter\|bad interpreter: \S+\^M` | The file has CRLF line ends, so the #! interpreter name ends in a carriage return. | `perl -pi -e 's/\r$//' FILE, then run it again` | [exec-crlf-shebang](#exec-crlf-shebang) | any |
 | matches `env: \S*?[\w.-]+\\r\S*: No such file or directory` | The file has CRLF line ends, so env looks for a program whose name ends in a carriage return. | `perl -pi -e 's/\r$//' FILE, then run it again` | [exec-crlf-env](#exec-crlf-env) | any |
 | `env: python: No such file or directory` | #!/usr/bin/env python fails because macOS has no python command, only python3. | `make line 1 #!/usr/bin/env python3, or run python3 FILE` | [exec-env-python](#exec-env-python) | macOS |
 | matches `/usr/bin/python: bad interpreter\|bad interpreter: /usr/bin/python:` | macOS has no /usr/bin/python, only python3, so this #! line fails. | `make line 1 #!/usr/bin/env python3, or run python3 FILE` | [exec-usr-bin-python](#exec-usr-bin-python) | macOS |
-| matches `exec format error: \|cannot execute binary file` | It is a binary for another system (often Linux), which macOS cannot run. | `file FILE shows its target; use the macOS build or rebuild it here` | [exec-format-error](#exec-format-error) | macOS |
+| matches `(?m)exec format error: \|(^\|[\s/])(bash\|sh): \S+: cannot execute binary file\|(^\|\s)(/\S*\|[\w.-]+): line [0-9]+: \S+: cannot execute binary file` | It is a binary for another system (often Linux), which macOS cannot run. | `file FILE shows its target; use the macOS build or rebuild it here` | [exec-format-error](#exec-format-error) | macOS |
 | matches `argument list too long: \|: Argument list too long` | The expanded file list is longer than one command may take (ARG_MAX). | `find DIR -name 'PATTERN' -exec CMD {} + (passes files in batches)` | [exec-arg-list-too-long](#exec-arg-list-too-long) | any |
 
 ## exec-no-execute-bit
 
-Output matches the regular expression `(?m)permission denied: \S*/\S+$|(^|bash: |sh: |line [0-9]+: |: [0-9]+: )\S*/[^\s:]+: Permission denied`.
+Output matches the regular expression `(?m)(^|\s)(zsh|\(eval\)|/\S*):([0-9]+:)? permission denied: \S*/\S+$|(^|[\s/])(bash|sh|dash): \S*/[^\s:]+: Permission denied|(^|\s)(/\S*|[\w.-]+)(: line [0-9]+|: [0-9]+): \S*/[^\s:]+: Permission denied`.
 
 Only when the command matches `(^|[;&|(]\s*)(\w+=\S*\s+)*\S*/\S+`.
 
-Cause: The file has no execute permission, so the shell will not run it as a program.
+Only when the command matches `^([^<>]|[0-9]?>&[0-9-]|[0-9]?>\s*/dev/null|<<)*$`.
+
+Cause: Permission denied: a program run by path needs execute permission.
 
 Write instead:
 
 ```text
-chmod +x FILE, or run it with its interpreter: bash FILE
+if ls -ld FILE shows a file with no x: chmod +x FILE, or run bash FILE
 ```
 
 Tool: shell. Systems: any. Reference: man chmod; man bash, COMMAND EXECUTION.
@@ -49,7 +55,7 @@ chmod +x run.sh && ./run.sh
 The hint line:
 
 ```text
-hint: write: chmod +x FILE, or run it with its interpreter: bash FILE | cause: The file has no execute permission, so the shell will not run it as a program. [throwline exec-no-execute-bit]
+hint: write: if ls -ld FILE shows a file with no x: chmod +x FILE, or run bash FILE | cause: Permission denied: a program run by path needs execute permission. [throwline exec-no-execute-bit]
 ```
 
 
@@ -207,7 +213,7 @@ hint: write: make line 1 #!/usr/bin/env python3, or run python3 FILE | cause: ma
 
 ## exec-format-error
 
-Output matches the regular expression `exec format error: |cannot execute binary file`.
+Output matches the regular expression `(?m)exec format error: |(^|[\s/])(bash|sh): \S+: cannot execute binary file|(^|\s)(/\S*|[\w.-]+): line [0-9]+: \S+: cannot execute binary file`.
 
 Cause: It is a binary for another system (often Linux), which macOS cannot run.
 

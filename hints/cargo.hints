@@ -28,8 +28,8 @@ os: any
 needs: cargo
 seen: you might be missing a crate named
 cmd-re: (^|[\s;&|(])rustc\s
-cause: rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it.
-write: cargo run (or cargo build) from the folder with Cargo.toml
+cause: rustc alone links no crates; cargo links those in Cargo.toml.
+write: crate: cargo build in the Cargo.toml folder; file NAME.rs: put mod NAME; in main.rs
 ref: rustc --help -v, option --extern; cargo help build
 fails:
     export RUSTUP_HOME="${RUSTUP_HOME:-$(dirname "$(dirname "$(command -v cargo)")")/../.rustup}"

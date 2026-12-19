@@ -2,6 +2,10 @@
 
 # Hints for curl failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/curl.hints](../../hints/curl.hints).
@@ -10,7 +14,7 @@ example against the real tool. The rows live in [hints/curl.hints](../../hints/c
 | --- | --- | --- | --- | --- |
 | `URL rejected: Malformed input to a URL function` | The URL holds a character that must be percent-encoded, such as a space. | `encode it (%20 for a space), or curl -G --data-urlencode 'q=TEXT' URL` | [curl-url-malformed](#curl-url-malformed) | macOS |
 | matches `No host part in the URL\|blank argument where content is expected\|\(2\) no URL specified` | The URL is empty or has no host, usually because a shell variable was not set. | `print the URL to check it; set or export the variable in this shell` | [curl-empty-url](#curl-empty-url) | macOS |
-| `Failure writing output to destination` | curl -o does not create missing folders, so the file could not be opened. | `add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder` | [curl-output-dir](#curl-output-dir) | macOS |
+| `Failure writing output to destination`<br>matches `passed [0-9]+ returned 4294967295` | curl could not open the -o file: its folder is missing or not writable. | `add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder` | [curl-output-dir](#curl-output-dir) | macOS |
 
 ## curl-url-malformed
 
@@ -95,9 +99,11 @@ Seen in the output:
 Failure writing output to destination
 ```
 
-Only when the command matches `\s-[A-Za-z]*o(\s|$)|--output`.
+Output matches the regular expression `passed [0-9]+ returned 4294967295`.
 
-Cause: curl -o does not create missing folders, so the file could not be opened.
+Only when the command matches `\bcurl\s([^|;&]*\s)?(-[A-Za-z]*o|--output)(\s|=|$)`.
+
+Cause: curl could not open the -o file: its folder is missing or not writable.
 
 Write instead:
 
@@ -124,6 +130,6 @@ curl -sS --create-dirs -o out/dst.txt "file://$PWD/src.txt"
 The hint line:
 
 ```text
-hint: write: add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder | cause: curl -o does not create missing folders, so the file could not be opened. [throwline curl-output-dir]
+hint: write: add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder | cause: curl could not open the -o file: its folder is missing or not writable. [throwline curl-output-dir]
 ```
 

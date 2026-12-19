@@ -4,8 +4,16 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ravistakumar/throwline/internal/plural"
 	"github.com/ravistakumar/throwline/internal/row"
 )
+
+// about follows the title of every page under docs/hints, for a reader who arrived from a search:
+// what throwline is, with a link to the README (relative to docs/hints), how to install it, and how
+// to ask it.
+const about = "[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.\n\n" +
+	"Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, " +
+	"then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.\n\n"
 
 // toolPage is docs/hints/<tool>.md: a table of the rows from one file, then one section per row
 // with the seen text verbatim, the examples and the exact hint line, so that a search for an error
@@ -14,6 +22,7 @@ func toolPage(file, tool string, rows []*row.Row) []byte {
 	var b strings.Builder
 	b.WriteString(generatedBy(file))
 	fmt.Fprintf(&b, "# Hints for %s failures\n\n", tool)
+	b.WriteString(about)
 	fmt.Fprintf(&b, "When a command fails with the text in the Seen column, throwline prints that row's hint: what to\n")
 	fmt.Fprintf(&b, "write instead, and why. `throwline replay` proves each row by running its failing and its fixed\n")
 	fmt.Fprintf(&b, "example against the real tool. The rows live in [%s](../../%s).\n\n", file, file)
@@ -73,6 +82,7 @@ func index(rows []*row.Row) []byte {
 	var b strings.Builder
 	b.WriteString(generatedBy("hints/*.hints"))
 	b.WriteString("# Failure hints by tool\n\n")
+	b.WriteString(about)
 	b.WriteString("Each page lists the failures throwline knows for one tool: the text seen in the output, the cause,\n")
 	b.WriteString("and what to write instead. The same rows are in [hints.json](../hints.json) for programs.\n\n")
 	b.WriteString("| Tool | Rows | macOS | Linux |\n| --- | --- | --- | --- |\n")
@@ -88,7 +98,7 @@ func index(rows []*row.Row) []byte {
 		}
 		fmt.Fprintf(&b, "| [%s](%s.md) | %d | %d | %d |\n", g.tool, g.tool, len(g.rows), mac, linux)
 	}
-	fmt.Fprintf(&b, "\n%d rows in all.\n", len(rows))
+	fmt.Fprintf(&b, "\n%s in all.\n", plural.Count(len(rows), "row"))
 	return []byte(b.String())
 }
 
@@ -114,7 +124,7 @@ func systemTable(goos, name string, rows []*row.Row) []byte {
 		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s |\n",
 			cell(strings.Join(r.Tools, ", ")), cell(seen), cell(codeSpan(r.Write)), cell(prose(r.Cause)), r.ID)
 	}
-	fmt.Fprintf(&b, "\n%d rows.\n", n)
+	fmt.Fprintf(&b, "\n%s.\n", plural.Count(n, "row"))
 	return []byte(b.String())
 }
 

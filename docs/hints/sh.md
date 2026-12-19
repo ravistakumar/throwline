@@ -2,14 +2,18 @@
 
 # Hints for sh failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/sh.hints](../../hints/sh.hints).
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| `[[: not found` | dash (sh on Debian and Ubuntu) has no \[\[ \]\]; that is bash and zsh syntax. | `[ "$a" = "$b" ] (POSIX test), or run it with bash FILE` | [sh-double-bracket](#sh-double-bracket) | any |
-| `source: not found` | dash (sh on Debian and Ubuntu) has no source builtin; POSIX sh uses a dot. | `. ./FILE (keep the ./ so it is read from this folder)` | [sh-source](#sh-source) | any |
+| `[[: not found`<br>matches `: [0-9]+: \[\[: not found` | dash (sh on Debian and Ubuntu) has no \[\[ \]\]; that is bash and zsh syntax. | `[ "$a" = "$b" ] (POSIX test), or run it with bash FILE` | [sh-double-bracket](#sh-double-bracket) | any |
+| `source: not found`<br>matches `: [0-9]+: source: not found` | dash (sh on Debian and Ubuntu) has no source builtin; POSIX sh uses a dot. | `. ./FILE (keep the ./ so it is read from this folder)` | [sh-source](#sh-source) | any |
 | matches `\.: [^/\s]+: not found` | dash looks up a dot-sourced name without a slash in PATH, not in the current folder. | `. ./FILE (add ./)` | [sh-dot-no-slash](#sh-dot-no-slash) | any |
 | `unexpected operator` | The POSIX \[ compares strings with one =; dash rejects ==. | `[ "$a" = "$b" ] (one =)` | [sh-test-double-equals](#sh-test-double-equals) | any |
 | matches `(?m)\[: (=\|!=\|-eq\|-ne\|-lt\|-le\|-gt\|-ge): (unexpected operator\|unary operator expected)\|condition expected: (=\|!=)$\|unknown condition: -(eq\|ne\|lt\|le\|gt\|ge)$` | An unquoted variable inside \[ \] was empty, so the test lost its left operand. | `[ "$x" != y ] (quote every variable inside [ ])` | [sh-test-empty-operand](#sh-test-empty-operand) | any |
@@ -17,10 +21,10 @@ example against the real tool. The rows live in [hints/sh.hints](../../hints/sh.
 | `Syntax error: "(" unexpected` | dash (sh on Debian and Ubuntu) rejects bash arrays, \<(...) and function f(). | `if FILE is bash, run bash FILE; else fix the ( on that line` | [sh-paren-unexpected](#sh-paren-unexpected) | any |
 | `Syntax error: "}" unexpected` | The function keyword is bash and zsh syntax; dash reads it as a command name. | `NAME() { ...; } (POSIX form, without the word function)` | [sh-function-keyword](#sh-function-keyword) | any |
 | `Bad substitution` | dash (sh on Debian and Ubuntu) lacks ${x:0:3}, ${x,,} and ${x//a/b}. | `printf '%s' "$x" \| cut -c1-3 (or tr, sed), or run it with bash` | [sh-bad-substitution](#sh-bad-substitution) | any |
-| `Illegal option -o pipefail` | dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. | `run it with bash: bash FILE, or #!/bin/bash as line 1` | [sh-pipefail](#sh-pipefail) | any |
+| `Illegal option -o pipefail` | This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. | `run it with bash: bash FILE, or #!/bin/bash as line 1` | [sh-pipefail](#sh-pipefail) | any |
 | matches `\b(declare\|typeset\|shopt\|let\|pushd\|popd\|complete): not found` | dash (sh on Debian and Ubuntu) has no bash builtins such as declare, shopt or pushd. | `run it with bash: bash FILE, or #!/bin/bash as line 1` | [sh-bash-builtin](#sh-bash-builtin) | any |
-| `: Illegal option -` | dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash. | `run it with bash: bash FILE, or #!/bin/bash as line 1` | [sh-bash-option](#sh-bash-option) | any |
-| `: parameter not set` | set -u (nounset) is on and this variable was never set. | `"${NAME:-}" for an optional value, or set NAME first` | [sh-nounset](#sh-nounset) | any |
+| `: Illegal option -`<br>matches `: [0-9]+: [a-z]+: Illegal option -` | dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash. | `run it with bash: bash FILE, or #!/bin/bash as line 1` | [sh-bash-option](#sh-bash-option) | any |
+| `: parameter not set` | set -u (nounset) is on and this variable was never set. | `set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe` | [sh-nounset](#sh-nounset) | any |
 | `Unterminated quoted string` | A quote was never closed; an apostrophe inside '...' ends the quote early. | `"it's", or 'it'\''s' for an apostrophe inside single quotes` | [sh-unterminated-quote](#sh-unterminated-quote) | any |
 
 ## sh-double-bracket
@@ -30,6 +34,8 @@ Seen in the output:
 ```text
 [[: not found
 ```
+
+Output matches the regular expression `: [0-9]+: \[\[: not found`.
 
 Cause: dash (sh on Debian and Ubuntu) has no \[\[ \]\]; that is bash and zsh syntax.
 
@@ -69,6 +75,8 @@ Seen in the output:
 ```text
 source: not found
 ```
+
+Output matches the regular expression `: [0-9]+: source: not found`.
 
 Cause: dash (sh on Debian and Ubuntu) has no source builtin; POSIX sh uses a dot.
 
@@ -374,7 +382,7 @@ Seen in the output:
 Illegal option -o pipefail
 ```
 
-Cause: dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.
+Cause: This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.
 
 Write instead:
 
@@ -401,7 +409,7 @@ bash s.sh
 The hint line:
 
 ```text
-hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. [throwline sh-pipefail]
+hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. [throwline sh-pipefail]
 ```
 
 
@@ -448,6 +456,8 @@ Seen in the output:
 : Illegal option -
 ```
 
+Output matches the regular expression `: [0-9]+: [a-z]+: Illegal option -`.
+
 Cause: dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash.
 
 Write instead:
@@ -492,7 +502,7 @@ Cause: set -u (nounset) is on and this variable was never set.
 Write instead:
 
 ```text
-"${NAME:-}" for an optional value, or set NAME first
+set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe
 ```
 
 Tool: shell. Systems: any. Reference: man dash, set -u.
@@ -514,7 +524,7 @@ echo "${GREETING:-}"
 The hint line:
 
 ```text
-hint: write: "${NAME:-}" for an optional value, or set NAME first | cause: set -u (nounset) is on and this variable was never set. [throwline sh-nounset]
+hint: write: set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe | cause: set -u (nounset) is on and this variable was never set. [throwline sh-nounset]
 ```
 
 

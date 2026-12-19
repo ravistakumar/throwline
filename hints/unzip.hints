@@ -4,8 +4,8 @@
 tool: unzip
 os: any
 seen: End-of-central-directory signature not found
-cause: The file is not a zip archive; a failed download often saves an HTML error page.
-write: file FILE shows what it is; download again with curl -fL -o FILE URL
+cause: The file is not a zip archive; a failed download often saves an HTML page.
+write: file FILE shows its type; if a download saved HTML, use curl -fL -o FILE URL
 ref: man curl, option --fail
 needs: zip
 fails:

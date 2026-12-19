@@ -5,11 +5,10 @@
 tool: rsync
 os: darwin
 seen: rsync: unrecognized option `--info=
-cause: macOS rsync is openrsync, which has no --info; it came in rsync 3.1.
+cause: macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --info option.
 write: rsync -a --progress SRC DST
 ref: rsync --version
 ref: man rsync, option --progress
-ref: https://download.samba.org/pub/rsync/NEWS (3.1.0)
 fails:
     mkdir src && printf 'hi\n' > src/a.txt
     rsync -a --info=progress2 src/ dst/
@@ -21,10 +20,9 @@ works:
 tool: rsync
 os: darwin
 seen: rsync: unrecognized option `--mkpath'
-cause: macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3.
+cause: macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --mkpath option.
 write: mkdir -p DIR && rsync -a SRC DIR/
 ref: rsync --version
-ref: https://download.samba.org/pub/rsync/NEWS (3.2.3)
 fails:
     mkdir src && printf 'hi\n' > src/a.txt
     rsync -a --mkpath src/ out/a/b/
@@ -36,8 +34,9 @@ works:
 tool: rsync
 os: darwin
 seen: rsync: unrecognized option
-cause: macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options.
-write: pick an equivalent from rsync --help, or drop the option
+cmd-re: --(chown|usermap|groupmap|append-verify|preallocate|atimes|crtimes|open-noatime|debug|protect-args|secluded-args|old-args|iconv|compress-choice|checksum-choice|ignore-missing-args|acls|xattrs|fake-super|outbuf|stop-after|max-alloc|write-devices)\b
+cause: macOS rsync is openrsync (2.6.9 compatible), which lacks this newer option.
+write: do without it (see rsync --help), or ask the user for a newer rsync
 ref: rsync --version
 ref: rsync --help
 fails:

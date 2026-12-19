@@ -2,6 +2,10 @@
 
 # Hints for docker failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/docker.hints](../../hints/docker.hints).
@@ -9,7 +13,6 @@ example against the real tool. The rows live in [hints/docker.hints](../../hints
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
 | `failed to connect to the docker API at` | No Docker engine is listening at the socket the docker CLI uses. | `ask the user to start Docker; docker context ls shows which engine the CLI uses` | [docker-no-daemon](#docker-no-daemon) | any |
-| matches `unknown command: docker compose\|Usage:  docker \[OPTIONS\] COMMAND \[ARG\.\.\.\]` | The Compose plugin is missing, so docker misreads compose and its flags. | `ask the user to install Docker Compose; docker --help lists it once present` | [docker-no-compose](#docker-no-compose) | macOS |
 
 ## docker-no-daemon
 
@@ -47,40 +50,5 @@ The hint line:
 
 ```text
 hint: write: ask the user to start Docker; docker context ls shows which engine the CLI uses | cause: No Docker engine is listening at the socket the docker CLI uses. [throwline docker-no-daemon]
-```
-
-
-## docker-no-compose
-
-Output matches the regular expression `unknown command: docker compose|Usage:  docker \[OPTIONS\] COMMAND \[ARG\.\.\.\]`.
-
-Only when the command matches `\bdocker\s+compose\b`.
-
-Cause: The Compose plugin is missing, so docker misreads compose and its flags.
-
-Write instead:
-
-```text
-ask the user to install Docker Compose; docker --help lists it once present
-```
-
-Tool: docker. Systems: macOS. Reference: docker --help (Management Commands).
-
-Fails:
-
-```sh
-docker compose up -d
-```
-
-Works:
-
-```sh
-docker --help
-```
-
-The hint line:
-
-```text
-hint: write: ask the user to install Docker Compose; docker --help lists it once present | cause: The Compose plugin is missing, so docker misreads compose and its flags. [throwline docker-no-compose]
 ```
 

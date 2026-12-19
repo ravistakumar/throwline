@@ -2,15 +2,19 @@
 
 # Hints for ssh failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/ssh.hints](../../hints/ssh.hints).
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| ``rsync: unrecognized option `--info=`` | macOS rsync is openrsync, which has no --info; it came in rsync 3.1. | `rsync -a --progress SRC DST` | [rsync-info-progress](#rsync-info-progress) | macOS |
-| ``rsync: unrecognized option `--mkpath'`` | macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3. | `mkdir -p DIR && rsync -a SRC DIR/` | [rsync-mkpath](#rsync-mkpath) | macOS |
-| `rsync: unrecognized option` | macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options. | `pick an equivalent from rsync --help, or drop the option` | [rsync-old-option](#rsync-old-option) | macOS |
+| ``rsync: unrecognized option `--info=`` | macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --info option. | `rsync -a --progress SRC DST` | [rsync-info-progress](#rsync-info-progress) | macOS |
+| ``rsync: unrecognized option `--mkpath'`` | macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --mkpath option. | `mkdir -p DIR && rsync -a SRC DIR/` | [rsync-mkpath](#rsync-mkpath) | macOS |
+| `rsync: unrecognized option` | macOS rsync is openrsync (2.6.9 compatible), which lacks this newer option. | `do without it (see rsync --help), or ask the user for a newer rsync` | [rsync-old-option](#rsync-old-option) | macOS |
 
 ## rsync-info-progress
 
@@ -20,7 +24,7 @@ Seen in the output:
 rsync: unrecognized option `--info=
 ```
 
-Cause: macOS rsync is openrsync, which has no --info; it came in rsync 3.1.
+Cause: macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --info option.
 
 Write instead:
 
@@ -28,7 +32,7 @@ Write instead:
 rsync -a --progress SRC DST
 ```
 
-Tool: rsync. Systems: macOS. Reference: rsync --version; man rsync, option --progress; https://download.samba.org/pub/rsync/NEWS (3.1.0).
+Tool: rsync. Systems: macOS. Reference: rsync --version; man rsync, option --progress.
 
 Fails:
 
@@ -47,7 +51,7 @@ rsync -a --progress src/ dst/
 The hint line:
 
 ```text
-hint: write: rsync -a --progress SRC DST | cause: macOS rsync is openrsync, which has no --info; it came in rsync 3.1. [throwline rsync-info-progress]
+hint: write: rsync -a --progress SRC DST | cause: macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --info option. [throwline rsync-info-progress]
 ```
 
 
@@ -59,7 +63,7 @@ Seen in the output:
 rsync: unrecognized option `--mkpath'
 ```
 
-Cause: macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3.
+Cause: macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --mkpath option.
 
 Write instead:
 
@@ -67,7 +71,7 @@ Write instead:
 mkdir -p DIR && rsync -a SRC DIR/
 ```
 
-Tool: rsync. Systems: macOS. Reference: rsync --version; https://download.samba.org/pub/rsync/NEWS (3.2.3).
+Tool: rsync. Systems: macOS. Reference: rsync --version.
 
 Fails:
 
@@ -86,7 +90,7 @@ mkdir -p out/a/b && rsync -a src/ out/a/b/
 The hint line:
 
 ```text
-hint: write: mkdir -p DIR && rsync -a SRC DIR/ | cause: macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3. [throwline rsync-mkpath]
+hint: write: mkdir -p DIR && rsync -a SRC DIR/ | cause: macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --mkpath option. [throwline rsync-mkpath]
 ```
 
 
@@ -98,12 +102,14 @@ Seen in the output:
 rsync: unrecognized option
 ```
 
-Cause: macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options.
+Only when the command matches `--(chown|usermap|groupmap|append-verify|preallocate|atimes|crtimes|open-noatime|debug|protect-args|secluded-args|old-args|iconv|compress-choice|checksum-choice|ignore-missing-args|acls|xattrs|fake-super|outbuf|stop-after|max-alloc|write-devices)\b`.
+
+Cause: macOS rsync is openrsync (2.6.9 compatible), which lacks this newer option.
 
 Write instead:
 
 ```text
-pick an equivalent from rsync --help, or drop the option
+do without it (see rsync --help), or ask the user for a newer rsync
 ```
 
 Tool: rsync. Systems: macOS. Reference: rsync --version; rsync --help.
@@ -125,6 +131,6 @@ rsync -a src/ dst/
 The hint line:
 
 ```text
-hint: write: pick an equivalent from rsync --help, or drop the option | cause: macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options. [throwline rsync-old-option]
+hint: write: do without it (see rsync --help), or ask the user for a newer rsync | cause: macOS rsync is openrsync (2.6.9 compatible), which lacks this newer option. [throwline rsync-old-option]
 ```
 

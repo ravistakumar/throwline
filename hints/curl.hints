@@ -35,8 +35,9 @@ works:
 tool: curl
 os: darwin
 seen: Failure writing output to destination
-cmd-re: \s-[A-Za-z]*o(\s|$)|--output
-cause: curl -o does not create missing folders, so the file could not be opened.
+seen-re: passed [0-9]+ returned 4294967295
+cmd-re: \bcurl\s([^|;&]*\s)?(-[A-Za-z]*o|--output)(\s|=|$)
+cause: curl could not open the -o file: its folder is missing or not writable.
 write: add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder
 ref: man curl, option --create-dirs
 fails:
@@ -46,3 +47,4 @@ works:
     printf 'hi\n' > src.txt
     curl -sS --create-dirs -o out/dst.txt "file://$PWD/src.txt"
 not: curl: (23) Failed writing received data to disk/application
+not: curl: (23) Failure writing output to destination, passed 16384 returned 0

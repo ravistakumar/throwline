@@ -114,12 +114,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "macOS /bin/bash is 3.2; declare -A (associative arrays) needs bash 4.",
+    "cause": "macOS /bin/bash is 3.2, which has no declare -A (associative arrays).",
     "write": "rewrite without declare -A: a case lookup or two indexed arrays",
     "ref": [
       "man bash, declare (no -A in 3.2)"
     ],
-    "hint": "hint: write: rewrite without declare -A: a case lookup or two indexed arrays | cause: macOS /bin/bash is 3.2; declare -A (associative arrays) needs bash 4. [throwline bash-declare-assoc]"
+    "hint": "hint: write: rewrite without declare -A: a case lookup or two indexed arrays | cause: macOS /bin/bash is 3.2, which has no declare -A (associative arrays). [throwline bash-declare-assoc]"
   },
   {
     "id": "bash-mapfile",
@@ -134,12 +134,12 @@
       "(?m)(mapfile|readarray): command not found|command not found: (mapfile|readarray)$"
     ],
     "cmd_re": [],
-    "cause": "macOS /bin/bash is 3.2; mapfile and readarray arrived in bash 4.",
+    "cause": "macOS /bin/bash is 3.2, which has no mapfile or readarray.",
     "write": "while IFS= read -r l; do arr+=(\"$l\"); done < FILE",
     "ref": [
       "man bash, SHELL BUILTIN COMMANDS (3.2 has no mapfile)"
     ],
-    "hint": "hint: write: while IFS= read -r l; do arr+=(\"$l\"); done < FILE | cause: macOS /bin/bash is 3.2; mapfile and readarray arrived in bash 4. [throwline bash-mapfile]"
+    "hint": "hint: write: while IFS= read -r l; do arr+=(\"$l\"); done < FILE | cause: macOS /bin/bash is 3.2, which has no mapfile or readarray. [throwline bash-mapfile]"
   },
   {
     "id": "bash-case-expansion",
@@ -154,12 +154,12 @@
       "\\$\\{\\w+(,,?|\\^\\^?)\\}: bad substitution"
     ],
     "cmd_re": [],
-    "cause": "macOS /bin/bash is 3.2; ${var,,} and ${var^^} need bash 4.",
+    "cause": "macOS /bin/bash is 3.2, which has no ${var,,} or ${var^^}.",
     "write": "$(printf '%s' \"$var\" | tr '[:upper:]' '[:lower:]') (swap the classes for ^^)",
     "ref": [
       "man bash, Parameter Expansion (3.2 has no case modification)"
     ],
-    "hint": "hint: write: $(printf '%s' \"$var\" | tr '[:upper:]' '[:lower:]') (swap the classes for ^^) | cause: macOS /bin/bash is 3.2; ${var,,} and ${var^^} need bash 4. [throwline bash-case-expansion]"
+    "hint": "hint: write: $(printf '%s' \"$var\" | tr '[:upper:]' '[:lower:]') (swap the classes for ^^) | cause: macOS /bin/bash is 3.2, which has no ${var,,} or ${var^^}. [throwline bash-case-expansion]"
   },
   {
     "id": "bash-append-both",
@@ -175,12 +175,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "macOS /bin/bash is 3.2; the &>> redirect arrived in bash 4.",
+    "cause": "macOS /bin/bash is 3.2, which has no &>> redirect.",
     "write": "CMD >> FILE 2>&1",
     "ref": [
       "man bash, REDIRECTION"
     ],
-    "hint": "hint: write: CMD >> FILE 2>&1 | cause: macOS /bin/bash is 3.2; the &>> redirect arrived in bash 4. [throwline bash-append-both]"
+    "hint": "hint: write: CMD >> FILE 2>&1 | cause: macOS /bin/bash is 3.2, which has no &>> redirect. [throwline bash-append-both]"
   },
   {
     "id": "bash-pipe-both",
@@ -196,12 +196,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "macOS /bin/bash is 3.2; the |& pipe arrived in bash 4.",
+    "cause": "macOS /bin/bash is 3.2, which has no |& pipe.",
     "write": "CMD 2>&1 | CMD2",
     "ref": [
       "man bash, Pipelines"
     ],
-    "hint": "hint: write: CMD 2>&1 | CMD2 | cause: macOS /bin/bash is 3.2; the |& pipe arrived in bash 4. [throwline bash-pipe-both]"
+    "hint": "hint: write: CMD 2>&1 | CMD2 | cause: macOS /bin/bash is 3.2, which has no |& pipe. [throwline bash-pipe-both]"
   },
   {
     "id": "bash-globstar",
@@ -216,12 +216,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "macOS /bin/bash is 3.2; globstar (**) arrived in bash 4.",
+    "cause": "macOS /bin/bash is 3.2, which has no globstar (**).",
     "write": "find . -name '*.EXT' instead of **/*.EXT",
     "ref": [
       "man bash, shopt (3.2 has no globstar)"
     ],
-    "hint": "hint: write: find . -name '*.EXT' instead of **/*.EXT | cause: macOS /bin/bash is 3.2; globstar (**) arrived in bash 4. [throwline bash-globstar]"
+    "hint": "hint: write: find . -name '*.EXT' instead of **/*.EXT | cause: macOS /bin/bash is 3.2, which has no globstar (**). [throwline bash-globstar]"
   },
   {
     "id": "bash-wait-n",
@@ -236,12 +236,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "macOS /bin/bash is 3.2; wait -n arrived in bash 4.3.",
+    "cause": "macOS /bin/bash is 3.2, which has no wait -n.",
     "write": "wait \"$pid\" for one job, or wait for all of them",
     "ref": [
       "man bash, wait"
     ],
-    "hint": "hint: write: wait \"$pid\" for one job, or wait for all of them | cause: macOS /bin/bash is 3.2; wait -n arrived in bash 4.3. [throwline bash-wait-n]"
+    "hint": "hint: write: wait \"$pid\" for one job, or wait for all of them | cause: macOS /bin/bash is 3.2, which has no wait -n. [throwline bash-wait-n]"
   },
   {
     "id": "bash-test-v",
@@ -258,12 +258,12 @@
       "\\[\\[ -v\\s"
     ],
     "cmd_re": [],
-    "cause": "macOS /bin/bash is 3.2; [[ -v NAME ]] arrived in bash 4.2.",
+    "cause": "macOS /bin/bash is 3.2, which has no [[ -v NAME ]].",
     "write": "[ -n \"${NAME+set}\" ]",
     "ref": [
       "man bash, CONDITIONAL EXPRESSIONS (3.2 has no -v)"
     ],
-    "hint": "hint: write: [ -n \"${NAME+set}\" ] | cause: macOS /bin/bash is 3.2; [[ -v NAME ]] arrived in bash 4.2. [throwline bash-test-v]"
+    "hint": "hint: write: [ -n \"${NAME+set}\" ] | cause: macOS /bin/bash is 3.2, which has no [[ -v NAME ]]. [throwline bash-test-v]"
   },
   {
     "id": "bash-empty-array-nounset",
@@ -278,12 +278,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "bash before 4.4 (macOS /bin/bash is 3.2) calls an empty array unbound under set -u.",
+    "cause": "macOS /bin/bash is 3.2, which calls an empty array unbound under set -u.",
     "write": "${arr[@]+\"${arr[@]}\"}",
     "ref": [
-      "man bash, set -u; bash 4.4 NEWS"
+      "man bash, set -u"
     ],
-    "hint": "hint: write: ${arr[@]+\"${arr[@]}\"} | cause: bash before 4.4 (macOS /bin/bash is 3.2) calls an empty array unbound under set -u. [throwline bash-empty-array-nounset]"
+    "hint": "hint: write: ${arr[@]+\"${arr[@]}\"} | cause: macOS /bin/bash is 3.2, which calls an empty array unbound under set -u. [throwline bash-empty-array-nounset]"
   },
   {
     "id": "bash-unbound-variable",
@@ -299,11 +299,11 @@
     "seen_re": [],
     "cmd_re": [],
     "cause": "set -u (nounset) is on and this variable was never set.",
-    "write": "\"${NAME:-}\" for an optional value, or set NAME first",
+    "write": "set NAME first (export NAME=VALUE); use \"${NAME:-}\" only where an empty value is safe",
     "ref": [
       "man bash, set -u"
     ],
-    "hint": "hint: write: \"${NAME:-}\" for an optional value, or set NAME first | cause: set -u (nounset) is on and this variable was never set. [throwline bash-unbound-variable]"
+    "hint": "hint: write: set NAME first (export NAME=VALUE); use \"${NAME:-}\" only where an empty value is safe | cause: set -u (nounset) is on and this variable was never set. [throwline bash-unbound-variable]"
   },
   {
     "id": "bash-ambiguous-redirect",
@@ -358,7 +358,7 @@
       "cd: (too many arguments|can't cd to \\S+|\\S+: No such file or directory)"
     ],
     "cmd_re": [
-      "(^|[;&|(]\\s*)cd\\s+[^-\\s'\"][^\\s;&|]*\\s+[^\\s;&|]"
+      "(^|[;&|(]\\s*)cd\\s+[^-\\s'\"][^\\s;&|]*\\s+([^\\s;&|<>0-9]|[0-9]+[^\\s;&|<>0-9])"
     ],
     "cause": "A path with an unquoted space reached cd as two words.",
     "write": "cd \"DIR WITH SPACES\" (quote the path)",
@@ -402,12 +402,12 @@
     "cmd_re": [
       "(^|[\\s;&|(])rustc\\s"
     ],
-    "cause": "rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it.",
-    "write": "cargo run (or cargo build) from the folder with Cargo.toml",
+    "cause": "rustc alone links no crates; cargo links those in Cargo.toml.",
+    "write": "crate: cargo build in the Cargo.toml folder; file NAME.rs: put mod NAME; in main.rs",
     "ref": [
       "rustc --help -v, option --extern; cargo help build"
     ],
-    "hint": "hint: write: cargo run (or cargo build) from the folder with Cargo.toml | cause: rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it. [throwline rustc-without-cargo]"
+    "hint": "hint: write: crate: cargo build in the Cargo.toml folder; file NAME.rs: put mod NAME; in main.rs | cause: rustc alone links no crates; cargo links those in Cargo.toml. [throwline rustc-without-cargo]"
   },
   {
     "id": "cargo-run-library",
@@ -671,16 +671,18 @@
     "seen": [
       "Failure writing output to destination"
     ],
-    "seen_re": [],
-    "cmd_re": [
-      "\\s-[A-Za-z]*o(\\s|$)|--output"
+    "seen_re": [
+      "passed [0-9]+ returned 4294967295"
     ],
-    "cause": "curl -o does not create missing folders, so the file could not be opened.",
+    "cmd_re": [
+      "\\bcurl\\s([^|;&]*\\s)?(-[A-Za-z]*o|--output)(\\s|=|$)"
+    ],
+    "cause": "curl could not open the -o file: its folder is missing or not writable.",
     "write": "add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder",
     "ref": [
       "man curl, option --create-dirs"
     ],
-    "hint": "hint: write: add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder | cause: curl -o does not create missing folders, so the file could not be opened. [throwline curl-output-dir]"
+    "hint": "hint: write: add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder | cause: curl could not open the -o file: its folder is missing or not writable. [throwline curl-output-dir]"
   },
   {
     "id": "date-d-epoch",
@@ -695,7 +697,7 @@
     ],
     "seen_re": [],
     "cmd_re": [
-      "(^|\\s)(-d|--date)(\\s+|=)?['\"]?@[0-9]"
+      "(^|\\s)(-d|--date)(\\s+|=)?['\"]?@[0-9$]"
     ],
     "cause": "BSD date (macOS) has no -d; -r takes seconds since the epoch.",
     "write": "date -r SECONDS '+%Y-%m-%d %H:%M:%S'",
@@ -718,7 +720,7 @@
     "seen_re": [],
     "cmd_re": [
       "(^|\\s)(-d|--date)",
-      "(?i)(yesterday|tomorrow|ago|[0-9]+\\s*(sec|min|hour|day|week|month|year))"
+      "(?i)(yesterday|tomorrow|ago|\\b(next|last)\\s+[a-z]|[0-9]+\\s*(sec|min|hour|day|week|month|year))"
     ],
     "cause": "BSD date (macOS) has no -d; -v moves the date instead: -v-1d, -v+2H, -v-1m.",
     "write": "date -v-1d +%Y-%m-%d",
@@ -792,28 +794,6 @@
     "hint": "hint: write: ask the user to start Docker; docker context ls shows which engine the CLI uses | cause: No Docker engine is listening at the socket the docker CLI uses. [throwline docker-no-daemon]"
   },
   {
-    "id": "docker-no-compose",
-    "tool": [
-      "docker"
-    ],
-    "os": [
-      "darwin"
-    ],
-    "seen": [],
-    "seen_re": [
-      "unknown command: docker compose|Usage:  docker \\[OPTIONS\\] COMMAND \\[ARG\\.\\.\\.\\]"
-    ],
-    "cmd_re": [
-      "\\bdocker\\s+compose\\b"
-    ],
-    "cause": "The Compose plugin is missing, so docker misreads compose and its flags.",
-    "write": "ask the user to install Docker Compose; docker --help lists it once present",
-    "ref": [
-      "docker --help (Management Commands)"
-    ],
-    "hint": "hint: write: ask the user to install Docker Compose; docker --help lists it once present | cause: The Compose plugin is missing, so docker misreads compose and its flags. [throwline docker-no-compose]"
-  },
-  {
     "id": "exec-no-execute-bit",
     "tool": [
       "shell"
@@ -823,17 +803,18 @@
     ],
     "seen": [],
     "seen_re": [
-      "(?m)permission denied: \\S*/\\S+$|(^|bash: |sh: |line [0-9]+: |: [0-9]+: )\\S*/[^\\s:]+: Permission denied"
+      "(?m)(^|\\s)(zsh|\\(eval\\)|/\\S*):([0-9]+:)? permission denied: \\S*/\\S+$|(^|[\\s/])(bash|sh|dash): \\S*/[^\\s:]+: Permission denied|(^|\\s)(/\\S*|[\\w.-]+)(: line [0-9]+|: [0-9]+): \\S*/[^\\s:]+: Permission denied"
     ],
     "cmd_re": [
-      "(^|[;&|(]\\s*)(\\w+=\\S*\\s+)*\\S*/\\S+"
+      "(^|[;&|(]\\s*)(\\w+=\\S*\\s+)*\\S*/\\S+",
+      "^([^<>]|[0-9]?>&[0-9-]|[0-9]?>\\s*/dev/null|<<)*$"
     ],
-    "cause": "The file has no execute permission, so the shell will not run it as a program.",
-    "write": "chmod +x FILE, or run it with its interpreter: bash FILE",
+    "cause": "Permission denied: a program run by path needs execute permission.",
+    "write": "if ls -ld FILE shows a file with no x: chmod +x FILE, or run bash FILE",
     "ref": [
       "man chmod; man bash, COMMAND EXECUTION"
     ],
-    "hint": "hint: write: chmod +x FILE, or run it with its interpreter: bash FILE | cause: The file has no execute permission, so the shell will not run it as a program. [throwline exec-no-execute-bit]"
+    "hint": "hint: write: if ls -ld FILE shows a file with no x: chmod +x FILE, or run bash FILE | cause: Permission denied: a program run by path needs execute permission. [throwline exec-no-execute-bit]"
   },
   {
     "id": "exec-crlf-shebang",
@@ -925,7 +906,7 @@
     ],
     "seen": [],
     "seen_re": [
-      "exec format error: |cannot execute binary file"
+      "(?m)exec format error: |(^|[\\s/])(bash|sh): \\S+: cannot execute binary file|(^|\\s)(/\\S*|[\\w.-]+): line [0-9]+: \\S+: cannot execute binary file"
     ],
     "cmd_re": [],
     "cause": "It is a binary for another system (often Linux), which macOS cannot run.",
@@ -1094,7 +1075,9 @@
     "seen": [
       "not a git repository (or any of the parent directories)"
     ],
-    "seen_re": [],
+    "seen_re": [
+      "(?m)^fatal: not a git repository \\(or any of the parent directories\\)"
+    ],
     "cmd_re": [],
     "cause": "No .git was found here or in any parent folder.",
     "write": "cd into the repository, or git -C DIR ARGS; git init only for a new project",
@@ -1116,7 +1099,7 @@
     ],
     "seen_re": [],
     "cmd_re": [
-      "\\badd\\b"
+      "\\bgit\\s+(-[Cc]\\s+\\S+\\s+)*add\\b"
     ],
     "cause": "No file matches it; git reads paths from the current folder, not the repository root.",
     "write": "use the path git status --short prints; it is relative to here",
@@ -1139,7 +1122,7 @@
       "did not match any file\\(s\\) known to git|invalid reference:"
     ],
     "cmd_re": [
-      "\\bgit (checkout|switch) [^-]"
+      "\\bgit\\s+(checkout|switch)\\s+[^-\\s.][^\\s.]*(\\.[0-9][^\\s.]*)*\\s*($|[;&|)<>]|[0-9]>)"
     ],
     "cause": "Nothing local has that name; a branch made on the remote needs git fetch first.",
     "write": "git fetch origin && git switch NAME (git branch -a lists names)",
@@ -1163,11 +1146,11 @@
     "seen_re": [],
     "cmd_re": [],
     "cause": "No local branch has that name; it may be master, or there are no commits yet.",
-    "write": "git push -u origin HEAD (pushes the current branch, whatever its name)",
+    "write": "git branch lists local names; git push -u origin NAME (or HEAD)",
     "ref": [
       "man git-push, section <refspec>"
     ],
-    "hint": "hint: write: git push -u origin HEAD (pushes the current branch, whatever its name) | cause: No local branch has that name; it may be master, or there are no commits yet. [throwline git-push-refspec]"
+    "hint": "hint: write: git branch lists local names; git push -u origin NAME (or HEAD) | cause: No local branch has that name; it may be master, or there are no commits yet. [throwline git-push-refspec]"
   },
   {
     "id": "git-unknown-rev",
@@ -1180,7 +1163,9 @@
     "seen": [
       "unknown revision or path not in the working tree"
     ],
-    "seen_re": [],
+    "seen_re": [
+      "ambiguous argument '([^H']|H[^E']|HE[^A']|HEA[^D'])"
+    ],
     "cmd_re": [],
     "cause": "No branch, tag, commit or file has that name; the branch may be master.",
     "write": "git branch -a lists the names (git fetch first); for a deleted file: -- FILE",
@@ -1302,14 +1287,17 @@
     "seen": [
       "refusing to merge unrelated histories"
     ],
-    "seen_re": [],
-    "cmd_re": [],
-    "cause": "The two branches share no commit; often git init was used instead of git clone.",
-    "write": "check git remote -v, then git rebase origin/BRANCH",
-    "ref": [
-      "man git-merge, option --allow-unrelated-histories"
+    "seen_re": [
+      "(?m)^fatal: refusing to merge unrelated histories"
     ],
-    "hint": "hint: write: check git remote -v, then git rebase origin/BRANCH | cause: The two branches share no commit; often git init was used instead of git clone. [throwline git-unrelated-histories]"
+    "cmd_re": [],
+    "cause": "The histories share no commit, often from git init instead of git clone.",
+    "write": "check git remote -v; ask the user before git rebase origin/BRANCH",
+    "ref": [
+      "man git-merge, option --allow-unrelated-histories",
+      "man git-rebase"
+    ],
+    "hint": "hint: write: check git remote -v; ask the user before git rebase origin/BRANCH | cause: The histories share no commit, often from git init instead of git clone. [throwline git-unrelated-histories]"
   },
   {
     "id": "git-unmerged",
@@ -1454,11 +1442,11 @@
     "seen_re": [],
     "cmd_re": [],
     "cause": "A branch cannot be named like a folder of another: feature and feature/x clash.",
-    "write": "use NAME-x instead of NAME/x, or rename the old branch: git branch -m",
+    "write": "use NAME-x instead of NAME/x; ask the user before renaming the old one",
     "ref": [
       "man git-branch, option -m"
     ],
-    "hint": "hint: write: use NAME-x instead of NAME/x, or rename the old branch: git branch -m | cause: A branch cannot be named like a folder of another: feature and feature/x clash. [throwline git-ref-nested]"
+    "hint": "hint: write: use NAME-x instead of NAME/x; ask the user before renaming the old one | cause: A branch cannot be named like a folder of another: feature and feature/x clash. [throwline git-ref-nested]"
   },
   {
     "id": "git-no-pager",
@@ -1613,12 +1601,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "Go finds the module by looking for go.mod here and in parent folders, and found none.",
-    "write": "cd to the folder with go.mod, or run go mod init example.com/NAME",
+    "cause": "Go looks for go.mod here and in parent folders, and found none.",
+    "write": "cd to the folder with go.mod; go mod init example.com/NAME only for a new project",
     "ref": [
       "go help go.mod"
     ],
-    "hint": "hint: write: cd to the folder with go.mod, or run go mod init example.com/NAME | cause: Go finds the module by looking for go.mod here and in parent folders, and found none. [throwline go-no-go-mod]"
+    "hint": "hint: write: cd to the folder with go.mod; go mod init example.com/NAME only for a new project | cause: Go looks for go.mod here and in parent folders, and found none. [throwline go-no-go-mod]"
   },
   {
     "id": "go-other-module",
@@ -1717,12 +1705,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "Every .go file there has a build constraint that this build does not meet.",
-    "write": "go build -tags NAME . (or set GOOS), as the //go:build lines ask",
+    "cause": "Each .go file there has a build constraint this build misses.",
+    "write": "meet the //go:build lines: go build -tags NAME ., or GOOS, GOARCH or CGO_ENABLED=1",
     "ref": [
       "go help buildconstraint"
     ],
-    "hint": "hint: write: go build -tags NAME . (or set GOOS), as the //go:build lines ask | cause: Every .go file there has a build constraint that this build does not meet. [throwline go-build-constraints]"
+    "hint": "hint: write: meet the //go:build lines: go build -tags NAME ., or GOOS, GOARCH or CGO_ENABLED=1 | cause: Each .go file there has a build constraint this build misses. [throwline go-build-constraints]"
   },
   {
     "id": "go-files-not-package",
@@ -1738,7 +1726,7 @@
     ],
     "seen_re": [],
     "cmd_re": [
-      "\\.go(\\s|$)"
+      "[\\w-]\\.go(\\s|$)"
     ],
     "cause": "Given .go files, Go compiles only those, not the rest of the package.",
     "write": "go run . (or go build ., go test .): name the folder, not .go files",
@@ -1805,11 +1793,11 @@
     ],
     "cmd_re": [],
     "cause": "All non-test .go files in one folder must declare the same package name.",
-    "write": "move the other package's files to their own folder (./NAME/) and import it",
+    "write": "fix the package line, or move the other package into its own folder ./NAME/",
     "ref": [
       "go help packages, section Package names"
     ],
-    "hint": "hint: write: move the other package's files to their own folder (./NAME/) and import it | cause: All non-test .go files in one folder must declare the same package name. [throwline go-two-packages]"
+    "hint": "hint: write: fix the package line, or move the other package into its own folder ./NAME/ | cause: All non-test .go files in one folder must declare the same package name. [throwline go-two-packages]"
   },
   {
     "id": "go-main-redeclared",
@@ -1966,7 +1954,9 @@
     "seen_re": [
       "error: [A-Za-z_][A-Za-z0-9_]*/0 is not defined"
     ],
-    "cmd_re": [],
+    "cmd_re": [
+      "\\.[A-Za-z_][A-Za-z0-9_]*-[A-Za-z_]|\\bjq\\s+(-\\S+\\s+)*\""
+    ],
     "cause": "jq took a bare word for a function: a string lost its quotes, or a key has a dash.",
     "write": "single-quote the filter: jq '.[\"a-b\"] | select(.k == \"v\")' FILE",
     "ref": [
@@ -2068,13 +2058,12 @@
       "unrecognized option .--output-sync|invalid option -- O"
     ],
     "cmd_re": [],
-    "cause": "macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0.",
+    "cause": "macOS ships GNU make 3.81, which has no --output-sync (-O) option.",
     "write": "drop --output-sync/-O; make -jN still works, with mixed output",
     "ref": [
-      "make --help (no --output-sync listed)",
-      "https://git.savannah.gnu.org/cgit/make.git/tree/NEWS (Version 4.0)"
+      "make --help (no --output-sync listed)"
     ],
-    "hint": "hint: write: drop --output-sync/-O; make -jN still works, with mixed output | cause: macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0. [throwline make-output-sync]"
+    "hint": "hint: write: drop --output-sync/-O; make -jN still works, with mixed output | cause: macOS ships GNU make 3.81, which has no --output-sync (-O) option. [throwline make-output-sync]"
   },
   {
     "id": "missing-nproc",
@@ -2454,12 +2443,12 @@
     "cmd_re": [
       "\\bnpm\\s+(run|run-script|test|start|t)\\b"
     ],
-    "cause": "npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH.",
-    "write": "npm ci (or npm install), then npm run NAME again",
+    "cause": "The program is in neither node_modules/.bin nor PATH.",
+    "write": "if a dependency has it: npm ci and run again; if not, ask the user to install it",
     "ref": [
       "npm help scripts"
     ],
-    "hint": "hint: write: npm ci (or npm install), then npm run NAME again | cause: npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH. [throwline npm-script-tool-missing]"
+    "hint": "hint: write: if a dependency has it: npm ci and run again; if not, ask the user to install it | cause: The program is in neither node_modules/.bin nor PATH. [throwline npm-script-tool-missing]"
   },
   {
     "id": "node-esm-no-extension",
@@ -2476,12 +2465,12 @@
       "Cannot find module '[^']*/[^'/.]+' imported from"
     ],
     "cmd_re": [],
-    "cause": "ES module imports must name the file in full; Node adds no .js and looks for no index.js.",
-    "write": "name the file in full: import { x } from \"./NAME.js\"",
+    "cause": "ES module imports name the file in full; Node adds no .js and no index.js.",
+    "write": "name the file as on disk: ./NAME.js (or .ts), ./DIR/index.js",
     "ref": [
       "https://nodejs.org/api/esm.html#mandatory-file-extensions"
     ],
-    "hint": "hint: write: name the file in full: import { x } from \"./NAME.js\" | cause: ES module imports must name the file in full; Node adds no .js and looks for no index.js. [throwline node-esm-no-extension]"
+    "hint": "hint: write: name the file as on disk: ./NAME.js (or .ts), ./DIR/index.js | cause: ES module imports name the file in full; Node adds no .js and no index.js. [throwline node-esm-no-extension]"
   },
   {
     "id": "node-ts-import-js",
@@ -2498,12 +2487,12 @@
       "Cannot find module '[^']+\\.js' imported from \\S+\\.[mc]?ts(\\s|$)"
     ],
     "cmd_re": [],
-    "cause": "Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts.",
-    "write": "import from \"./NAME.ts\" when Node runs the .ts files itself",
+    "cause": "Node runs .ts as is and does not map ./NAME.js to ./NAME.ts.",
+    "write": "run the built .js (tsc output), or import \"./NAME.ts\" if the project runs .ts as is",
     "ref": [
       "https://nodejs.org/api/typescript.html#type-stripping"
     ],
-    "hint": "hint: write: import from \"./NAME.ts\" when Node runs the .ts files itself | cause: Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts. [throwline node-ts-import-js]"
+    "hint": "hint: write: run the built .js (tsc output), or import \"./NAME.ts\" if the project runs .ts as is | cause: Node runs .ts as is and does not map ./NAME.js to ./NAME.ts. [throwline node-ts-import-js]"
   },
   {
     "id": "node-ts-type-import",
@@ -2517,15 +2506,15 @@
       "does not provide an export named"
     ],
     "seen_re": [
-      "The requested module '[^']+\\.[mc]?ts' does not provide an export named"
+      "The requested module '[^']+\\.[mc]?ts' does not provide an export named '[A-Z]"
     ],
     "cmd_re": [],
-    "cause": "Node erases types from .ts files, so a type or interface has no run-time export.",
-    "write": "import type { NAME } from \"./FILE.ts\" for interfaces and types",
+    "cause": "Node erases .ts types, so a type has no run-time export.",
+    "write": "a type or interface: import type { NAME } from \"./FILE.ts\"; else check FILE exports it",
     "ref": [
       "https://nodejs.org/api/typescript.html#type-stripping"
     ],
-    "hint": "hint: write: import type { NAME } from \"./FILE.ts\" for interfaces and types | cause: Node erases types from .ts files, so a type or interface has no run-time export. [throwline node-ts-type-import]"
+    "hint": "hint: write: a type or interface: import type { NAME } from \"./FILE.ts\"; else check FILE exports it | cause: Node erases .ts types, so a type has no run-time export. [throwline node-ts-type-import]"
   },
   {
     "id": "node-ts-syntax",
@@ -2650,12 +2639,12 @@
       "for \\|: '(type|types\\.GenericAlias)' and '(type|NoneType|types\\.GenericAlias)'"
     ],
     "cmd_re": [],
-    "cause": "X | Y types need Python 3.10; this python3 is older (macOS ships 3.9).",
-    "write": "from __future__ import annotations at the top, or Optional[X] / Union[X, Y]",
+    "cause": "This python3 has no X | Y between types (macOS ships 3.9).",
+    "write": "hints: from __future__ import annotations or Union[X, Y]; isinstance: a tuple (X, Y)",
     "ref": [
       "https://docs.python.org/3/library/stdtypes.html#types-union"
     ],
-    "hint": "hint: write: from __future__ import annotations at the top, or Optional[X] / Union[X, Y] | cause: X | Y types need Python 3.10; this python3 is older (macOS ships 3.9). [throwline python-union-old]"
+    "hint": "hint: write: hints: from __future__ import annotations or Union[X, Y]; isinstance: a tuple (X, Y) | cause: This python3 has no X | Y between types (macOS ships 3.9). [throwline python-union-old]"
   },
   {
     "id": "python-utc-old",
@@ -2670,12 +2659,12 @@
       "(cannot import name 'UTC' from 'datetime'|module 'datetime' has no attribute 'UTC')"
     ],
     "cmd_re": [],
-    "cause": "datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9).",
+    "cause": "This python3 has no datetime.UTC; it is older (macOS ships Python 3.9).",
     "write": "use timezone.utc instead: from datetime import timezone",
     "ref": [
       "https://docs.python.org/3/library/datetime.html#datetime.UTC"
     ],
-    "hint": "hint: write: use timezone.utc instead: from datetime import timezone | cause: datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9). [throwline python-utc-old]"
+    "hint": "hint: write: use timezone.utc instead: from datetime import timezone | cause: This python3 has no datetime.UTC; it is older (macOS ships Python 3.9). [throwline python-utc-old]"
   },
   {
     "id": "python-fstring-old",
@@ -2690,12 +2679,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}.",
+    "cause": "This old python3 (macOS has 3.9) ends an f-string at the next quote of its kind, even in {}.",
     "write": "use the other quote inside the braces: f\"{d['key']}\"",
     "ref": [
       "https://docs.python.org/3/whatsnew/3.12.html#pep-701-syntactic-formalization-of-f-strings"
     ],
-    "hint": "hint: write: use the other quote inside the braces: f\"{d['key']}\" | cause: Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}. [throwline python-fstring-old]"
+    "hint": "hint: write: use the other quote inside the braces: f\"{d['key']}\" | cause: This old python3 (macOS has 3.9) ends an f-string at the next quote of its kind, even in {}. [throwline python-fstring-old]"
   },
   {
     "id": "sed-inplace-suffix",
@@ -2858,7 +2847,9 @@
     "seen": [
       "[[: not found"
     ],
-    "seen_re": [],
+    "seen_re": [
+      ": [0-9]+: \\[\\[: not found"
+    ],
     "cmd_re": [],
     "cause": "dash (sh on Debian and Ubuntu) has no [[ ]]; that is bash and zsh syntax.",
     "write": "[ \"$a\" = \"$b\" ] (POSIX test), or run it with bash FILE",
@@ -2878,7 +2869,9 @@
     "seen": [
       "source: not found"
     ],
-    "seen_re": [],
+    "seen_re": [
+      ": [0-9]+: source: not found"
+    ],
     "cmd_re": [],
     "cause": "dash (sh on Debian and Ubuntu) has no source builtin; POSIX sh uses a dot.",
     "write": ". ./FILE (keep the ./ so it is read from this folder)",
@@ -3044,12 +3037,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.",
+    "cause": "This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.",
     "write": "run it with bash: bash FILE, or #!/bin/bash as line 1",
     "ref": [
       "man dash, set"
     ],
-    "hint": "hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. [throwline sh-pipefail]"
+    "hint": "hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. [throwline sh-pipefail]"
   },
   {
     "id": "sh-bash-builtin",
@@ -3082,7 +3075,9 @@
     "seen": [
       ": Illegal option -"
     ],
-    "seen_re": [],
+    "seen_re": [
+      ": [0-9]+: [a-z]+: Illegal option -"
+    ],
     "cmd_re": [],
     "cause": "dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash.",
     "write": "run it with bash: bash FILE, or #!/bin/bash as line 1",
@@ -3105,11 +3100,11 @@
     "seen_re": [],
     "cmd_re": [],
     "cause": "set -u (nounset) is on and this variable was never set.",
-    "write": "\"${NAME:-}\" for an optional value, or set NAME first",
+    "write": "set NAME first (export NAME=VALUE); use \"${NAME:-}\" only where an empty value is safe",
     "ref": [
       "man dash, set -u"
     ],
-    "hint": "hint: write: \"${NAME:-}\" for an optional value, or set NAME first | cause: set -u (nounset) is on and this variable was never set. [throwline sh-nounset]"
+    "hint": "hint: write: set NAME first (export NAME=VALUE); use \"${NAME:-}\" only where an empty value is safe | cause: set -u (nounset) is on and this variable was never set. [throwline sh-nounset]"
   },
   {
     "id": "sh-unterminated-quote",
@@ -3144,14 +3139,13 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "macOS rsync is openrsync, which has no --info; it came in rsync 3.1.",
+    "cause": "macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --info option.",
     "write": "rsync -a --progress SRC DST",
     "ref": [
       "rsync --version",
-      "man rsync, option --progress",
-      "https://download.samba.org/pub/rsync/NEWS (3.1.0)"
+      "man rsync, option --progress"
     ],
-    "hint": "hint: write: rsync -a --progress SRC DST | cause: macOS rsync is openrsync, which has no --info; it came in rsync 3.1. [throwline rsync-info-progress]"
+    "hint": "hint: write: rsync -a --progress SRC DST | cause: macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --info option. [throwline rsync-info-progress]"
   },
   {
     "id": "rsync-mkpath",
@@ -3166,13 +3160,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3.",
+    "cause": "macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --mkpath option.",
     "write": "mkdir -p DIR && rsync -a SRC DIR/",
     "ref": [
-      "rsync --version",
-      "https://download.samba.org/pub/rsync/NEWS (3.2.3)"
+      "rsync --version"
     ],
-    "hint": "hint: write: mkdir -p DIR && rsync -a SRC DIR/ | cause: macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3. [throwline rsync-mkpath]"
+    "hint": "hint: write: mkdir -p DIR && rsync -a SRC DIR/ | cause: macOS rsync is openrsync (rsync 2.6.9 compatible), which has no --mkpath option. [throwline rsync-mkpath]"
   },
   {
     "id": "rsync-old-option",
@@ -3186,14 +3179,16 @@
       "rsync: unrecognized option"
     ],
     "seen_re": [],
-    "cmd_re": [],
-    "cause": "macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options.",
-    "write": "pick an equivalent from rsync --help, or drop the option",
+    "cmd_re": [
+      "--(chown|usermap|groupmap|append-verify|preallocate|atimes|crtimes|open-noatime|debug|protect-args|secluded-args|old-args|iconv|compress-choice|checksum-choice|ignore-missing-args|acls|xattrs|fake-super|outbuf|stop-after|max-alloc|write-devices)\\b"
+    ],
+    "cause": "macOS rsync is openrsync (2.6.9 compatible), which lacks this newer option.",
+    "write": "do without it (see rsync --help), or ask the user for a newer rsync",
     "ref": [
       "rsync --version",
       "rsync --help"
     ],
-    "hint": "hint: write: pick an equivalent from rsync --help, or drop the option | cause: macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options. [throwline rsync-old-option]"
+    "hint": "hint: write: do without it (see rsync --help), or ask the user for a newer rsync | cause: macOS rsync is openrsync (2.6.9 compatible), which lacks this newer option. [throwline rsync-old-option]"
   },
   {
     "id": "stat-c-format",
@@ -3293,11 +3288,11 @@
     "seen_re": [],
     "cmd_re": [],
     "cause": "bsdtar (macOS tar) found no archive format it knows in the file.",
-    "write": "file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL)",
+    "write": "file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL",
     "ref": [
       "man tar; man file; man curl, option -f"
     ],
-    "hint": "hint: write: file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL) | cause: bsdtar (macOS tar) found no archive format it knows in the file. [throwline tar-not-an-archive]"
+    "hint": "hint: write: file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL | cause: bsdtar (macOS tar) found no archive format it knows in the file. [throwline tar-not-an-archive]"
   },
   {
     "id": "tty-tput-no-term",
@@ -3372,12 +3367,12 @@
     ],
     "seen_re": [],
     "cmd_re": [],
-    "cause": "The file is not a zip archive; a failed download often saves an HTML error page.",
-    "write": "file FILE shows what it is; download again with curl -fL -o FILE URL",
+    "cause": "The file is not a zip archive; a failed download often saves an HTML page.",
+    "write": "file FILE shows its type; if a download saved HTML, use curl -fL -o FILE URL",
     "ref": [
       "man curl, option --fail"
     ],
-    "hint": "hint: write: file FILE shows what it is; download again with curl -fL -o FILE URL | cause: The file is not a zip archive; a failed download often saves an HTML error page. [throwline unzip-not-zip]"
+    "hint": "hint: write: file FILE shows its type; if a download saved HTML, use curl -fL -o FILE URL | cause: The file is not a zip archive; a failed download often saves an HTML page. [throwline unzip-not-zip]"
   },
   {
     "id": "unzip-replace-prompt",
@@ -3491,7 +3486,9 @@
     "seen": [
       "no matches found:"
     ],
-    "seen_re": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): no matches found:"
+    ],
     "cmd_re": [
       "(^|\\s)-i?(name|path|wholename)\\s+[^'\"\\s]*[*?\\[]"
     ],
@@ -3513,7 +3510,9 @@
     "seen": [
       "no matches found:"
     ],
-    "seen_re": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): no matches found:"
+    ],
     "cmd_re": [
       "--(include|exclude|exclude-dir)=[^'\"\\s]*[*?\\[]"
     ],
@@ -3535,7 +3534,9 @@
     "seen": [
       "no matches found:"
     ],
-    "seen_re": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): no matches found:"
+    ],
     "cmd_re": [
       "[a-z]+://[^'\"\\s]*[?*\\[]"
     ],
@@ -3557,7 +3558,9 @@
     "seen": [
       "no matches found:"
     ],
-    "seen_re": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): no matches found:"
+    ],
     "cmd_re": [
       "\\b(pip|pip3|pipx|uv|poetry|pdm)\\b[^;&|]*\\S\\[[\\w.,-]+\\]"
     ],
@@ -3579,14 +3582,18 @@
     "seen": [
       "no matches found:"
     ],
-    "seen_re": [],
-    "cmd_re": [],
-    "cause": "zsh stops a command when an unquoted glob matches no file.",
-    "write": "rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern",
+    "seen_re": [
+      "(zsh|:[0-9]+): no matches found:"
+    ],
+    "cmd_re": [
+      "(^|[\\s;&|('\"])rm\\s"
+    ],
+    "cause": "zsh stops a command when an unquoted glob matches no file, so rm never ran.",
+    "write": "rm -f DIR/*.o(N) ((N) lets the pattern match no file)",
     "ref": [
       "man zshoptions, NOMATCH; man zshexpn, Glob Qualifiers (N)"
     ],
-    "hint": "hint: write: rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern | cause: zsh stops a command when an unquoted glob matches no file. [throwline zsh-nomatch-glob]"
+    "hint": "hint: write: rm -f DIR/*.o(N) ((N) lets the pattern match no file) | cause: zsh stops a command when an unquoted glob matches no file, so rm never ran. [throwline zsh-nomatch-glob]"
   },
   {
     "id": "zsh-test-double-equals",
@@ -3662,7 +3669,9 @@
     "seen_re": [
       "(zsh|:[0-9]+): command not found: \\S+ \\S"
     ],
-    "cmd_re": [],
+    "cmd_re": [
+      "\\$\\{?[A-Za-z_]"
+    ],
     "cause": "zsh does not split an unquoted $var on spaces, so the whole string is one command name.",
     "write": "cmd=(ls -la); \"${cmd[@]}\", or ${=CMD} to split in zsh",
     "ref": [
@@ -3685,12 +3694,12 @@
     "cmd_re": [
       "\\$\\{\\w+(,,?|\\^\\^?)\\}"
     ],
-    "cause": "${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}.",
+    "cause": "${var,,} and ${var^^} are bash syntax; zsh writes them ${var:l} and ${var:u}.",
     "write": "${var:l} for lower case, ${var:u} for upper case",
     "ref": [
       "man zshexpn, Modifiers (l, u)"
     ],
-    "hint": "hint: write: ${var:l} for lower case, ${var:u} for upper case | cause: ${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}. [throwline zsh-case-expansion]"
+    "hint": "hint: write: ${var:l} for lower case, ${var:u} for upper case | cause: ${var,,} and ${var^^} are bash syntax; zsh writes them ${var:l} and ${var:u}. [throwline zsh-case-expansion]"
   },
   {
     "id": "zsh-read-prompt",

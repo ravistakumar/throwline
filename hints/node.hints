@@ -51,8 +51,8 @@ tool: npm
 os: any
 seen-re: (?m)^sh: (1: )?[^ :]+: (command )?not found$
 cmd-re: \bnpm\s+(run|run-script|test|start|t)\b
-cause: npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH.
-write: npm ci (or npm install), then npm run NAME again
+cause: The program is in neither node_modules/.bin nor PATH.
+write: if a dependency has it: npm ci and run again; if not, ask the user to install it
 ref: npm help scripts
 fails:
     export npm_config_cache=$PWD/.npm npm_config_update_notifier=false npm_config_audit=false npm_config_fund=false
@@ -76,8 +76,8 @@ tool: node
 os: any
 seen: ERR_MODULE_NOT_FOUND
 seen-re: Cannot find module '[^']*/[^'/.]+' imported from
-cause: ES module imports must name the file in full; Node adds no .js and looks for no index.js.
-write: name the file in full: import { x } from "./NAME.js"
+cause: ES module imports name the file in full; Node adds no .js and no index.js.
+write: name the file as on disk: ./NAME.js (or .ts), ./DIR/index.js
 ref: https://nodejs.org/api/esm.html#mandatory-file-extensions
 fails:
     printf 'export const x = 1;\n' > lib.mjs
@@ -93,8 +93,8 @@ tool: node
 os: any
 seen: ERR_MODULE_NOT_FOUND
 seen-re: Cannot find module '[^']+\.js' imported from \S+\.[mc]?ts(\s|$)
-cause: Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts.
-write: import from "./NAME.ts" when Node runs the .ts files itself
+cause: Node runs .ts as is and does not map ./NAME.js to ./NAME.ts.
+write: run the built .js (tsc output), or import "./NAME.ts" if the project runs .ts as is
 ref: https://nodejs.org/api/typescript.html#type-stripping
 fails:
     printf 'export const n = 1;\n' > lib.ts
@@ -109,9 +109,9 @@ works:
 tool: node
 os: any
 seen: does not provide an export named
-seen-re: The requested module '[^']+\.[mc]?ts' does not provide an export named
-cause: Node erases types from .ts files, so a type or interface has no run-time export.
-write: import type { NAME } from "./FILE.ts" for interfaces and types
+seen-re: The requested module '[^']+\.[mc]?ts' does not provide an export named '[A-Z]
+cause: Node erases .ts types, so a type has no run-time export.
+write: a type or interface: import type { NAME } from "./FILE.ts"; else check FILE exports it
 ref: https://nodejs.org/api/typescript.html#type-stripping
 fails:
     printf 'export interface User { name: string }\n' > types.ts

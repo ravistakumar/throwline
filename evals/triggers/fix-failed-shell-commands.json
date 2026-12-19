@@ -1,0 +1,22 @@
+[
+  {"query": "sed -i 's/foo/bar/' config.yml just printed sed: 1: \"config.yml\": invalid command code c on my Mac", "should_trigger": true},
+  {"query": "date -d '2 days ago' +%F says date: illegal option -- d. what is the macOS way?", "should_trigger": true},
+  {"query": "the build script dies at xargs -d '\\n' with xargs: invalid option -- d", "should_trigger": true},
+  {"query": "find . -name '*.log' -printf '%p\\n' gives find: -printf: unknown primary or operator", "should_trigger": true},
+  {"query": "running ./release.sh I get ${name,,}: bad substitution", "should_trigger": true},
+  {"query": "git status keeps failing with fatal: not a git repository (or any of the parent directories): .git and the agent already retried it", "should_trigger": true},
+  {"query": "the agent ran the same failing tar command twice in a row. what should it do before a third try?", "should_trigger": true},
+  {"query": "zsh: no matches found when I curl a URL with ?page=1 in it", "should_trigger": true},
+  {"query": "stat -c %s file.txt fails with stat: illegal option -- c", "should_trigger": true},
+  {"query": "deploy.sh: line 12: TOKEN: unbound variable. how do I fix the command?", "should_trigger": true},
+  {"query": "pytest fails: assert response.status_code == 200, got 404 in test_login", "should_trigger": false},
+  {"query": "tsc: error TS2322: Type 'string' is not assignable to type 'number' in src/cart.ts", "should_trigger": false},
+  {"query": "explain what the -i flag does in sed", "should_trigger": false},
+  {"query": "write a shell script that backs up the Documents folder every night", "should_trigger": false},
+  {"query": "set up throwline so hints show up by themselves in Claude Code", "should_trigger": false},
+  {"query": "add a throwline row for the error cat: illegal option -- A", "should_trigger": false},
+  {"query": "the deploy command succeeded but the site still shows the old version", "should_trigger": false},
+  {"query": "go build fails with undefined: parseConfig in internal/app/run.go", "should_trigger": false},
+  {"query": "how do I make my bash prompt show the current git branch", "should_trigger": false},
+  {"query": "npm test: 3 failing tests in cart.spec.ts, expected 42 to equal 40", "should_trigger": false}
+]

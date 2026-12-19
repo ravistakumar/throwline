@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a change to what throwline does (for a new hint, use "New row").
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you or your agent are trying to do, and where throwline falls short. The problem before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How it would work, from the command line or from an agent's hook.
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
+  - type: checkboxes
+    id: fit
+    attributes:
+      label: Fit
+      description: throwline stays small on purpose. These help a proposal land.
+      options:
+        - label: It keeps the six promises in the README ("What it never does").
+        - label: It needs nothing outside the Go standard library.

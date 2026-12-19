@@ -6,6 +6,7 @@ tool: shell
 os: any
 shell: zsh
 seen: no matches found:
+seen-re: (zsh|:[0-9]+): no matches found:
 cmd-re: (^|\s)-i?(name|path|wholename)\s+[^'"\s]*[*?\[]
 cause: zsh expands an unquoted * or ? itself and stops when no file here matches.
 write: find . -name '*.md' (quote the pattern)
@@ -25,6 +26,7 @@ tool: shell
 os: any
 shell: zsh
 seen: no matches found:
+seen-re: (zsh|:[0-9]+): no matches found:
 cmd-re: --(include|exclude|exclude-dir)=[^'"\s]*[*?\[]
 cause: zsh reads --include=*.md as a file pattern and stops when no file matches.
 write: grep -r --include='*.md' PATTERN . (quote the pattern)
@@ -41,6 +43,7 @@ tool: shell
 os: any
 shell: zsh
 seen: no matches found:
+seen-re: (zsh|:[0-9]+): no matches found:
 cmd-re: [a-z]+://[^'"\s]*[?*\[]
 cause: zsh reads ? and [ ] in an unquoted URL as a file pattern and stops when none matches.
 write: curl 'https://HOST/PATH?a=b' (quote the URL)
@@ -58,6 +61,7 @@ os: any
 shell: zsh
 needs: python3
 seen: no matches found:
+seen-re: (zsh|:[0-9]+): no matches found:
 cmd-re: \b(pip|pip3|pipx|uv|poetry|pdm)\b[^;&|]*\S\[[\w.,-]+\]
 cause: zsh reads [dev] in .[dev] as a file pattern and stops when no file matches.
 write: pip install -e '.[dev]' (quote the extras)
@@ -74,8 +78,10 @@ tool: shell
 os: any
 shell: zsh
 seen: no matches found:
-cause: zsh stops a command when an unquoted glob matches no file.
-write: rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern
+seen-re: (zsh|:[0-9]+): no matches found:
+cmd-re: (^|[\s;&|('"])rm\s
+cause: zsh stops a command when an unquoted glob matches no file, so rm never ran.
+write: rm -f DIR/*.o(N) ((N) lets the pattern match no file)
 ref: man zshoptions, NOMATCH; man zshexpn, Glob Qualifiers (N)
 fails:
     mkdir build
@@ -136,6 +142,7 @@ tool: shell
 os: any
 shell: zsh
 seen-re: (zsh|:[0-9]+): command not found: \S+ \S
+cmd-re: \$\{?[A-Za-z_]
 cause: zsh does not split an unquoted $var on spaces, so the whole string is one command name.
 write: cmd=(ls -la); "${cmd[@]}", or ${=CMD} to split in zsh
 ref: man zshoptions, SH_WORD_SPLIT
@@ -153,7 +160,7 @@ os: any
 shell: zsh
 seen-re: (zsh|:[0-9]+): bad substitution
 cmd-re: \$\{\w+(,,?|\^\^?)\}
-cause: ${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}.
+cause: ${var,,} and ${var^^} are bash syntax; zsh writes them ${var:l} and ${var:u}.
 write: ${var:l} for lower case, ${var:u} for upper case
 ref: man zshexpn, Modifiers (l, u)
 fails:

@@ -14,9 +14,9 @@ type File struct {
 	Data []byte
 }
 
-// Read parses each file in order and lints all their rows together (see Lint for private).
+// Read parses each file in order and lints all their rows together (see Lint).
 // Problems come sorted by file, in the order given, then by line.
-func Read(files []File, private []string) ([]*Row, []Problem) {
+func Read(files []File) ([]*Row, []Problem) {
 	var rows []*Row
 	var problems []Problem
 	order := make(map[string]int, len(files))
@@ -28,7 +28,7 @@ func Read(files []File, private []string) ([]*Row, []Problem) {
 		rows = append(rows, r...)
 		problems = append(problems, p...)
 	}
-	problems = append(problems, Lint(rows, private)...)
+	problems = append(problems, Lint(rows)...)
 	sort.SliceStable(problems, func(i, j int) bool {
 		a, b := problems[i], problems[j]
 		if order[a.File] != order[b.File] {

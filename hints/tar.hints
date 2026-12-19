@@ -47,7 +47,7 @@ os: darwin
 seen: Error opening archive: Unrecognized archive format
 needs: file
 cause: bsdtar (macOS tar) found no archive format it knows in the file.
-write: file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL)
+write: file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL
 ref: man tar; man file; man curl, option -f
 fails:
     printf '<!DOCTYPE html>\n<html><body>Not Found</body></html>\n' > x.tar.gz

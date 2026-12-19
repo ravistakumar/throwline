@@ -2,22 +2,26 @@
 
 # Hints for bash failures
 
+[throwline](../../README.md) prints one short, tested hint when a coding agent's shell command fails.
+
+Install it with `go install github.com/ravistakumar/throwline/cmd/throwline@latest`, then ask it with `throwline why --cmd 'CMD' --exit N`, the failed command's output on stdin.
+
 When a command fails with the text in the Seen column, throwline prints that row's hint: what to
 write instead, and why. `throwline replay` proves each row by running its failing and its fixed
 example against the real tool. The rows live in [hints/bash.hints](../../hints/bash.hints).
 
 | Seen | Cause | Write | Row | OS |
 | --- | --- | --- | --- | --- |
-| `declare: -A: invalid option` | macOS /bin/bash is 3.2; declare -A (associative arrays) needs bash 4. | `rewrite without declare -A: a case lookup or two indexed arrays` | [bash-declare-assoc](#bash-declare-assoc) | macOS |
-| matches `(?m)(mapfile\|readarray): command not found\|command not found: (mapfile\|readarray)$` | macOS /bin/bash is 3.2; mapfile and readarray arrived in bash 4. | `while IFS= read -r l; do arr+=("$l"); done < FILE` | [bash-mapfile](#bash-mapfile) | macOS |
-| matches `\$\{\w+(,,?\|\^\^?)\}: bad substitution` | macOS /bin/bash is 3.2; ${var,,} and ${var^^} need bash 4. | `$(printf '%s' "$var" \| tr '[:upper:]' '[:lower:]') (swap the classes for ^^)` | [bash-case-expansion](#bash-case-expansion) | macOS |
-| ``syntax error near unexpected token `>'``<br>`&>>` | macOS /bin/bash is 3.2; the &\>\> redirect arrived in bash 4. | `CMD >> FILE 2>&1` | [bash-append-both](#bash-append-both) | macOS |
-| ``syntax error near unexpected token `&'``<br>`\|&` | macOS /bin/bash is 3.2; the \|& pipe arrived in bash 4. | `CMD 2>&1 \| CMD2` | [bash-pipe-both](#bash-pipe-both) | macOS |
-| `shopt: globstar: invalid shell option name` | macOS /bin/bash is 3.2; globstar (\*\*) arrived in bash 4. | `find . -name '*.EXT' instead of **/*.EXT` | [bash-globstar](#bash-globstar) | macOS |
-| `wait: -n: invalid option` | macOS /bin/bash is 3.2; wait -n arrived in bash 4.3. | `wait "$pid" for one job, or wait for all of them` | [bash-wait-n](#bash-wait-n) | macOS |
-| `conditional binary operator expected`<br>matches `\[\[ -v\s` | macOS /bin/bash is 3.2; \[\[ -v NAME \]\] arrived in bash 4.2. | `[ -n "${NAME+set}" ]` | [bash-test-v](#bash-test-v) | macOS |
-| `[@]: unbound variable` | bash before 4.4 (macOS /bin/bash is 3.2) calls an empty array unbound under set -u. | `${arr[@]+"${arr[@]}"}` | [bash-empty-array-nounset](#bash-empty-array-nounset) | macOS |
-| `: unbound variable` | set -u (nounset) is on and this variable was never set. | `"${NAME:-}" for an optional value, or set NAME first` | [bash-unbound-variable](#bash-unbound-variable) | any |
+| `declare: -A: invalid option` | macOS /bin/bash is 3.2, which has no declare -A (associative arrays). | `rewrite without declare -A: a case lookup or two indexed arrays` | [bash-declare-assoc](#bash-declare-assoc) | macOS |
+| matches `(?m)(mapfile\|readarray): command not found\|command not found: (mapfile\|readarray)$` | macOS /bin/bash is 3.2, which has no mapfile or readarray. | `while IFS= read -r l; do arr+=("$l"); done < FILE` | [bash-mapfile](#bash-mapfile) | macOS |
+| matches `\$\{\w+(,,?\|\^\^?)\}: bad substitution` | macOS /bin/bash is 3.2, which has no ${var,,} or ${var^^}. | `$(printf '%s' "$var" \| tr '[:upper:]' '[:lower:]') (swap the classes for ^^)` | [bash-case-expansion](#bash-case-expansion) | macOS |
+| ``syntax error near unexpected token `>'``<br>`&>>` | macOS /bin/bash is 3.2, which has no &\>\> redirect. | `CMD >> FILE 2>&1` | [bash-append-both](#bash-append-both) | macOS |
+| ``syntax error near unexpected token `&'``<br>`\|&` | macOS /bin/bash is 3.2, which has no \|& pipe. | `CMD 2>&1 \| CMD2` | [bash-pipe-both](#bash-pipe-both) | macOS |
+| `shopt: globstar: invalid shell option name` | macOS /bin/bash is 3.2, which has no globstar (\*\*). | `find . -name '*.EXT' instead of **/*.EXT` | [bash-globstar](#bash-globstar) | macOS |
+| `wait: -n: invalid option` | macOS /bin/bash is 3.2, which has no wait -n. | `wait "$pid" for one job, or wait for all of them` | [bash-wait-n](#bash-wait-n) | macOS |
+| `conditional binary operator expected`<br>matches `\[\[ -v\s` | macOS /bin/bash is 3.2, which has no \[\[ -v NAME \]\]. | `[ -n "${NAME+set}" ]` | [bash-test-v](#bash-test-v) | macOS |
+| `[@]: unbound variable` | macOS /bin/bash is 3.2, which calls an empty array unbound under set -u. | `${arr[@]+"${arr[@]}"}` | [bash-empty-array-nounset](#bash-empty-array-nounset) | macOS |
+| `: unbound variable` | set -u (nounset) is on and this variable was never set. | `set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe` | [bash-unbound-variable](#bash-unbound-variable) | any |
 | `: ambiguous redirect` | The variable after \> is empty or holds spaces, so bash cannot name one file. | `> "$FILE" (quote it), and check that FILE is set` | [bash-ambiguous-redirect](#bash-ambiguous-redirect) | any |
 | `unexpected EOF while looking for matching` | A quote was never closed; an apostrophe inside '...' ends the quote early. | `"it's", or 'it'\''s' for an apostrophe inside single quotes` | [bash-unmatched-quote](#bash-unmatched-quote) | any |
 | matches `cd: (too many arguments\|can't cd to \S+\|\S+: No such file or directory)` | A path with an unquoted space reached cd as two words. | `cd "DIR WITH SPACES" (quote the path)` | [bash-cd-two-args](#bash-cd-two-args) | any |
@@ -30,7 +34,7 @@ Seen in the output:
 declare: -A: invalid option
 ```
 
-Cause: macOS /bin/bash is 3.2; declare -A (associative arrays) needs bash 4.
+Cause: macOS /bin/bash is 3.2, which has no declare -A (associative arrays).
 
 Write instead:
 
@@ -56,7 +60,7 @@ port web
 The hint line:
 
 ```text
-hint: write: rewrite without declare -A: a case lookup or two indexed arrays | cause: macOS /bin/bash is 3.2; declare -A (associative arrays) needs bash 4. [throwline bash-declare-assoc]
+hint: write: rewrite without declare -A: a case lookup or two indexed arrays | cause: macOS /bin/bash is 3.2, which has no declare -A (associative arrays). [throwline bash-declare-assoc]
 ```
 
 
@@ -64,7 +68,7 @@ hint: write: rewrite without declare -A: a case lookup or two indexed arrays | c
 
 Output matches the regular expression `(?m)(mapfile|readarray): command not found|command not found: (mapfile|readarray)$`.
 
-Cause: macOS /bin/bash is 3.2; mapfile and readarray arrived in bash 4.
+Cause: macOS /bin/bash is 3.2, which has no mapfile or readarray.
 
 Write instead:
 
@@ -91,7 +95,7 @@ while IFS= read -r l; do arr+=("$l"); done < f.txt
 The hint line:
 
 ```text
-hint: write: while IFS= read -r l; do arr+=("$l"); done < FILE | cause: macOS /bin/bash is 3.2; mapfile and readarray arrived in bash 4. [throwline bash-mapfile]
+hint: write: while IFS= read -r l; do arr+=("$l"); done < FILE | cause: macOS /bin/bash is 3.2, which has no mapfile or readarray. [throwline bash-mapfile]
 ```
 
 
@@ -99,7 +103,7 @@ hint: write: while IFS= read -r l; do arr+=("$l"); done < FILE | cause: macOS /b
 
 Output matches the regular expression `\$\{\w+(,,?|\^\^?)\}: bad substitution`.
 
-Cause: macOS /bin/bash is 3.2; ${var,,} and ${var^^} need bash 4.
+Cause: macOS /bin/bash is 3.2, which has no ${var,,} or ${var^^}.
 
 Write instead:
 
@@ -126,7 +130,7 @@ echo "$(printf '%s' "$x" | tr '[:upper:]' '[:lower:]')"
 The hint line:
 
 ```text
-hint: write: $(printf '%s' "$var" | tr '[:upper:]' '[:lower:]') (swap the classes for ^^) | cause: macOS /bin/bash is 3.2; ${var,,} and ${var^^} need bash 4. [throwline bash-case-expansion]
+hint: write: $(printf '%s' "$var" | tr '[:upper:]' '[:lower:]') (swap the classes for ^^) | cause: macOS /bin/bash is 3.2, which has no ${var,,} or ${var^^}. [throwline bash-case-expansion]
 ```
 
 
@@ -139,7 +143,7 @@ syntax error near unexpected token `>'
 &>>
 ```
 
-Cause: macOS /bin/bash is 3.2; the &\>\> redirect arrived in bash 4.
+Cause: macOS /bin/bash is 3.2, which has no &\>\> redirect.
 
 Write instead:
 
@@ -164,7 +168,7 @@ echo hi >> log.txt 2>&1
 The hint line:
 
 ```text
-hint: write: CMD >> FILE 2>&1 | cause: macOS /bin/bash is 3.2; the &>> redirect arrived in bash 4. [throwline bash-append-both]
+hint: write: CMD >> FILE 2>&1 | cause: macOS /bin/bash is 3.2, which has no &>> redirect. [throwline bash-append-both]
 ```
 
 
@@ -177,7 +181,7 @@ syntax error near unexpected token `&'
 |&
 ```
 
-Cause: macOS /bin/bash is 3.2; the |& pipe arrived in bash 4.
+Cause: macOS /bin/bash is 3.2, which has no |& pipe.
 
 Write instead:
 
@@ -202,7 +206,7 @@ ls nosuchfile 2>&1 | cat
 The hint line:
 
 ```text
-hint: write: CMD 2>&1 | CMD2 | cause: macOS /bin/bash is 3.2; the |& pipe arrived in bash 4. [throwline bash-pipe-both]
+hint: write: CMD 2>&1 | CMD2 | cause: macOS /bin/bash is 3.2, which has no |& pipe. [throwline bash-pipe-both]
 ```
 
 
@@ -214,7 +218,7 @@ Seen in the output:
 shopt: globstar: invalid shell option name
 ```
 
-Cause: macOS /bin/bash is 3.2; globstar (\*\*) arrived in bash 4.
+Cause: macOS /bin/bash is 3.2, which has no globstar (\*\*).
 
 Write instead:
 
@@ -243,7 +247,7 @@ find . -name '*.txt'
 The hint line:
 
 ```text
-hint: write: find . -name '*.EXT' instead of **/*.EXT | cause: macOS /bin/bash is 3.2; globstar (**) arrived in bash 4. [throwline bash-globstar]
+hint: write: find . -name '*.EXT' instead of **/*.EXT | cause: macOS /bin/bash is 3.2, which has no globstar (**). [throwline bash-globstar]
 ```
 
 
@@ -255,7 +259,7 @@ Seen in the output:
 wait: -n: invalid option
 ```
 
-Cause: macOS /bin/bash is 3.2; wait -n arrived in bash 4.3.
+Cause: macOS /bin/bash is 3.2, which has no wait -n.
 
 Write instead:
 
@@ -280,7 +284,7 @@ sleep 0 & pid=$!; wait "$pid"
 The hint line:
 
 ```text
-hint: write: wait "$pid" for one job, or wait for all of them | cause: macOS /bin/bash is 3.2; wait -n arrived in bash 4.3. [throwline bash-wait-n]
+hint: write: wait "$pid" for one job, or wait for all of them | cause: macOS /bin/bash is 3.2, which has no wait -n. [throwline bash-wait-n]
 ```
 
 
@@ -294,7 +298,7 @@ conditional binary operator expected
 
 Output matches the regular expression `\[\[ -v\s`.
 
-Cause: macOS /bin/bash is 3.2; \[\[ -v NAME \]\] arrived in bash 4.2.
+Cause: macOS /bin/bash is 3.2, which has no \[\[ -v NAME \]\].
 
 Write instead:
 
@@ -321,7 +325,7 @@ x=1
 The hint line:
 
 ```text
-hint: write: [ -n "${NAME+set}" ] | cause: macOS /bin/bash is 3.2; [[ -v NAME ]] arrived in bash 4.2. [throwline bash-test-v]
+hint: write: [ -n "${NAME+set}" ] | cause: macOS /bin/bash is 3.2, which has no [[ -v NAME ]]. [throwline bash-test-v]
 ```
 
 
@@ -333,7 +337,7 @@ Seen in the output:
 [@]: unbound variable
 ```
 
-Cause: bash before 4.4 (macOS /bin/bash is 3.2) calls an empty array unbound under set -u.
+Cause: macOS /bin/bash is 3.2, which calls an empty array unbound under set -u.
 
 Write instead:
 
@@ -341,7 +345,7 @@ Write instead:
 ${arr[@]+"${arr[@]}"}
 ```
 
-Tool: shell. Systems: macOS. Reference: man bash, set -u; bash 4.4 NEWS.
+Tool: shell. Systems: macOS. Reference: man bash, set -u.
 
 Fails:
 
@@ -362,7 +366,7 @@ echo ${arr[@]+"${arr[@]}"}
 The hint line:
 
 ```text
-hint: write: ${arr[@]+"${arr[@]}"} | cause: bash before 4.4 (macOS /bin/bash is 3.2) calls an empty array unbound under set -u. [throwline bash-empty-array-nounset]
+hint: write: ${arr[@]+"${arr[@]}"} | cause: macOS /bin/bash is 3.2, which calls an empty array unbound under set -u. [throwline bash-empty-array-nounset]
 ```
 
 
@@ -379,7 +383,7 @@ Cause: set -u (nounset) is on and this variable was never set.
 Write instead:
 
 ```text
-"${NAME:-}" for an optional value, or set NAME first
+set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe
 ```
 
 Tool: shell. Systems: any. Reference: man bash, set -u.
@@ -401,7 +405,7 @@ echo "${GREETING:-}"
 The hint line:
 
 ```text
-hint: write: "${NAME:-}" for an optional value, or set NAME first | cause: set -u (nounset) is on and this variable was never set. [throwline bash-unbound-variable]
+hint: write: set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe | cause: set -u (nounset) is on and this variable was never set. [throwline bash-unbound-variable]
 ```
 
 
@@ -485,7 +489,7 @@ hint: write: "it's", or 'it'\''s' for an apostrophe inside single quotes | cause
 
 Output matches the regular expression `cd: (too many arguments|can't cd to \S+|\S+: No such file or directory)`.
 
-Only when the command matches `(^|[;&|(]\s*)cd\s+[^-\s'"][^\s;&|]*\s+[^\s;&|]`.
+Only when the command matches `(^|[;&|(]\s*)cd\s+[^-\s'"][^\s;&|]*\s+([^\s;&|<>0-9]|[0-9]+[^\s;&|<>0-9])`.
 
 Cause: A path with an unquoted space reached cd as two words.
 
