@@ -21,7 +21,6 @@ example against the real tool. The rows live in [hints/sh.hints](../../hints/sh.
 | `Syntax error: "(" unexpected` | dash (sh on Debian and Ubuntu) rejects bash arrays, \<(...) and function f(). | `if FILE is bash, run bash FILE; else fix the ( on that line` | [sh-paren-unexpected](#sh-paren-unexpected) | any |
 | `Syntax error: "}" unexpected` | The function keyword is bash and zsh syntax; dash reads it as a command name. | `NAME() { ...; } (POSIX form, without the word function)` | [sh-function-keyword](#sh-function-keyword) | any |
 | `Bad substitution` | dash (sh on Debian and Ubuntu) lacks ${x:0:3}, ${x,,} and ${x//a/b}. | `printf '%s' "$x" \| cut -c1-3 (or tr, sed), or run it with bash` | [sh-bad-substitution](#sh-bad-substitution) | any |
-| `Illegal option -o pipefail` | This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. | `run it with bash: bash FILE, or #!/bin/bash as line 1` | [sh-pipefail](#sh-pipefail) | any |
 | matches `\b(declare\|typeset\|shopt\|let\|pushd\|popd\|complete): not found` | dash (sh on Debian and Ubuntu) has no bash builtins such as declare, shopt or pushd. | `run it with bash: bash FILE, or #!/bin/bash as line 1` | [sh-bash-builtin](#sh-bash-builtin) | any |
 | `: Illegal option -`<br>matches `: [0-9]+: [a-z]+: Illegal option -` | dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash. | `run it with bash: bash FILE, or #!/bin/bash as line 1` | [sh-bash-option](#sh-bash-option) | any |
 | `: parameter not set` | set -u (nounset) is on and this variable was never set. | `set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe` | [sh-nounset](#sh-nounset) | any |
@@ -371,45 +370,6 @@ The hint line:
 
 ```text
 hint: write: printf '%s' "$x" | cut -c1-3 (or tr, sed), or run it with bash | cause: dash (sh on Debian and Ubuntu) lacks ${x:0:3}, ${x,,} and ${x//a/b}. [throwline sh-bad-substitution]
-```
-
-
-## sh-pipefail
-
-Seen in the output:
-
-```text
-Illegal option -o pipefail
-```
-
-Cause: This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.
-
-Write instead:
-
-```text
-run it with bash: bash FILE, or #!/bin/bash as line 1
-```
-
-Tool: shell. Systems: any. Reference: man dash, set.
-
-Fails:
-
-```dash
-printf 'set -o pipefail\necho ok\n' > s.sh
-dash s.sh
-```
-
-Works:
-
-```dash
-printf 'set -o pipefail\necho ok\n' > s.sh
-bash s.sh
-```
-
-The hint line:
-
-```text
-hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. [throwline sh-pipefail]
 ```
 
 

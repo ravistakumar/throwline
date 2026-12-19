@@ -30,7 +30,7 @@ and what to write instead. The same rows are in [hints.json](../hints.json) for 
 | [node](node.md) | 8 | 8 | 8 |
 | [python](python.md) | 6 | 6 | 3 |
 | [sed](sed.md) | 7 | 7 | 0 |
-| [sh](sh.md) | 14 | 14 | 14 |
+| [sh](sh.md) | 13 | 13 | 13 |
 | [ssh](ssh.md) | 3 | 3 | 0 |
 | [stat](stat.md) | 2 | 2 | 0 |
 | [tar](tar.md) | 3 | 3 | 0 |
@@ -39,4 +39,4 @@ and what to write instead. The same rows are in [hints.json](../hints.json) for 
 | [xargs](xargs.md) | 3 | 3 | 0 |
 | [zsh](zsh.md) | 13 | 13 | 13 |
 
-180 rows in all.
+179 rows in all.

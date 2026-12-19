@@ -3025,26 +3025,6 @@
     "hint": "hint: write: printf '%s' \"$x\" | cut -c1-3 (or tr, sed), or run it with bash | cause: dash (sh on Debian and Ubuntu) lacks ${x:0:3}, ${x,,} and ${x//a/b}. [throwline sh-bad-substitution]"
   },
   {
-    "id": "sh-pipefail",
-    "tool": [
-      "shell"
-    ],
-    "os": [
-      "any"
-    ],
-    "seen": [
-      "Illegal option -o pipefail"
-    ],
-    "seen_re": [],
-    "cmd_re": [],
-    "cause": "This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.",
-    "write": "run it with bash: bash FILE, or #!/bin/bash as line 1",
-    "ref": [
-      "man dash, set"
-    ],
-    "hint": "hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. [throwline sh-pipefail]"
-  },
-  {
     "id": "sh-bash-builtin",
     "tool": [
       "shell"

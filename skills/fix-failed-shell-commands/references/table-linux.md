@@ -86,7 +86,6 @@ its failing and fixed examples.
 | shell | `Syntax error: "(" unexpected` | `if FILE is bash, run bash FILE; else fix the ( on that line` | dash (sh on Debian and Ubuntu) rejects bash arrays, \<(...) and function f(). | sh-paren-unexpected |
 | shell | `Syntax error: "}" unexpected`<br>command matches `(^\|[;\s])function\s+\w+` | `NAME() { ...; } (POSIX form, without the word function)` | The function keyword is bash and zsh syntax; dash reads it as a command name. | sh-function-keyword |
 | shell | `Bad substitution` | `printf '%s' "$x" \| cut -c1-3 (or tr, sed), or run it with bash` | dash (sh on Debian and Ubuntu) lacks ${x:0:3}, ${x,,} and ${x//a/b}. | sh-bad-substitution |
-| shell | `Illegal option -o pipefail` | `run it with bash: bash FILE, or #!/bin/bash as line 1` | This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. | sh-pipefail |
 | shell | matches `\b(declare\|typeset\|shopt\|let\|pushd\|popd\|complete): not found` | `run it with bash: bash FILE, or #!/bin/bash as line 1` | dash (sh on Debian and Ubuntu) has no bash builtins such as declare, shopt or pushd. | sh-bash-builtin |
 | shell | `: Illegal option -`<br>matches `: [0-9]+: [a-z]+: Illegal option -` | `run it with bash: bash FILE, or #!/bin/bash as line 1` | dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash. | sh-bash-option |
 | shell | `: parameter not set` | `set NAME first (export NAME=VALUE); use "${NAME:-}" only where an empty value is safe` | set -u (nounset) is on and this variable was never set. | sh-nounset |
@@ -109,4 +108,4 @@ its failing and fixed examples.
 | shell | matches `(zsh\|:[0-9]+): unmatched ['"]` | `"it's", or 'it'\''s' for an apostrophe inside single quotes` | A quote was never closed; an apostrophe inside '...' ends the quote early. | zsh-unmatched-quote |
 | shell | matches `(?m):\.:[0-9]+: no such file or directory: [^/\s]+$` | `. ./FILE (add ./), or source FILE` | zsh looks up a dot-sourced name without a slash in PATH, not in the current folder. | zsh-dot-no-slash |
 
-100 rows.
+99 rows.

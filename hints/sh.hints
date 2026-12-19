@@ -139,22 +139,6 @@ works:
     printf '%s\n' "$x" | cut -c1-3
 not: bash: ${x:0:3}: bad substitution
 
-== sh-pipefail
-tool: shell
-os: any
-shell: dash
-needs: bash
-seen: Illegal option -o pipefail
-cause: This dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.
-write: run it with bash: bash FILE, or #!/bin/bash as line 1
-ref: man dash, set
-fails:
-    printf 'set -o pipefail\necho ok\n' > s.sh
-    dash s.sh
-works:
-    printf 'set -o pipefail\necho ok\n' > s.sh
-    bash s.sh
-
 == sh-bash-builtin
 tool: shell
 os: any
