@@ -65,10 +65,12 @@ cause: #!/usr/bin/env python fails because macOS has no python command, only pyt
 write: make line 1 #!/usr/bin/env python3, or run python3 FILE
 ref: macOS 12.3 release notes (Python 2.7 and /usr/bin/python removed)
 fails:
+    PATH=/usr/bin:/bin; export PATH
     printf '#!/usr/bin/env python\nprint(1)\n' > s.py
     chmod +x s.py
     ./s.py
 works:
+    PATH=/usr/bin:/bin; export PATH
     printf '#!/usr/bin/env python\nprint(1)\n' > s.py
     chmod +x s.py
     sed -i '' '1s/python$/python3/' s.py && ./s.py

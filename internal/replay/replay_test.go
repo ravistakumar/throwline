@@ -146,10 +146,8 @@ func TestNoRows(t *testing.T) {
 }
 
 func TestRowsForAnotherSystemAreNotReplayed(t *testing.T) {
+	// The fixture is an os: darwin row, so on every host the other system is linux.
 	other := "linux"
-	if runtime.GOOS == "linux" {
-		other = "darwin"
-	}
 	rows, problems := load(t, "../../testdata/control/sed-darwin.hints")
 	rep := Run(context.Background(), rows, problems, Options{OS: other})
 	if rep.Rows != 0 || rep.Exit() != 3 {

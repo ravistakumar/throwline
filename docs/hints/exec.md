@@ -154,6 +154,7 @@ Tool: shell. Systems: macOS. Reference: macOS 12.3 release notes (Python 2.7 and
 Fails:
 
 ```zsh
+PATH=/usr/bin:/bin; export PATH
 printf '#!/usr/bin/env python\nprint(1)\n' > s.py
 chmod +x s.py
 ./s.py
@@ -162,6 +163,7 @@ chmod +x s.py
 Works:
 
 ```zsh
+PATH=/usr/bin:/bin; export PATH
 printf '#!/usr/bin/env python\nprint(1)\n' > s.py
 chmod +x s.py
 sed -i '' '1s/python$/python3/' s.py && ./s.py
