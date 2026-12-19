@@ -78,10 +78,10 @@ for f in LICENSE README.md CHANGELOG.md; do
 	[ -f "$f" ] || fail "add $f; every archive carries it"
 done
 
-# The same Go settings as the Makefile: a build cache under TMPDIR and the local toolchain only.
-GOCACHE=${GOCACHE:-${TMPDIR:-/tmp}/gocache}
+# The same Go settings as the Makefile: the local toolchain only, and Go's own per-user build cache
+# unless GOCACHE is set (never a shared folder such as /tmp/gocache).
 GOTOOLCHAIN=${GOTOOLCHAIN:-local}
-export GOCACHE GOTOOLCHAIN
+export GOTOOLCHAIN
 
 # Does HEAD carry the tag VERSION, with nothing changed or untracked? Then the binaries say VERSION.
 tagged=no
