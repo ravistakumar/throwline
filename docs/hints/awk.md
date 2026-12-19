@@ -16,6 +16,7 @@ example against the real tool. The rows live in [hints/awk.hints](../../hints/aw
 | matches `calling undefined function (strftime\|systime\|mktime)\b` | macOS awk is not gawk and has no strftime, systime or mktime; pass the time in with -v. | `awk -v now="$(date +%Y-%m-%d)" '{ print now, $0 }' FILE` | [awk-time-functions](#awk-time-functions) | macOS |
 | `syntax error at source line` | macOS awk is not gawk; its match() takes two arguments and sets RSTART and RLENGTH. | `awk 'match($0, /RE/) { print substr($0, RSTART, RLENGTH) }' FILE` | [awk-match-array](#awk-match-array) | macOS |
 | `awk: unknown option -i ignored` | macOS awk is not gawk and has no -i inplace; write to a new file and move it over the old one. | `awk 'PROGRAM' FILE > FILE.tmp && mv FILE.tmp FILE` | [awk-inplace](#awk-inplace) | macOS |
+| `syntax error at source line 1`<br>matches `(?m)<<< \S*awk$` | awk ran the program file's name as program text; a program file needs -f before it. | `awk -f PROG.awk INPUT, or with -F: awk -F , -f PROG.awk INPUT` | [awk-program-no-f](#awk-program-no-f) | macOS |
 
 ## awk-gensub
 
@@ -168,5 +169,48 @@ The hint line:
 
 ```text
 hint: write: awk 'PROGRAM' FILE > FILE.tmp && mv FILE.tmp FILE | cause: macOS awk is not gawk and has no -i inplace; write to a new file and move it over the old one. [throwline awk-inplace]
+```
+
+
+## awk-program-no-f
+
+Seen in the output:
+
+```text
+syntax error at source line 1
+```
+
+Output matches the regular expression `(?m)<<< \S*awk$`.
+
+Cause: awk ran the program file's name as program text; a program file needs -f before it.
+
+Write instead:
+
+```text
+awk -f PROG.awk INPUT, or with -F: awk -F , -f PROG.awk INPUT
+```
+
+Tool: awk. Systems: macOS. Reference: man awk, option -f.
+
+Fails:
+
+```sh
+printf '{ print $1 }\n' > first.awk
+printf 'a b\n' > in.txt
+awk first.awk in.txt
+```
+
+Works:
+
+```sh
+printf '{ print $1 }\n' > first.awk
+printf 'a b\n' > in.txt
+awk -f first.awk in.txt
+```
+
+The hint line:
+
+```text
+hint: write: awk -f PROG.awk INPUT, or with -F: awk -F , -f PROG.awk INPUT | cause: awk ran the program file's name as program text; a program file needs -f before it. [throwline awk-program-no-f]
 ```
 

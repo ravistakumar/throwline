@@ -451,3 +451,35 @@ works:
     git commit -q --allow-empty -m a && git worktree add -q ../wt -b feature
     cd ../wt && git commit -q --allow-empty -m b
     git -C ../repo merge -q feature
+
+== git-option-before-command
+tool: git
+os: any
+seen-re: (?m)^unknown option: -
+seen: usage: git [
+cause: Options before the git command name are git's own; the command's options go after its name.
+write: git COMMAND --OPTION ARGS, e.g. git diff --stat
+ref: man git, section OPTIONS
+fails:
+    git init -q -b main .
+    git --stat diff
+works:
+    git init -q -b main .
+    git diff --stat
+not: error: invalid option: --frob
+
+== git-apply-no-patch
+tool: git
+os: any
+seen: No valid patches in input
+cause: git apply found no diff: no file was named, so it read stdin, or the file has none.
+write: git apply FILE, with diff lines in FILE; not --allow-empty
+ref: man git-apply
+fails:
+    git init -q -b main . && printf 'a\n' > f.txt
+    printf -- '--- a/f.txt\n+++ b/f.txt\n@@ -1 +1 @@\n-a\n+b\n' > fix.diff
+    git apply
+works:
+    git init -q -b main . && printf 'a\n' > f.txt
+    printf -- '--- a/f.txt\n+++ b/f.txt\n@@ -1 +1 @@\n-a\n+b\n' > fix.diff
+    git apply fix.diff

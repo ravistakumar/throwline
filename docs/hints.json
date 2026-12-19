@@ -82,6 +82,28 @@
     "hint": "hint: write: awk 'PROGRAM' FILE > FILE.tmp && mv FILE.tmp FILE | cause: macOS awk is not gawk and has no -i inplace; write to a new file and move it over the old one. [throwline awk-inplace]"
   },
   {
+    "id": "awk-program-no-f",
+    "tool": [
+      "awk"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "syntax error at source line 1"
+    ],
+    "seen_re": [
+      "(?m)<<< \\S*awk$"
+    ],
+    "cmd_re": [],
+    "cause": "awk ran the program file's name as program text; a program file needs -f before it.",
+    "write": "awk -f PROG.awk INPUT, or with -F: awk -F , -f PROG.awk INPUT",
+    "ref": [
+      "man awk, option -f"
+    ],
+    "hint": "hint: write: awk -f PROG.awk INPUT, or with -F: awk -F , -f PROG.awk INPUT | cause: awk ran the program file's name as program text; a program file needs -f before it. [throwline awk-program-no-f]"
+  },
+  {
     "id": "base64-file-arg",
     "tool": [
       "base64"
@@ -1589,6 +1611,48 @@
     "hint": "hint: write: run it in that worktree: git -C DIR ARGS, with DIR from the error | cause: A branch can be checked out in only one worktree at a time. [throwline git-worktree-in-use]"
   },
   {
+    "id": "git-option-before-command",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "usage: git ["
+    ],
+    "seen_re": [
+      "(?m)^unknown option: -"
+    ],
+    "cmd_re": [],
+    "cause": "Options before the git command name are git's own; the command's options go after its name.",
+    "write": "git COMMAND --OPTION ARGS, e.g. git diff --stat",
+    "ref": [
+      "man git, section OPTIONS"
+    ],
+    "hint": "hint: write: git COMMAND --OPTION ARGS, e.g. git diff --stat | cause: Options before the git command name are git's own; the command's options go after its name. [throwline git-option-before-command]"
+  },
+  {
+    "id": "git-apply-no-patch",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "No valid patches in input"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "git apply found no diff: no file was named, so it read stdin, or the file has none.",
+    "write": "git apply FILE, with diff lines in FILE; not --allow-empty",
+    "ref": [
+      "man git-apply"
+    ],
+    "hint": "hint: write: git apply FILE, with diff lines in FILE; not --allow-empty | cause: git apply found no diff: no file was named, so it read stdin, or the file has none. [throwline git-apply-no-patch]"
+  },
+  {
     "id": "go-no-go-mod",
     "tool": [
       "go"
@@ -1842,6 +1906,47 @@
     "hint": "hint: write: go run ./cmd/NAME for a program; go test ./... for a library | cause: go run needs package main with func main, and this folder is a library package. [throwline go-run-not-main]"
   },
   {
+    "id": "go-flag-before-command",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "flag provided but not defined: -",
+      "go <command> [arguments]"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The go command takes no flag before the command name but -C; -v, -race and the rest go after it.",
+    "write": "go COMMAND -FLAG ARGS: go test -race ./...",
+    "ref": [
+      "go help build"
+    ],
+    "hint": "hint: write: go COMMAND -FLAG ARGS: go test -race ./... | cause: The go command takes no flag before the command name but -C; -v, -race and the rest go after it. [throwline go-flag-before-command]"
+  },
+  {
+    "id": "go-list-template-no-f",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "malformed import path \"{{"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "go list read the template as a package path; -f must come right before the template.",
+    "write": "go list -f '{{.ImportPath}}' ./...",
+    "ref": [
+      "go help list"
+    ],
+    "hint": "hint: write: go list -f '{{.ImportPath}}' ./... | cause: go list read the template as a package path; -f must come right before the template. [throwline go-list-template-no-f]"
+  },
+  {
     "id": "grep-perl-regex",
     "tool": [
       "grep"
@@ -2006,6 +2111,48 @@
     "hint": "hint: write: convert one side: (.NAME | tonumber) + 1 or \"n=\" + (.NAME | tostring) | cause: jq + does not convert between strings and numbers. [throwline jq-add-types]"
   },
   {
+    "id": "jq-filter-is-file",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "/0 is not defined at <top-level>, line 1[^\\n]*:\\n\\s*[A-Za-z_][A-Za-z0-9_./-]*\\.json\\s*\\n"
+    ],
+    "cmd_re": [],
+    "cause": "jq took the file name as the filter: the filter is missing, comes after it, or an option ate it.",
+    "write": "jq 'FILTER' FILE; jq . FILE prints it all",
+    "ref": [
+      "man jq, section Invoking jq"
+    ],
+    "hint": "hint: write: jq 'FILTER' FILE; jq . FILE prints it all | cause: jq took the file name as the filter: the filter is missing, comes after it, or an option ate it. [throwline jq-filter-is-file]"
+  },
+  {
+    "id": "jq-arg-name-first",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "error: \\$[A-Za-z_][A-Za-z0-9_]* is not defined"
+    ],
+    "cmd_re": [
+      "--arg(json)?\\s"
+    ],
+    "cause": "--arg NAME VALUE takes the name first, without $, and the filter must use that same $NAME.",
+    "write": "jq --arg NAME VALUE '.KEY == $NAME' FILE",
+    "ref": [
+      "man jq, options --arg and --argjson"
+    ],
+    "hint": "hint: write: jq --arg NAME VALUE '.KEY == $NAME' FILE | cause: --arg NAME VALUE takes the name first, without $, and the filter must use that same $NAME. [throwline jq-arg-name-first]"
+  },
+  {
     "id": "make-separator",
     "tool": [
       "make"
@@ -2064,6 +2211,28 @@
       "make --help (no --output-sync listed)"
     ],
     "hint": "hint: write: drop --output-sync/-O; make -jN still works, with mixed output | cause: macOS ships GNU make 3.81, which has no --output-sync (-O) option. [throwline make-output-sync]"
+  },
+  {
+    "id": "make-f-file-missing",
+    "tool": [
+      "make"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)^make: [^:\\n]+: No such file or directory$"
+    ],
+    "cmd_re": [
+      "\\bmake\\b.*\\s(-f|--file)(\\s|=|$)"
+    ],
+    "cause": "make reads the word after -f or --file as the makefile, and no file has that name.",
+    "write": "make -f MAKEFILE TARGET, the makefile right after -f",
+    "ref": [
+      "man make, option -f"
+    ],
+    "hint": "hint: write: make -f MAKEFILE TARGET, the makefile right after -f | cause: make reads the word after -f or --file as the makefile, and no file has that name. [throwline make-f-file-missing]"
   },
   {
     "id": "missing-nproc",
@@ -2558,6 +2727,50 @@
       "https://nodejs.org/api/test.html#running-tests-from-the-command-line"
     ],
     "hint": "hint: write: node --test with no path, or a glob: node --test 'test/**/*.test.js' | cause: node --test treats each argument as a file or glob, not a folder. [throwline node-test-folder]"
+  },
+  {
+    "id": "openssl-in-file",
+    "tool": [
+      "openssl"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)^unknown option '[^-'][^']*'$"
+    ],
+    "cmd_re": [
+      "\\bopenssl\\s+(x509|req|rsa|pkey|ec|enc|base64|crl|pkcs7|pkcs12|asn1parse)\\b"
+    ],
+    "cause": "These commands read a file only after -in; a bare file name is an unknown option.",
+    "write": "openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text",
+    "ref": [
+      "man openssl, option -in"
+    ],
+    "hint": "hint: write: openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text | cause: These commands read a file only after -in; a bare file name is an unknown option. [throwline openssl-in-file]"
+  },
+  {
+    "id": "openssl-option-after-file",
+    "tool": [
+      "openssl"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)^-[A-Za-z0-9-]+: No such file or directory$"
+    ],
+    "cmd_re": [
+      "\\bopenssl\\s+(dgst|md5|sha1|sha256|sha512)\\b"
+    ],
+    "cause": "LibreSSL stops reading options at the first file; a later -OPTION is a file.",
+    "write": "openssl dgst -sha256 FILE, options first, or shasum -a 256 FILE",
+    "ref": [
+      "man openssl, section DGST"
+    ],
+    "hint": "hint: write: openssl dgst -sha256 FILE, options first, or shasum -a 256 FILE | cause: LibreSSL stops reading options at the first file; a later -OPTION is a file. [throwline openssl-option-after-file]"
   },
   {
     "id": "python-relative-import",
@@ -3273,6 +3486,28 @@
       "man tar; man file; man curl, option -f"
     ],
     "hint": "hint: write: file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL | cause: bsdtar (macOS tar) found no archive format it knows in the file. [throwline tar-not-an-archive]"
+  },
+  {
+    "id": "tar-no-f",
+    "tool": [
+      "tar"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "tar: [^:\\n]+\\.(tar|tgz|tbz|tbz2|txz|tar\\.gz|tar\\.bz2|tar\\.xz|tar\\.zst): Not found in archive"
+    ],
+    "cmd_re": [
+      "\\btar\\s+(-?[A-Za-eg-z]+|--[a-eg-z][a-z-]*)\\s"
+    ],
+    "cause": "Without -f, tar reads the archive from stdin and looks for the archive's name inside it.",
+    "write": "tar -tf ARCHIVE or tar -xf ARCHIVE (-f just before the archive)",
+    "ref": [
+      "man tar, option -f"
+    ],
+    "hint": "hint: write: tar -tf ARCHIVE or tar -xf ARCHIVE (-f just before the archive) | cause: Without -f, tar reads the archive from stdin and looks for the archive's name inside it. [throwline tar-no-f]"
   },
   {
     "id": "tty-tput-no-term",

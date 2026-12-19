@@ -56,3 +56,19 @@ works:
     printf '<!DOCTYPE html>\n<html><body>Not Found</body></html>\n' > x.tar.gz
     file x.tar.gz
 not: tar: x.tar.gz: m: No such file or directory
+
+== tar-no-f
+tool: tar
+os: darwin
+seen-re: tar: [^:\n]+\.(tar|tgz|tbz|tbz2|txz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst): Not found in archive
+cmd-re: \btar\s+(-?[A-Za-eg-z]+|--[a-eg-z][a-z-]*)\s
+cause: Without -f, tar reads the archive from stdin and looks for the archive's name inside it.
+write: tar -tf ARCHIVE or tar -xf ARCHIVE (-f just before the archive)
+ref: man tar, option -f
+fails:
+    mkdir notes && printf 'hi\n' > notes/a.txt && tar -cf notes.tar notes
+    tar -t notes.tar
+works:
+    mkdir notes && printf 'hi\n' > notes/a.txt && tar -cf notes.tar notes
+    tar -tf notes.tar
+not: tar: notes/b.txt: Not found in archive

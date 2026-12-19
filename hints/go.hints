@@ -270,3 +270,44 @@ works:
     printf 'package m\n\nfunc F() {}\n' > m.go
     printf 'package main\n\nfunc main() {}\n' > cmd/app/main.go
     go run ./cmd/app
+
+== go-flag-before-command
+tool: go
+os: any
+seen: flag provided but not defined: -
+seen: go <command> [arguments]
+cause: The go command takes no flag before the command name but -C; -v, -race and the rest go after it.
+write: go COMMAND -FLAG ARGS: go test -race ./...
+ref: go help build
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package m\n' > m.go
+    go -v build ./...
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package m\n' > m.go
+    go build -v ./...
+
+== go-list-template-no-f
+tool: go
+os: any
+seen: malformed import path "{{
+cause: go list read the template as a package path; -f must come right before the template.
+write: go list -f '{{.ImportPath}}' ./...
+ref: go help list
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package m\n' > m.go
+    go list '{{.ImportPath}}' ./...
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package m\n' > m.go
+    go list -f '{{.ImportPath}}' ./...

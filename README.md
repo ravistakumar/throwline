@@ -29,7 +29,7 @@ agent or a person can also call it by hand. It works offline, and `why` and `hoo
 
 > Status: v0.1, not released yet. The engine, the rows and the command line work and are tested
 > on macOS and Linux: CI replays every row on macOS, and on Linux every row marked for any system
-> (99 of 179). The agent hook adapters were written from each vendor's documentation and have not
+> (106 of 190). The agent hook adapters were written from each vendor's documentation and have not
 > been run on a real install. See [Measured](#measured).
 
 ## What a hint looks like
@@ -187,8 +187,8 @@ picks a skill on its own depends on the agent; the skills' trigger tests have no
 Run on 2026-12-19 on macOS 27.2.1 (Apple silicon), with `make check`:
 
 ```text
-lint: 179 rows in 27 files, 0 problems
-replay: 179 rows, 179 passed, 0 skipped (pinned), 0 skipped (optional), 0 failed
+lint: 190 rows in 28 files, 0 problems
+replay: 190 rows, 190 passed, 0 skipped (pinned), 0 skipped (optional), 0 failed
 ```
 
 CI replays the rows on every push, on GitHub's `macos-latest` and `ubuntu-latest` runners. The first

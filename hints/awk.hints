@@ -62,3 +62,21 @@ works:
     printf 'a\n' > f.txt
     awk '{ print toupper($0) }' f.txt > f.txt.tmp && mv f.txt.tmp f.txt
 not: awk: unknown option -e ignored
+
+== awk-program-no-f
+tool: awk
+os: darwin
+seen: syntax error at source line 1
+seen-re: (?m)<<< \S*awk$
+cause: awk ran the program file's name as program text; a program file needs -f before it.
+write: awk -f PROG.awk INPUT, or with -F: awk -F , -f PROG.awk INPUT
+ref: man awk, option -f
+fails:
+    printf '{ print $1 }\n' > first.awk
+    printf 'a b\n' > in.txt
+    awk first.awk in.txt
+works:
+    printf '{ print $1 }\n' > first.awk
+    printf 'a b\n' > in.txt
+    awk -f first.awk in.txt
+not: awk: syntax error at source line 1

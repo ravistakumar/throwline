@@ -46,6 +46,8 @@ examples, is under its ID in the repository's docs/hints pages; if throwline is 
 | git | `already exists and is not an empty directory` | `git -C DIR pull if it is the same repository, or clone into a new DIR` | git clone will not write into a folder that already has files. | git-clone-exists |
 | git | `a branch is expected, got remote branch` | `git switch NAME (without origin/) makes a local branch that tracks it` | git switch needs a local branch name; origin/NAME is a remote-tracking branch. | git-switch-remote |
 | git | `is already used by worktree at` | `run it in that worktree: git -C DIR ARGS, with DIR from the error` | A branch can be checked out in only one worktree at a time. | git-worktree-in-use |
+| git | `usage: git [`<br>matches `(?m)^unknown option: -` | `git COMMAND --OPTION ARGS, e.g. git diff --stat` | Options before the git command name are git's own; the command's options go after its name. | git-option-before-command |
+| git | `No valid patches in input` | `git apply FILE, with diff lines in FILE; not --allow-empty` | git apply found no diff: no file was named, so it read stdin, or the file has none. | git-apply-no-patch |
 | go | `go.mod file not found in current directory or any parent directory; see` | `cd to the folder with go.mod; go mod init example.com/NAME only for a new project` | Go looks for go.mod here and in parent folders, and found none. | go-no-go-mod |
 | go | `does not contain main module or its selected dependencies` | `cd DIR && go test ./... where DIR holds the go.mod for that code` | Go matches ./... only inside the current module; that code is under another go.mod. | go-other-module |
 | go | `does not contain package`<br>matches `main module \([^)]+\) does not contain package` | `cd DIR && go build . (DIR is the folder with its own go.mod)` | That folder has its own go.mod, so its packages form a separate module. | go-nested-module |
@@ -58,6 +60,8 @@ examples, is under its ID in the repository's docs/hints pages; if throwline is 
 | go | `found packages`<br>matches `found packages \w+ \([^)]+\) and \w+ \([^)]+\) in` | `fix the package line, or move the other package into its own folder ./NAME/` | All non-test .go files in one folder must declare the same package name. | go-two-packages |
 | go | `main redeclared in this block` | `put each program in its own folder: cmd/NAME/main.go` | All .go files in a folder form one package, so two files with func main clash. | go-main-redeclared |
 | go | `is not a main package`<br>command matches `\bgo\s+run\b` | `go run ./cmd/NAME for a program; go test ./... for a library` | go run needs package main with func main, and this folder is a library package. | go-run-not-main |
+| go | `flag provided but not defined: -`<br>`go <command> [arguments]` | `go COMMAND -FLAG ARGS: go test -race ./...` | The go command takes no flag before the command name but -C; -v, -race and the rest go after it. | go-flag-before-command |
+| go | `malformed import path "{{` | `go list -f '{{.ImportPath}}' ./...` | go list read the template as a package path; -f must come right before the template. | go-list-template-no-f |
 | jq | `Cannot index array with string` | `use .[].NAME for each item, or .[0].NAME for the first` | The filter used .NAME on an array; arrays take numbers, not keys. | jq-index-array |
 | jq | `Cannot index string with string` | `if the string holds JSON, parse it: .NAME \| fromjson \| .FIELD` | That step holds a string, not an object, so it has no keys. | jq-index-string |
 | jq | `Cannot iterate over null` | `list the real keys with jq 'keys' FILE and fix the path` | The key before \[\] is missing or null, so there is no array to iterate. | jq-iterate-null |
@@ -65,8 +69,11 @@ examples, is under its ID in the repository's docs/hints pages; if throwline is 
 | jq | matches `error: [A-Za-z_][A-Za-z0-9_]*/0 is not defined`<br>command matches `\.[A-Za-z_][A-Za-z0-9_]*-[A-Za-z_]\|\bjq\s+(-\S+\s+)*"` | `single-quote the filter: jq '.["a-b"] \| select(.k == "v")' FILE` | jq took a bare word for a function: a string lost its quotes, or a key has a dash. | jq-bare-word |
 | jq | matches `error: \$[A-Za-z_][A-Za-z0-9_]* is not defined` | `jq --arg NAME "$VALUE" (string) or --argjson NAME N (number); env: $ENV.NAME` | jq variables come from --arg or --argjson, not from the shell. | jq-var-undefined |
 | jq | matches `(string \(.*\) and number\|number \(.*\) and string) \(.*\) cannot be added` | `convert one side: (.NAME \| tonumber) + 1 or "n=" + (.NAME \| tostring)` | jq + does not convert between strings and numbers. | jq-add-types |
+| jq | matches `/0 is not defined at <top-level>, line 1[^\n]*:\n\s*[A-Za-z_][A-Za-z0-9_./-]*\.json\s*\n` | `jq 'FILTER' FILE; jq . FILE prints it all` | jq took the file name as the filter: the filter is missing, comes after it, or an option ate it. | jq-filter-is-file |
+| jq | matches `error: \$[A-Za-z_][A-Za-z0-9_]* is not defined`<br>command matches `--arg(json)?\s` | `jq --arg NAME VALUE '.KEY == $NAME' FILE` | --arg NAME VALUE takes the name first, without $, and the filter must use that same $NAME. | jq-arg-name-first |
 | make | `*** missing separator` | `indent recipes with a tab, not spaces; cat -et Makefile shows tabs as ^I` | make needs a tab before each recipe line and stops at a line it cannot parse. | make-separator |
 | make | matches `No rule to make target .[^']*'\.  Stop\.` | `grep -E '^[A-Za-z0-9_.-]+:' Makefile lists targets; or make -C DIR` | No Makefile here defines that target, or there is no Makefile here. | make-no-target |
+| make | matches `(?m)^make: [^:\n]+: No such file or directory$`<br>command matches `\bmake\b.*\s(-f\|--file)(\s\|=\|$)` | `make -f MAKEFILE TARGET, the makefile right after -f` | make reads the word after -f or --file as the makefile, and no file has that name. | make-f-file-missing |
 | npm | `Could not read package.json: Error: ENOENT` | `cd DIR (the folder with package.json), or npm --prefix DIR run NAME` | npm found no package.json in this folder or in any folder above it. | npm-no-package-json |
 | npm | `echo "Error: no test specified" && exit 1` | `set a real test script, e.g. npm pkg set scripts.test="node --test"` | npm init writes a placeholder test script that prints this error and exits 1. | npm-placeholder-test |
 | npm | matches `(?m)^sh: (1: )?[^ :]+: (command )?not found$`<br>command matches `\bnpm\s+(run\|run-script\|test\|start\|t)\b` | `if a dependency has it: npm ci and run again; if not, ask the user to install it` | The program is in neither node_modules/.bin nor PATH. | npm-script-tool-missing |
@@ -109,4 +116,4 @@ examples, is under its ID in the repository's docs/hints pages; if throwline is 
 | shell | matches `(zsh\|:[0-9]+): unmatched ['"]` | `"it's", or 'it'\''s' for an apostrophe inside single quotes` | A quote was never closed; an apostrophe inside '...' ends the quote early. | zsh-unmatched-quote |
 | shell | matches `(?m):\.:[0-9]+: no such file or directory: [^/\s]+$` | `. ./FILE (add ./), or source FILE` | zsh looks up a dot-sourced name without a slash in PATH, not in the current folder. | zsh-dot-no-slash |
 
-99 rows.
+106 rows.

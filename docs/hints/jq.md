@@ -19,6 +19,8 @@ example against the real tool. The rows live in [hints/jq.hints](../../hints/jq.
 | matches `error: [A-Za-z_][A-Za-z0-9_]*/0 is not defined` | jq took a bare word for a function: a string lost its quotes, or a key has a dash. | `single-quote the filter: jq '.["a-b"] \| select(.k == "v")' FILE` | [jq-bare-word](#jq-bare-word) | any |
 | matches `error: \$[A-Za-z_][A-Za-z0-9_]* is not defined` | jq variables come from --arg or --argjson, not from the shell. | `jq --arg NAME "$VALUE" (string) or --argjson NAME N (number); env: $ENV.NAME` | [jq-var-undefined](#jq-var-undefined) | any |
 | matches `(string \(.*\) and number\|number \(.*\) and string) \(.*\) cannot be added` | jq + does not convert between strings and numbers. | `convert one side: (.NAME \| tonumber) + 1 or "n=" + (.NAME \| tostring)` | [jq-add-types](#jq-add-types) | any |
+| matches `/0 is not defined at <top-level>, line 1[^\n]*:\n\s*[A-Za-z_][A-Za-z0-9_./-]*\.json\s*\n` | jq took the file name as the filter: the filter is missing, comes after it, or an option ate it. | `jq 'FILTER' FILE; jq . FILE prints it all` | [jq-filter-is-file](#jq-filter-is-file) | any |
+| matches `error: \$[A-Za-z_][A-Za-z0-9_]* is not defined` | --arg NAME VALUE takes the name first, without $, and the filter must use that same $NAME. | `jq --arg NAME VALUE '.KEY == $NAME' FILE` | [jq-arg-name-first](#jq-arg-name-first) | any |
 
 ## jq-index-array
 
@@ -280,5 +282,77 @@ The hint line:
 
 ```text
 hint: write: convert one side: (.NAME | tonumber) + 1 or "n=" + (.NAME | tostring) | cause: jq + does not convert between strings and numbers. [throwline jq-add-types]
+```
+
+
+## jq-filter-is-file
+
+Output matches the regular expression `/0 is not defined at <top-level>, line 1[^\n]*:\n\s*[A-Za-z_][A-Za-z0-9_./-]*\.json\s*\n`.
+
+Cause: jq took the file name as the filter: the filter is missing, comes after it, or an option ate it.
+
+Write instead:
+
+```text
+jq 'FILTER' FILE; jq . FILE prints it all
+```
+
+Tool: jq. Systems: any. Reference: man jq, section Invoking jq.
+
+Fails:
+
+```sh
+printf '{"a":1}\n' > in.json
+jq in.json
+```
+
+Works:
+
+```sh
+printf '{"a":1}\n' > in.json
+jq . in.json
+```
+
+The hint line:
+
+```text
+hint: write: jq 'FILTER' FILE; jq . FILE prints it all | cause: jq took the file name as the filter: the filter is missing, comes after it, or an option ate it. [throwline jq-filter-is-file]
+```
+
+
+## jq-arg-name-first
+
+Output matches the regular expression `error: \$[A-Za-z_][A-Za-z0-9_]* is not defined`.
+
+Only when the command matches `--arg(json)?\s`.
+
+Cause: --arg NAME VALUE takes the name first, without $, and the filter must use that same $NAME.
+
+Write instead:
+
+```text
+jq --arg NAME VALUE '.KEY == $NAME' FILE
+```
+
+Tool: jq. Systems: any. Reference: man jq, options --arg and --argjson.
+
+Fails:
+
+```sh
+printf '{"name":"pear"}\n' > in.json
+jq --arg pear want '.name == $want' in.json
+```
+
+Works:
+
+```sh
+printf '{"name":"pear"}\n' > in.json
+jq --arg want pear '.name == $want' in.json
+```
+
+The hint line:
+
+```text
+hint: write: jq --arg NAME VALUE '.KEY == $NAME' FILE | cause: --arg NAME VALUE takes the name first, without $, and the filter must use that same $NAME. [throwline jq-arg-name-first]
 ```
 

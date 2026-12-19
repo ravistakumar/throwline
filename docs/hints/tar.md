@@ -15,6 +15,7 @@ example against the real tool. The rows live in [hints/tar.hints](../../hints/ta
 | `Option --wildcards`<br>`is not supported` | bsdtar (macOS tar) has no --wildcards; it already matches member names as shell patterns. | `tar -xf ARCHIVE '*.txt'` | [tar-wildcards](#tar-wildcards) | macOS |
 | `Option --transform`<br>`is not supported` | bsdtar (macOS tar) has no --transform; -s '/OLD/NEW/' renames members as they are read or written. | `tar -xf ARCHIVE -s '/^OLD/NEW/'` | [tar-transform](#tar-transform) | macOS |
 | `Error opening archive: Unrecognized archive format` | bsdtar (macOS tar) found no archive format it knows in the file. | `file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL` | [tar-not-an-archive](#tar-not-an-archive) | macOS |
+| matches `tar: [^:\n]+\.(tar\|tgz\|tbz\|tbz2\|txz\|tar\.gz\|tar\.bz2\|tar\.xz\|tar\.zst): Not found in archive` | Without -f, tar reads the archive from stdin and looks for the archive's name inside it. | `tar -tf ARCHIVE or tar -xf ARCHIVE (-f just before the archive)` | [tar-no-f](#tar-no-f) | macOS |
 
 ## tar-wildcards
 
@@ -140,5 +141,42 @@ The hint line:
 
 ```text
 hint: write: file ARCHIVE shows its type; if a download saved HTML, use curl -fL -o ARCHIVE URL | cause: bsdtar (macOS tar) found no archive format it knows in the file. [throwline tar-not-an-archive]
+```
+
+
+## tar-no-f
+
+Output matches the regular expression `tar: [^:\n]+\.(tar|tgz|tbz|tbz2|txz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst): Not found in archive`.
+
+Only when the command matches `\btar\s+(-?[A-Za-eg-z]+|--[a-eg-z][a-z-]*)\s`.
+
+Cause: Without -f, tar reads the archive from stdin and looks for the archive's name inside it.
+
+Write instead:
+
+```text
+tar -tf ARCHIVE or tar -xf ARCHIVE (-f just before the archive)
+```
+
+Tool: tar. Systems: macOS. Reference: man tar, option -f.
+
+Fails:
+
+```sh
+mkdir notes && printf 'hi\n' > notes/a.txt && tar -cf notes.tar notes
+tar -t notes.tar
+```
+
+Works:
+
+```sh
+mkdir notes && printf 'hi\n' > notes/a.txt && tar -cf notes.tar notes
+tar -tf notes.tar
+```
+
+The hint line:
+
+```text
+hint: write: tar -tf ARCHIVE or tar -xf ARCHIVE (-f just before the archive) | cause: Without -f, tar reads the archive from stdin and looks for the archive's name inside it. [throwline tar-no-f]
 ```
 

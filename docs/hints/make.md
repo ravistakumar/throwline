@@ -15,6 +15,7 @@ example against the real tool. The rows live in [hints/make.hints](../../hints/m
 | `*** missing separator` | make needs a tab before each recipe line and stops at a line it cannot parse. | `indent recipes with a tab, not spaces; cat -et Makefile shows tabs as ^I` | [make-separator](#make-separator) | any |
 | matches `No rule to make target .[^']*'\.  Stop\.` | No Makefile here defines that target, or there is no Makefile here. | `grep -E '^[A-Za-z0-9_.-]+:' Makefile lists targets; or make -C DIR` | [make-no-target](#make-no-target) | any |
 | matches `unrecognized option .--output-sync\|invalid option -- O` | macOS ships GNU make 3.81, which has no --output-sync (-O) option. | `drop --output-sync/-O; make -jN still works, with mixed output` | [make-output-sync](#make-output-sync) | macOS |
+| matches `(?m)^make: [^:\n]+: No such file or directory$` | make reads the word after -f or --file as the makefile, and no file has that name. | `make -f MAKEFILE TARGET, the makefile right after -f` | [make-f-file-missing](#make-f-file-missing) | any |
 
 ## make-separator
 
@@ -122,5 +123,42 @@ The hint line:
 
 ```text
 hint: write: drop --output-sync/-O; make -jN still works, with mixed output | cause: macOS ships GNU make 3.81, which has no --output-sync (-O) option. [throwline make-output-sync]
+```
+
+
+## make-f-file-missing
+
+Output matches the regular expression `(?m)^make: [^:\n]+: No such file or directory$`.
+
+Only when the command matches `\bmake\b.*\s(-f|--file)(\s|=|$)`.
+
+Cause: make reads the word after -f or --file as the makefile, and no file has that name.
+
+Write instead:
+
+```text
+make -f MAKEFILE TARGET, the makefile right after -f
+```
+
+Tool: make. Systems: any. Reference: man make, option -f.
+
+Fails:
+
+```sh
+printf 'all:\n\t@echo built\n' > build.mk
+make --file all build.mk
+```
+
+Works:
+
+```sh
+printf 'all:\n\t@echo built\n' > build.mk
+make --file build.mk all
+```
+
+The hint line:
+
+```text
+hint: write: make -f MAKEFILE TARGET, the makefile right after -f | cause: make reads the word after -f or --file as the makefile, and no file has that name. [throwline make-f-file-missing]
 ```
 

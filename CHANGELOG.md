@@ -16,8 +16,13 @@ macOS and Linux.
 - **Rows** in `hints/*.hints`, compiled into the binary: GNU habits that fail on macOS's BSD tools
   (sed, grep, find, xargs, date, stat, tar, awk and others), bash syntax under zsh and dash, Linux
   programs that macOS lacks, scripts that cannot be run, programs that need a terminal, and errors
-  from git, make, curl, jq, unzip, docker, rsync, node, python, go and cargo. Every row was replayed
-  on macOS; none has been replayed on Linux yet.
+  from git, make, curl, jq, unzip, docker, rsync, node, python, go and cargo. Every row is replayed
+  on macOS, and every row marked for any system on Linux, in CI.
+- Rows for argument-order mistakes whose messages do not say what to write: a jq filter that
+  is missing or after the file, `--arg` name and value swapped, `make -f` taking a target, go and
+  git options before the command name, `go list` without `-f`, `git apply` with no patch, and on
+  macOS `openssl` without `-in` or with options after the file, `tar` without `-f`, and an awk
+  program file without `-f`. A new file, `hints/openssl.hints`.
 - **`throwline why`** reads a failed command's output and prints the one hint that fits, or nothing.
   Exit 0 for a hint, 1 for none, 2 for a usage error. `--json` prints the row instead.
 - **`throwline hook AGENT`** answers an agent's hook call and always exits 0. Adapters: `claude`,

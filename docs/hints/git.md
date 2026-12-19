@@ -37,6 +37,8 @@ example against the real tool. The rows live in [hints/git.hints](../../hints/gi
 | `already exists and is not an empty directory` | git clone will not write into a folder that already has files. | `git -C DIR pull if it is the same repository, or clone into a new DIR` | [git-clone-exists](#git-clone-exists) | any |
 | `a branch is expected, got remote branch` | git switch needs a local branch name; origin/NAME is a remote-tracking branch. | `git switch NAME (without origin/) makes a local branch that tracks it` | [git-switch-remote](#git-switch-remote) | any |
 | `is already used by worktree at` | A branch can be checked out in only one worktree at a time. | `run it in that worktree: git -C DIR ARGS, with DIR from the error` | [git-worktree-in-use](#git-worktree-in-use) | any |
+| `usage: git [`<br>matches `(?m)^unknown option: -` | Options before the git command name are git's own; the command's options go after its name. | `git COMMAND --OPTION ARGS, e.g. git diff --stat` | [git-option-before-command](#git-option-before-command) | any |
+| `No valid patches in input` | git apply found no diff: no file was named, so it read stdin, or the file has none. | `git apply FILE, with diff lines in FILE; not --allow-empty` | [git-apply-no-patch](#git-apply-no-patch) | any |
 
 ## git-not-a-repo
 
@@ -1087,5 +1089,87 @@ The hint line:
 
 ```text
 hint: write: run it in that worktree: git -C DIR ARGS, with DIR from the error | cause: A branch can be checked out in only one worktree at a time. [throwline git-worktree-in-use]
+```
+
+
+## git-option-before-command
+
+Seen in the output:
+
+```text
+usage: git [
+```
+
+Output matches the regular expression `(?m)^unknown option: -`.
+
+Cause: Options before the git command name are git's own; the command's options go after its name.
+
+Write instead:
+
+```text
+git COMMAND --OPTION ARGS, e.g. git diff --stat
+```
+
+Tool: git. Systems: any. Reference: man git, section OPTIONS.
+
+Fails:
+
+```sh
+git init -q -b main .
+git --stat diff
+```
+
+Works:
+
+```sh
+git init -q -b main .
+git diff --stat
+```
+
+The hint line:
+
+```text
+hint: write: git COMMAND --OPTION ARGS, e.g. git diff --stat | cause: Options before the git command name are git's own; the command's options go after its name. [throwline git-option-before-command]
+```
+
+
+## git-apply-no-patch
+
+Seen in the output:
+
+```text
+No valid patches in input
+```
+
+Cause: git apply found no diff: no file was named, so it read stdin, or the file has none.
+
+Write instead:
+
+```text
+git apply FILE, with diff lines in FILE; not --allow-empty
+```
+
+Tool: git. Systems: any. Reference: man git-apply.
+
+Fails:
+
+```sh
+git init -q -b main . && printf 'a\n' > f.txt
+printf -- '--- a/f.txt\n+++ b/f.txt\n@@ -1 +1 @@\n-a\n+b\n' > fix.diff
+git apply
+```
+
+Works:
+
+```sh
+git init -q -b main . && printf 'a\n' > f.txt
+printf -- '--- a/f.txt\n+++ b/f.txt\n@@ -1 +1 @@\n-a\n+b\n' > fix.diff
+git apply fix.diff
+```
+
+The hint line:
+
+```text
+hint: write: git apply FILE, with diff lines in FILE; not --allow-empty | cause: git apply found no diff: no file was named, so it read stdin, or the file has none. [throwline git-apply-no-patch]
 ```
 

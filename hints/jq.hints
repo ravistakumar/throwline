@@ -103,3 +103,34 @@ fails:
 works:
     printf '{"a":"1"}\n' > in.json
     jq '(.a | tonumber) + 1' in.json
+
+== jq-filter-is-file
+tool: jq
+os: any
+seen-re: /0 is not defined at <top-level>, line 1[^\n]*:\n\s*[A-Za-z_][A-Za-z0-9_./-]*\.json\s*\n
+cause: jq took the file name as the filter: the filter is missing, comes after it, or an option ate it.
+write: jq 'FILTER' FILE; jq . FILE prints it all
+ref: man jq, section Invoking jq
+fails:
+    printf '{"a":1}\n' > in.json
+    jq in.json
+works:
+    printf '{"a":1}\n' > in.json
+    jq . in.json
+not: jq: error: x/0 is not defined at <top-level>, line 1:
+
+== jq-arg-name-first
+tool: jq
+os: any
+seen-re: error: \$[A-Za-z_][A-Za-z0-9_]* is not defined
+cmd-re: --arg(json)?\s
+cause: --arg NAME VALUE takes the name first, without $, and the filter must use that same $NAME.
+write: jq --arg NAME VALUE '.KEY == $NAME' FILE
+ref: man jq, options --arg and --argjson
+fails:
+    printf '{"name":"pear"}\n' > in.json
+    jq --arg pear want '.name == $want' in.json
+works:
+    printf '{"name":"pear"}\n' > in.json
+    jq --arg want pear '.name == $want' in.json
+not: jq: error: x/0 is not defined at <top-level>, line 1:

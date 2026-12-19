@@ -1,0 +1,34 @@
+# openssl: rows for failures of the openssl command. Format: see docs/rows.md.
+# macOS ships LibreSSL as openssl; Linux distributions ship OpenSSL 3, whose messages differ.
+# Each row below was replayed against /usr/bin/openssl (LibreSSL 3.3.6) on macOS.
+
+== openssl-in-file
+tool: openssl
+os: darwin
+seen-re: (?m)^unknown option '[^-'][^']*'$
+cmd-re: \bopenssl\s+(x509|req|rsa|pkey|ec|enc|base64|crl|pkcs7|pkcs12|asn1parse)\b
+cause: These commands read a file only after -in; a bare file name is an unknown option.
+write: openssl COMMAND -in FILE, e.g. openssl x509 -in FILE -noout -text
+ref: man openssl, option -in
+fails:
+    printf 'hello\n' > note.txt
+    openssl base64 note.txt
+works:
+    printf 'hello\n' > note.txt
+    openssl base64 -in note.txt
+
+== openssl-option-after-file
+tool: openssl
+os: darwin
+seen-re: (?m)^-[A-Za-z0-9-]+: No such file or directory$
+cmd-re: \bopenssl\s+(dgst|md5|sha1|sha256|sha512)\b
+cause: LibreSSL stops reading options at the first file; a later -OPTION is a file.
+write: openssl dgst -sha256 FILE, options first, or shasum -a 256 FILE
+ref: man openssl, section DGST
+fails:
+    printf 'hello\n' > note.txt
+    openssl dgst note.txt -sha256
+works:
+    printf 'hello\n' > note.txt
+    openssl dgst -sha256 note.txt
+not: missing.txt: No such file or directory

@@ -43,3 +43,19 @@ fails:
 works:
     printf 'all:\n\t@echo built\n' > Makefile
     make -j2
+
+== make-f-file-missing
+tool: make
+os: any
+seen-re: (?m)^make: [^:\n]+: No such file or directory$
+cmd-re: \bmake\b.*\s(-f|--file)(\s|=|$)
+cause: make reads the word after -f or --file as the makefile, and no file has that name.
+write: make -f MAKEFILE TARGET, the makefile right after -f
+ref: man make, option -f
+fails:
+    printf 'all:\n\t@echo built\n' > build.mk
+    make --file all build.mk
+works:
+    printf 'all:\n\t@echo built\n' > build.mk
+    make --file build.mk all
+not: make: *** No rule to make target `test'.  Stop.

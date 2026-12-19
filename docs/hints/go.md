@@ -24,6 +24,8 @@ example against the real tool. The rows live in [hints/go.hints](../../hints/go.
 | `found packages`<br>matches `found packages \w+ \([^)]+\) and \w+ \([^)]+\) in` | All non-test .go files in one folder must declare the same package name. | `fix the package line, or move the other package into its own folder ./NAME/` | [go-two-packages](#go-two-packages) | any |
 | `main redeclared in this block` | All .go files in a folder form one package, so two files with func main clash. | `put each program in its own folder: cmd/NAME/main.go` | [go-main-redeclared](#go-main-redeclared) | any |
 | `is not a main package` | go run needs package main with func main, and this folder is a library package. | `go run ./cmd/NAME for a program; go test ./... for a library` | [go-run-not-main](#go-run-not-main) | any |
+| `flag provided but not defined: -`<br>`go <command> [arguments]` | The go command takes no flag before the command name but -C; -v, -race and the rest go after it. | `go COMMAND -FLAG ARGS: go test -race ./...` | [go-flag-before-command](#go-flag-before-command) | any |
+| `malformed import path "{{` | go list read the template as a package path; -f must come right before the template. | `go list -f '{{.ImportPath}}' ./...` | [go-list-template-no-f](#go-list-template-no-f) | any |
 
 ## go-no-go-mod
 
@@ -590,5 +592,96 @@ The hint line:
 
 ```text
 hint: write: go run ./cmd/NAME for a program; go test ./... for a library | cause: go run needs package main with func main, and this folder is a library package. [throwline go-run-not-main]
+```
+
+
+## go-flag-before-command
+
+Seen in the output:
+
+```text
+flag provided but not defined: -
+go <command> [arguments]
+```
+
+Cause: The go command takes no flag before the command name but -C; -v, -race and the rest go after it.
+
+Write instead:
+
+```text
+go COMMAND -FLAG ARGS: go test -race ./...
+```
+
+Tool: go. Systems: any. Reference: go help build.
+
+Fails:
+
+```sh
+export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+mkdir m && cd m
+printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+printf 'package m\n' > m.go
+go -v build ./...
+```
+
+Works:
+
+```sh
+export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+mkdir m && cd m
+printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+printf 'package m\n' > m.go
+go build -v ./...
+```
+
+The hint line:
+
+```text
+hint: write: go COMMAND -FLAG ARGS: go test -race ./... | cause: The go command takes no flag before the command name but -C; -v, -race and the rest go after it. [throwline go-flag-before-command]
+```
+
+
+## go-list-template-no-f
+
+Seen in the output:
+
+```text
+malformed import path "{{
+```
+
+Cause: go list read the template as a package path; -f must come right before the template.
+
+Write instead:
+
+```text
+go list -f '{{.ImportPath}}' ./...
+```
+
+Tool: go. Systems: any. Reference: go help list.
+
+Fails:
+
+```sh
+export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+mkdir m && cd m
+printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+printf 'package m\n' > m.go
+go list '{{.ImportPath}}' ./...
+```
+
+Works:
+
+```sh
+export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+mkdir m && cd m
+printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+printf 'package m\n' > m.go
+go list -f '{{.ImportPath}}' ./...
+```
+
+The hint line:
+
+```text
+hint: write: go list -f '{{.ImportPath}}' ./... | cause: go list read the template as a package path; -f must come right before the template. [throwline go-list-template-no-f]
 ```
 

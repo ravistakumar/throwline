@@ -11,7 +11,7 @@ and what to write instead. The same rows are in [hints.json](../hints.json) for 
 
 | Tool | Rows | macOS | Linux |
 | --- | --- | --- | --- |
-| [awk](awk.md) | 4 | 4 | 0 |
+| [awk](awk.md) | 5 | 5 | 0 |
 | [base64](base64.md) | 1 | 1 | 0 |
 | [bash](bash.md) | 13 | 13 | 4 |
 | [cargo](cargo.md) | 3 | 3 | 3 |
@@ -21,22 +21,23 @@ and what to write instead. The same rows are in [hints.json](../hints.json) for 
 | [docker](docker.md) | 1 | 1 | 1 |
 | [exec](exec.md) | 7 | 7 | 4 |
 | [find](find.md) | 6 | 6 | 0 |
-| [git](git.md) | 25 | 25 | 25 |
-| [go](go.md) | 12 | 12 | 12 |
+| [git](git.md) | 27 | 27 | 27 |
+| [go](go.md) | 14 | 14 | 14 |
 | [grep](grep.md) | 1 | 1 | 0 |
-| [jq](jq.md) | 7 | 7 | 7 |
-| [make](make.md) | 3 | 3 | 2 |
+| [jq](jq.md) | 9 | 9 | 9 |
+| [make](make.md) | 4 | 4 | 3 |
 | [missing](missing.md) | 16 | 16 | 0 |
 | [node](node.md) | 8 | 8 | 8 |
+| [openssl](openssl.md) | 2 | 2 | 0 |
 | [python](python.md) | 6 | 6 | 3 |
 | [sed](sed.md) | 7 | 7 | 0 |
 | [sh](sh.md) | 13 | 13 | 13 |
 | [ssh](ssh.md) | 3 | 3 | 0 |
 | [stat](stat.md) | 2 | 2 | 0 |
-| [tar](tar.md) | 3 | 3 | 0 |
+| [tar](tar.md) | 4 | 4 | 0 |
 | [tty](tty.md) | 3 | 3 | 1 |
 | [unzip](unzip.md) | 3 | 3 | 3 |
 | [xargs](xargs.md) | 3 | 3 | 0 |
 | [zsh](zsh.md) | 13 | 13 | 13 |
 
-179 rows in all.
+190 rows in all.
