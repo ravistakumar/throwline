@@ -1,0 +1,33 @@
+# stat: rows for failures of stat. Format: see docs/rows.md.
+# macOS ships BSD stat. Each row below was replayed against /usr/bin/stat on macOS.
+
+== stat-c-format
+tool: stat
+os: darwin
+seen: stat: illegal option -- c
+cause: BSD stat (macOS) takes -f FORMAT, not -c: %z size, %m mtime, %Lp mode, %Su owner, %N name.
+write: stat -f '%z' FILE
+ref: man stat, option -f and section Formats
+fails:
+    printf 'abc' > f.txt
+    stat -c '%s' f.txt
+works:
+    printf 'abc' > f.txt
+    stat -f '%z' f.txt
+not: stat: f.txt: stat: No such file or directory
+
+== stat-long-format
+tool: stat
+os: darwin
+seen: stat: illegal option -- -
+cmd-re: --(format|printf)
+cause: BSD stat (macOS) takes -f FORMAT, not --format: %z size, %m mtime, %Lp mode, %Su owner, %N name.
+write: stat -f '%z' FILE
+ref: man stat, option -f and section Formats
+fails:
+    printf 'abc' > f.txt
+    stat --format=%s f.txt
+works:
+    printf 'abc' > f.txt
+    stat -f '%z' f.txt
+not: stat: illegal option -- c

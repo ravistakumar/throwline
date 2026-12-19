@@ -1,0 +1,64 @@
+# awk: rows for failures of awk. Format: see docs/rows.md.
+# macOS ships the "one true awk" (awk version 20200816), not gawk. Each row below was replayed against /usr/bin/awk on macOS.
+
+== awk-gensub
+tool: awk
+os: darwin
+seen: calling undefined function gensub
+cause: macOS awk is not gawk and has no gensub; gsub edits a variable in place, so run it on a copy.
+write: awk '{ s = $0; gsub(/RE/, "NEW", s); print s }' FILE
+ref: man awk, section Functions (sub, gsub)
+fails:
+    printf 'a1\n' > f.txt
+    awk '{ print gensub(/1/, "2", "g") }' f.txt
+works:
+    printf 'a1\n' > f.txt
+    awk '{ s = $0; gsub(/1/, "2", s); print s }' f.txt
+not: awk: calling undefined function asort
+
+== awk-time-functions
+tool: awk
+os: darwin
+seen-re: calling undefined function (strftime|systime|mktime)\b
+needs: date
+cause: macOS awk is not gawk and has no strftime, systime or mktime; pass the time in with -v.
+write: awk -v now="$(date +%Y-%m-%d)" '{ print now, $0 }' FILE
+ref: man awk, section Functions
+fails:
+    printf 'a\n' > f.txt
+    awk '{ print strftime("%Y-%m-%d"), $0 }' f.txt
+works:
+    printf 'a\n' > f.txt
+    awk -v now="$(date +%Y-%m-%d)" '{ print now, $0 }' f.txt
+not: awk: calling undefined function asort
+
+== awk-match-array
+tool: awk
+os: darwin
+seen: syntax error at source line
+cmd-re: \bmatch\([^,;]*,\s*(/([^/\\]|\\.)*/|"([^"\\]|\\.)*")\s*,\s*[A-Za-z_][A-Za-z0-9_]*\s*\)
+cause: macOS awk is not gawk; its match() takes two arguments and sets RSTART and RLENGTH.
+write: awk 'match($0, /RE/) { print substr($0, RSTART, RLENGTH) }' FILE
+ref: man awk, section Functions (match)
+fails:
+    printf 'v=12\n' > f.txt
+    awk '{ match($0, /[0-9]+/, m); print m[0] }' f.txt
+works:
+    printf 'v=12\n' > f.txt
+    awk 'match($0, /[0-9]+/) { print substr($0, RSTART, RLENGTH) }' f.txt
+not: awk: calling undefined function gensub
+
+== awk-inplace
+tool: awk
+os: darwin
+seen: awk: unknown option -i ignored
+cause: macOS awk is not gawk and has no -i inplace; write to a new file and move it over the old one.
+write: awk 'PROGRAM' FILE > FILE.tmp && mv FILE.tmp FILE
+ref: man awk, synopsis
+fails:
+    printf 'a\n' > f.txt
+    awk -i inplace '{ print toupper($0) }' f.txt
+works:
+    printf 'a\n' > f.txt
+    awk '{ print toupper($0) }' f.txt > f.txt.tmp && mv f.txt.tmp f.txt
+not: awk: unknown option -e ignored

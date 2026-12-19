@@ -1,0 +1,113 @@
+# sed: rows for failures of sed. Format: see docs/rows.md.
+# macOS ships BSD sed. Each row below was replayed against /usr/bin/sed on macOS.
+
+== sed-inplace-suffix
+tool: sed
+os: darwin
+seen: invalid command code
+cmd-re: \bsed(\s+-[A-Za-z]+)*\s+-i(\s|$)
+cause: BSD sed (macOS) reads the argument after -i as the backup suffix.
+write: sed -i '' 's/a/b/' FILE
+ref: man sed, option -i
+fails:
+    printf 'a\n' > f.txt
+    sed -i 's/a/b/' f.txt
+works:
+    printf 'a\n' > f.txt
+    sed -i '' 's/a/b/' f.txt
+not: sed: 1: "s/a/b": unterminated substitute pattern
+
+== sed-inplace-no-suffix
+tool: sed
+os: darwin
+seen-re: sed: [0-9]+: "|-i may not be used with stdin
+cmd-re: \bsed(\s+-[A-Za-z]+)*\s+-i(''|"")?\s+('[^']|"[^"]|[^'"\s-])
+cause: BSD sed (macOS) reads the argument after -i as the backup suffix, so the file name was read as the script.
+write: sed -i '' 's/a/b/' FILE
+ref: man sed, option -i
+fails:
+    printf 'a\n' > config.json
+    sed -i 's/a/b/' config.json
+works:
+    printf 'a\n' > config.json
+    sed -i '' 's/a/b/' config.json
+not: sed: config.json: No such file or directory
+
+== sed-inplace-bundled
+tool: sed
+os: darwin
+seen-re: sed: [0-9]+: "|-i may not be used with stdin
+cmd-re: \bsed(\s+-[A-Za-z]+)*\s+-[A-Za-z]+i(\s|$)
+cause: BSD sed (macOS) -i takes the next argument as the backup suffix, even in -Ei, so the script became the suffix.
+write: sed -E -i '' 's/a/b/' FILE
+ref: man sed, options -E and -i
+fails:
+    printf 'aa\n' > f.txt
+    sed -Ei 's/a+/b/' f.txt
+works:
+    printf 'aa\n' > f.txt
+    sed -E -i '' 's/a+/b/' f.txt
+not: sed: f.txt: No such file or directory
+
+== sed-inplace-dash-e
+tool: sed
+os: darwin
+seen: sed: -e: No such file or directory
+cmd-re: \bsed(\s+-[A-Za-z]+)*\s+-i\s+-e\s
+cause: BSD sed (macOS) took -e as the backup suffix of -i, so the next -e was read as a file name.
+write: sed -i '' -e 's/a/b/' -e 's/c/d/' FILE
+ref: man sed, options -e and -i
+fails:
+    printf 'a\n' > f.txt
+    sed -i -e 's/a/b/' -e 's/b/c/' f.txt
+works:
+    printf 'a\n' > f.txt
+    sed -i '' -e 's/a/b/' -e 's/b/c/' f.txt
+not: sed: f.txt: No such file or directory
+
+== sed-append-one-line
+tool: sed
+os: darwin
+seen-re: expects \\ followed by text|extra characters after \\ at the end of [aic] command
+cause: BSD sed (macOS) needs a backslash and a newline after the a, i and c commands; text on the same line is an error.
+write: sed '/RE/a\'$'\n''TEXT' FILE
+ref: man sed, section Sed Functions, commands a, c and i
+fails:
+    printf 'a\nb\n' > f.txt
+    sed '/a/a hello' f.txt
+works:
+    printf 'a\nb\n' > f.txt
+    sed '/a/a\'$'\n''hello' f.txt
+not: ": invalid command code k
+
+== sed-brace-semicolon
+tool: sed
+os: darwin
+seen-re: bad flag in substitute command: '\}'|extra characters at the end of [A-Za-z] command
+cmd-re: \bsed\s[^|;&]*[^$]\{[^}]*[^;}\s]\s*\}
+cause: BSD sed (macOS) needs a ; or a newline before the } that closes a command group.
+write: sed -n '/RE/{p;q;}' FILE
+ref: man sed, section Sed Functions, commands { and }
+fails:
+    printf 'a\nb\n' > f.txt
+    sed -n '/a/{p;q}' f.txt
+works:
+    printf 'a\nb\n' > f.txt
+    sed -n '/a/{p;q;}' f.txt
+not: ": unexpected EOF (pending }'s)
+
+== sed-null-data
+tool: sed
+os: darwin
+seen: sed: illegal option -- z
+needs: perl
+cause: BSD sed (macOS) has no -z; perl -0777 reads the whole file, so a pattern can match across lines.
+write: perl -0777 -pe 's/a\nb/c/' FILE
+ref: man sed, synopsis; man perlrun, option -0
+fails:
+    printf 'a\nb\n' > f.txt
+    sed -z 's/a\nb/c/' f.txt
+works:
+    printf 'a\nb\n' > f.txt
+    perl -0777 -pe 's/a\nb/c/' f.txt
+not: sed: illegal option -- s

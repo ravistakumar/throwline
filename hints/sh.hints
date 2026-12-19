@@ -1,0 +1,215 @@
+# sh: errors that dash (the /bin/sh of Debian and Ubuntu) prints for bash syntax. Format: see docs/rows.md.
+# dash run on a script prefixes "FILE: LINE:", sh -c prefixes "sh: 1:"; the seen texts use what follows.
+
+== sh-double-bracket
+tool: shell
+os: any
+shell: dash
+seen: [[: not found
+cause: dash (sh on Debian and Ubuntu) has no [[ ]]; that is bash and zsh syntax.
+write: [ "$a" = "$b" ] (POSIX test), or run it with bash FILE
+ref: man dash, test
+fails:
+    a=1
+    [[ $a = 1 ]]
+works:
+    a=1
+    [ "$a" = 1 ]
+
+== sh-source
+tool: shell
+os: any
+shell: dash
+seen: source: not found
+cause: dash (sh on Debian and Ubuntu) has no source builtin; POSIX sh uses a dot.
+write: . ./FILE (keep the ./ so it is read from this folder)
+ref: man dash, . file
+fails:
+    printf 'X=1\n' > env.sh
+    source env.sh
+works:
+    printf 'X=1\n' > env.sh
+    . ./env.sh
+not: sudo: source: command not found
+
+== sh-dot-no-slash
+tool: shell
+os: any
+shell: dash
+seen-re: \.: [^/\s]+: not found
+cause: dash looks up a dot-sourced name without a slash in PATH, not in the current folder.
+write: . ./FILE (add ./)
+ref: https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#dot
+fails:
+    printf 'X=1\n' > env.sh
+    . env.sh
+works:
+    printf 'X=1\n' > env.sh
+    . ./env.sh
+
+== sh-test-double-equals
+tool: shell
+os: any
+shell: dash
+seen: unexpected operator
+cmd-re: \[\s[^]]*==
+cause: The POSIX [ compares strings with one =; dash rejects ==.
+write: [ "$a" = "$b" ] (one =)
+ref: man dash, test
+fails:
+    a=x
+    [ "$a" == "x" ]
+works:
+    a=x
+    [ "$a" = "x" ]
+
+== sh-test-empty-operand
+tool: shell
+os: any
+shell: dash
+seen-re: (?m)\[: (=|!=|-eq|-ne|-lt|-le|-gt|-ge): (unexpected operator|unary operator expected)|condition expected: (=|!=)$|unknown condition: -(eq|ne|lt|le|gt|ge)$
+cause: An unquoted variable inside [ ] was empty, so the test lost its left operand.
+write: [ "$x" != y ] (quote every variable inside [ ])
+ref: man dash, test
+fails:
+    x=
+    [ $x != y ]
+works:
+    x=
+    [ "$x" != y ]
+
+== sh-bash-redirect
+tool: shell
+os: any
+shell: dash
+seen: Syntax error: redirection unexpected
+cause: dash (sh on Debian and Ubuntu) has no <<< or <(...); those are bash and zsh.
+write: printf '%s\n' "$var" | CMD (a pipe), or run it with bash
+ref: man dash, Redirections
+fails:
+    cat <<< "hello"
+works:
+    printf '%s\n' "hello" | cat
+
+== sh-paren-unexpected
+tool: shell
+os: any
+shell: dash
+needs: bash
+seen: Syntax error: "(" unexpected
+cause: dash (sh on Debian and Ubuntu) rejects bash arrays, <(...) and function f().
+write: if FILE is bash, run bash FILE; else fix the ( on that line
+ref: man dash, Lists, Functions
+fails:
+    printf 'a=(1 2 3)\necho "${a[1]}"\n' > s.sh
+    dash s.sh
+works:
+    printf 'a=(1 2 3)\necho "${a[1]}"\n' > s.sh
+    bash s.sh
+
+== sh-function-keyword
+tool: shell
+os: any
+shell: dash
+seen: Syntax error: "}" unexpected
+cmd-re: (^|[;\s])function\s+\w+
+cause: The function keyword is bash and zsh syntax; dash reads it as a command name.
+write: NAME() { ...; } (POSIX form, without the word function)
+ref: man dash, Functions
+fails:
+    function greet { echo hi; }; greet
+works:
+    greet() { echo hi; }; greet
+
+== sh-bad-substitution
+tool: shell
+os: any
+shell: dash
+seen: Bad substitution
+cause: dash (sh on Debian and Ubuntu) lacks ${x:0:3}, ${x,,} and ${x//a/b}.
+write: printf '%s' "$x" | cut -c1-3 (or tr, sed), or run it with bash
+ref: man dash, Parameter Expansion
+fails:
+    x=abcdef
+    echo "${x:0:3}"
+works:
+    x=abcdef
+    printf '%s\n' "$x" | cut -c1-3
+not: bash: ${x:0:3}: bad substitution
+
+== sh-pipefail
+tool: shell
+os: any
+shell: dash
+needs: bash
+seen: Illegal option -o pipefail
+cause: dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.
+write: run it with bash: bash FILE, or #!/bin/bash as line 1
+ref: man dash, set
+fails:
+    printf 'set -o pipefail\necho ok\n' > s.sh
+    dash s.sh
+works:
+    printf 'set -o pipefail\necho ok\n' > s.sh
+    bash s.sh
+
+== sh-bash-builtin
+tool: shell
+os: any
+shell: dash
+needs: bash
+seen-re: \b(declare|typeset|shopt|let|pushd|popd|complete): not found
+cause: dash (sh on Debian and Ubuntu) has no bash builtins such as declare, shopt or pushd.
+write: run it with bash: bash FILE, or #!/bin/bash as line 1
+ref: man dash, Builtins
+fails:
+    printf 'set -e\ndeclare x=1\necho "$x"\n' > s.sh
+    dash s.sh
+works:
+    printf 'set -e\ndeclare x=1\necho "$x"\n' > s.sh
+    bash s.sh
+
+== sh-bash-option
+tool: shell
+os: any
+shell: dash
+needs: bash
+seen: : Illegal option -
+cause: dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash.
+write: run it with bash: bash FILE, or #!/bin/bash as line 1
+ref: man dash, Builtins
+fails:
+    printf 'echo a b | read -a arr\n' > s.sh
+    dash s.sh
+works:
+    printf 'echo a b | read -a arr\n' > s.sh
+    bash s.sh
+not: sed: illegal option -- r
+
+== sh-nounset
+tool: shell
+os: any
+shell: dash
+seen: : parameter not set
+cause: set -u (nounset) is on and this variable was never set.
+write: "${NAME:-}" for an optional value, or set NAME first
+ref: man dash, set -u
+fails:
+    set -u
+    echo "$GREETING"
+works:
+    set -u
+    echo "${GREETING:-}"
+
+== sh-unterminated-quote
+tool: shell
+os: any
+shell: dash
+seen: Unterminated quoted string
+cause: A quote was never closed; an apostrophe inside '...' ends the quote early.
+write: "it's", or 'it'\''s' for an apostrophe inside single quotes
+ref: man dash, Quoting
+fails:
+    echo 'it's here'
+works:
+    echo "it's here"

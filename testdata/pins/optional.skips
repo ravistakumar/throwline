@@ -1,0 +1,4 @@
+# Pin file for engine tests: both rows may skip. mf-unpinned-skip skips (its program is missing
+# everywhere); control-cat-missing runs. Replay of the two must pass.
+? mf-unpinned-skip	the program exists only on some machines
+? control-cat-missing	cat exists only on some machines

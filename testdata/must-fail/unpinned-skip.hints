@@ -1,0 +1,15 @@
+# Must fail: the row needs a program that is missing, so it is skipped, and no pin file names it.
+# Replay must answer "could not tell" (exit 3) with E-REPLAY-UNPINNED.
+
+== mf-unpinned-skip
+tool: cat
+os: any
+needs: throwline-test-no-such-program
+seen: No such file or directory
+cause: The file does not exist yet.
+write: create FILE first, then cat FILE
+fails:
+    cat missing.txt
+works:
+    printf 'x\n' > missing.txt
+    cat missing.txt

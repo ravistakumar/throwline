@@ -1,0 +1,5 @@
+# Rows whose programs are missing on macOS replay machines.
+# "ID<TAB>reason" means the row must be skipped here: replay fails if it runs.
+# "? ID<TAB>reason" means the row may be skipped: it runs where its programs are found and skips
+# without error where they are not (for example docker, present on one Mac and absent on another).
+# Replay fails when a row is skipped without a line here.

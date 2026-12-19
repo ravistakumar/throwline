@@ -1,0 +1,14 @@
+# Must fail with pinned-not-skipped.skips: the pin file says this row is skipped, but it runs.
+# Replay must answer "could not tell" (exit 3) with E-REPLAY-STALE-PIN.
+
+== mf-pinned-not-skipped
+tool: cat
+os: any
+seen: No such file or directory
+cause: The file does not exist yet.
+write: create FILE first, then cat FILE
+fails:
+    cat missing.txt
+works:
+    printf 'x\n' > missing.txt
+    cat missing.txt

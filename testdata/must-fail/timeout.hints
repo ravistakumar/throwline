@@ -1,0 +1,13 @@
+# Must fail when replayed with a short time limit: the fails script does not finish.
+# Replay must refuse it with E-REPLAY-TIMEOUT.
+
+== mf-timeout
+tool: sleep
+os: any
+seen: never printed
+cause: The script sleeps.
+write: do not sleep
+fails:
+    sleep 30
+works:
+    true

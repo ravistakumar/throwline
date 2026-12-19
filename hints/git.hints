@@ -1,0 +1,446 @@
+# git: rows for failures of git. Format: see docs/rows.md.
+# Git prints many good hints itself; a row here covers a failure where git's own message
+# leaves an agent stuck, points the wrong way, or asks for a step that needs a person.
+
+== git-not-a-repo
+tool: git
+os: any
+seen: not a git repository (or any of the parent directories)
+cause: No .git was found here or in any parent folder.
+write: cd into the repository, or git -C DIR ARGS; git init only for a new project
+ref: man git, option -C
+fails:
+    git init -q -b main proj
+    git status
+works:
+    git init -q -b main proj
+    git -C proj status
+not: fatal: not a git repository: 'nosuch'
+
+== git-add-pathspec
+tool: git
+os: any
+seen: did not match any files
+cmd-re: \badd\b
+cause: No file matches it; git reads paths from the current folder, not the repository root.
+write: use the path git status --short prints; it is relative to here
+ref: man gitglossary, pathspec
+ref: man git-status, option --short
+fails:
+    git init -q -b main .
+    mkdir src && printf 'a\n' > src/app.txt
+    cd src
+    git add src/app.txt
+works:
+    git init -q -b main .
+    mkdir src && printf 'a\n' > src/app.txt
+    cd src
+    git add app.txt
+not: error: pathspec 'app.txt' did not match any file(s) known to git
+
+== git-checkout-unknown
+tool: git
+os: any
+seen-re: did not match any file\(s\) known to git|invalid reference:
+cmd-re: \bgit (checkout|switch) [^-]
+cause: Nothing local has that name; a branch made on the remote needs git fetch first.
+write: git fetch origin && git switch NAME (git branch -a lists names)
+ref: man git-switch, section DESCRIPTION
+fails:
+    git init -q -b main src && git -C src -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git clone -q src dst && git -C src branch feature
+    cd dst
+    git checkout feature
+works:
+    git init -q -b main src && git -C src -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git clone -q src dst && git -C src branch feature
+    cd dst
+    git fetch -q origin && git switch feature
+
+== git-push-refspec
+tool: git
+os: any
+seen: error: src refspec
+seen: does not match any
+cause: No local branch has that name; it may be master, or there are no commits yet.
+write: git push -u origin HEAD (pushes the current branch, whatever its name)
+ref: man git-push, section <refspec>
+fails:
+    git init -q --bare r.git
+    git init -q -b master w && cd w && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a && git remote add origin ../r.git
+    git push -u origin main
+works:
+    git init -q --bare r.git
+    git init -q -b master w && cd w && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a && git remote add origin ../r.git
+    git push -u origin HEAD
+
+== git-unknown-rev
+tool: git
+os: any
+seen: unknown revision or path not in the working tree
+cause: No branch, tag, commit or file has that name; the branch may be master.
+write: git branch -a lists the names (git fetch first); for a deleted file: -- FILE
+ref: man gitrevisions
+fails:
+    git init -q -b master . && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a
+    git diff main
+works:
+    git init -q -b master . && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a
+    git diff master
+not: fatal: your current branch 'main' does not have any commits yet
+
+== git-identity
+tool: git
+os: any
+seen: Please tell me who you are
+cause: No user.name and user.email are set, and git will not guess them.
+write: ask the user, then git config user.name NAME && git config user.email EMAIL
+ref: man git-config, user.name and user.useConfigOnly
+fails:
+    git init -q -b main . && git config user.useConfigOnly true
+    printf 'a\n' > a.txt && git add a.txt
+    git commit -q -m add
+works:
+    git init -q -b main . && git config user.useConfigOnly true
+    printf 'a\n' > a.txt && git add a.txt
+    git config user.name example && git config user.email example && git commit -q -m add
+
+== git-nothing-staged
+tool: git
+os: any
+seen: nothing to commit, working tree clean
+cmd-re: \bcommit\b
+cause: git commit exits 1 when nothing is staged; it may be committed already.
+write: git diff --cached --quiet || git commit -m MSG (commits only staged work)
+ref: man git-diff, option --quiet
+fails:
+    git init -q -b main . && git config user.name example && git config user.email example
+    printf 'a\n' > a.txt && git add a.txt && git commit -q -m add
+    git commit -m again
+works:
+    git init -q -b main . && git config user.name example && git config user.email example
+    printf 'a\n' > a.txt && git add a.txt && git commit -q -m add
+    git diff --cached --quiet || git commit -m again
+not: nothing added to commit but untracked files present (use "git add" to track)
+
+== git-add-ignored
+tool: git
+os: any
+seen: paths are ignored by one of your .gitignore files
+cause: A .gitignore rule excludes it, often because it is build output or secrets.
+write: see the rule with git check-ignore -v FILE; ask the user before git add -f
+ref: man git-check-ignore
+fails:
+    git init -q -b main . && printf 'build/\n' > .gitignore
+    mkdir build && printf 'a\n' > build/out.txt
+    git add build/out.txt
+works:
+    git init -q -b main . && printf 'build/\n' > .gitignore
+    mkdir build && printf 'a\n' > build/out.txt
+    git check-ignore -v build/out.txt
+
+== git-pull-diverged
+tool: git
+os: any
+seen: Need to specify how to reconcile divergent branches
+cause: Both sides have new commits and git pull will not pick merge or rebase itself.
+write: git pull --rebase (or --no-rebase to merge), not a git config change
+ref: man git-pull, options --rebase and --no-rebase
+fails:
+    git init -q -b main a && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git clone -q a b && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a2
+    cd b && git config user.name example && git config user.email example && git commit -q --allow-empty -m b2
+    git pull
+works:
+    git init -q -b main a && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git clone -q a b && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a2
+    cd b && git config user.name example && git config user.email example && git commit -q --allow-empty -m b2
+    git pull --rebase
+
+== git-push-rejected
+tool: git
+os: any
+seen-re: Updates were rejected because the (remote contains work|tip of your current branch is behind)
+cause: The remote branch has commits you do not have, so a plain push would drop them.
+write: git pull --rebase, then git push again; do not force-push
+ref: man git-push, section NOTE ABOUT FAST-FORWARDS
+fails:
+    git init -q --bare -b main r.git
+    git clone -q r.git a 2>/dev/null && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a && git -C a push -q origin main
+    git clone -q r.git b && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a2 && git -C a push -q origin main
+    cd b && git config user.name example && git config user.email example && git commit -q --allow-empty -m b2
+    git push origin main
+works:
+    git init -q --bare -b main r.git
+    git clone -q r.git a 2>/dev/null && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a && git -C a push -q origin main
+    git clone -q r.git b && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a2 && git -C a push -q origin main
+    cd b && git config user.name example && git config user.email example && git commit -q --allow-empty -m b2
+    git pull -q --rebase origin main && git push -q origin main
+
+== git-unrelated-histories
+tool: git
+os: any
+seen: refusing to merge unrelated histories
+cause: The two branches share no commit; often git init was used instead of git clone.
+write: check git remote -v, then git rebase origin/BRANCH
+ref: man git-merge, option --allow-unrelated-histories
+fails:
+    git init -q -b main a && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git init -q -b main b && cd b && git config user.name example && git config user.email example
+    printf 'b\n' > README && git add README && git commit -q -m b
+    git remote add origin ../a && git fetch -q origin
+    git merge origin/main
+works:
+    git init -q -b main a && git -C a -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git init -q -b main b && cd b && git config user.name example && git config user.email example
+    printf 'b\n' > README && git add README && git commit -q -m b
+    git remote add origin ../a && git fetch -q origin
+    git rebase origin/main
+
+== git-unmerged
+tool: git
+os: any
+seen-re: because you have unmerged files|you need to resolve your current index first
+cause: Conflicts from a merge, rebase or stash pop are still unresolved.
+write: git status lists conflicted files; fix them, git add FILE, then commit or --continue
+ref: man git-merge, section HOW TO RESOLVE CONFLICTS
+fails:
+    git init -q -b main . && git config user.name example && git config user.email example
+    printf 'a\n' > a.txt && git add a.txt && git commit -q -m a
+    git checkout -q -b other && printf 'b\n' > a.txt && git commit -q -am b
+    git checkout -q main && printf 'c\n' > a.txt && git commit -q -am c
+    git merge other >/dev/null 2>&1
+    git commit -m done
+works:
+    git init -q -b main . && git config user.name example && git config user.email example
+    printf 'a\n' > a.txt && git add a.txt && git commit -q -m a
+    git checkout -q -b other && printf 'b\n' > a.txt && git commit -q -am b
+    git checkout -q main && printf 'c\n' > a.txt && git commit -q -am c
+    git merge other >/dev/null 2>&1
+    printf 'b\nc\n' > a.txt && git add a.txt
+    git commit -m done
+
+== git-branch-exists
+tool: git
+os: any
+seen: a branch named
+seen: already exists
+cmd-re: \s-(b|c)\s
+cause: -b and -c only create branches, and a branch with that name exists.
+write: drop -b or -c to use the existing branch (git switch NAME), or pick a new name
+ref: man git-switch, option -c
+fails:
+    git init -q -b main . && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a && git branch feature
+    git checkout -b feature
+works:
+    git init -q -b main . && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a && git branch feature
+    git switch feature
+
+== git-remote-exists
+tool: git
+os: any
+seen-re: error: remote \S+ already exists
+cause: git remote add only creates, and a remote with that name is already set.
+write: git remote set-url NAME URL; git remote -v shows where it points now
+ref: man git-remote, command set-url
+fails:
+    git init -q -b main . && git remote add origin ../a.git
+    git remote add origin ../b.git
+works:
+    git init -q -b main . && git remote add origin ../a.git
+    git remote set-url origin ../b.git
+
+== git-no-origin
+tool: git
+os: any
+seen: 'origin' does not appear to be a git repository
+cause: This repository has no remote named origin.
+write: git remote -v lists remotes; if none, ask the user for the URL, then git remote add origin URL
+ref: man git-remote, command add
+fails:
+    git init -q --bare r.git
+    git init -q -b main w && cd w && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a
+    git push -u origin main
+works:
+    git init -q --bare r.git
+    git init -q -b main w && cd w && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a
+    git remote add origin ../r.git && git push -q -u origin main
+
+== git-rebase-interactive
+tool: git
+os: any
+seen: Terminal is dumb, but EDITOR unset
+cmd-re: \brebase\s(.*\s)?(-i|--interactive)(\s|$)
+cause: rebase -i opens an editor for its todo list; this shell has no terminal.
+write: squash without an editor: git reset --soft BASE && git commit -m MSG
+ref: man git-rebase, option --interactive
+ref: man git-reset, option --soft
+fails:
+    git init -q -b main . && git config user.name example && git config user.email example
+    for f in a b c; do printf '%s\n' "$f" > "$f.txt" && git add "$f.txt" && git commit -q -m "$f"; done
+    git rebase -i HEAD~2
+works:
+    git init -q -b main . && git config user.name example && git config user.email example
+    for f in a b c; do printf '%s\n' "$f" > "$f.txt" && git add "$f.txt" && git commit -q -m "$f"; done
+    git reset --soft HEAD~2 && git commit -q -m squashed
+
+== git-continue
+tool: git
+os: any
+seen: Terminal is dumb, but EDITOR unset
+cmd-re: --continue
+cause: --continue opens an editor for the message; rebase has no message option.
+write: GIT_EDITOR=true git rebase --continue (same for git merge --continue)
+ref: man git-var, GIT_EDITOR
+ref: man git-rebase, option --continue
+fails:
+    git init -q -b main . && git config user.name example && git config user.email example
+    printf 'a\n' > a.txt && git add a.txt && git commit -q -m a
+    git checkout -q -b other && printf 'b\n' > a.txt && git commit -q -am b
+    git checkout -q main && printf 'c\n' > a.txt && git commit -q -am c
+    git checkout -q other && git rebase main >/dev/null 2>&1
+    printf 'b\nc\n' > a.txt && git add a.txt
+    git rebase --continue
+works:
+    git init -q -b main . && git config user.name example && git config user.email example
+    printf 'a\n' > a.txt && git add a.txt && git commit -q -m a
+    git checkout -q -b other && printf 'b\n' > a.txt && git commit -q -am b
+    git checkout -q main && printf 'c\n' > a.txt && git commit -q -am c
+    git checkout -q other && git rebase main >/dev/null 2>&1
+    printf 'b\nc\n' > a.txt && git add a.txt
+    GIT_EDITOR=true git rebase --continue
+
+== git-ref-nested
+tool: git
+os: any
+seen: exists; cannot create 'refs/heads/
+cause: A branch cannot be named like a folder of another: feature and feature/x clash.
+write: use NAME-x instead of NAME/x, or rename the old branch: git branch -m
+ref: man git-branch, option -m
+fails:
+    git init -q -b main . && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a && git branch feature
+    git checkout -b feature/login
+works:
+    git init -q -b main . && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a && git branch feature
+    git checkout -b feature-login
+
+== git-no-pager
+tool: git
+os: any
+seen-re: (unrecognized argument|invalid option): --no-pager|unknown option .no-pager'
+cause: --no-pager is an option of git itself, not of its subcommands.
+write: git --no-pager log ARGS (put it before the subcommand)
+ref: man git, option --no-pager
+fails:
+    git init -q -b main . && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a
+    git log --no-pager -1
+works:
+    git init -q -b main . && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a
+    git --no-pager log -1
+not: error: unknown option `no-color'
+
+== git-mv-untracked
+tool: git
+os: any
+seen: not under version control
+cause: git mv moves only tracked files, and this file was never added.
+write: mv FILE NEW for an untracked file; git add NEW if it should be tracked
+ref: man git-mv, option -k
+fails:
+    git init -q -b main . && printf 'a\n' > a.txt
+    git mv a.txt b.txt
+works:
+    git init -q -b main . && printf 'a\n' > a.txt
+    mv a.txt b.txt
+
+== git-clean
+tool: git
+os: any
+seen: refusing to clean
+cause: git clean deletes untracked files for good, so it needs -f, or -n to preview.
+write: git clean -nd lists what would go; show the user before git clean -fd
+ref: man git-clean, options -n and -f
+fails:
+    git init -q -b main . && printf 'a\n' > junk.txt
+    git clean -d
+works:
+    git init -q -b main . && printf 'a\n' > junk.txt
+    git clean -nd
+
+== git-apply-corrupt
+tool: git
+os: any
+seen: corrupt patch at
+cause: A @@ header's line counts do not match the hunk, or a hunk line lacks its leading space, + or -.
+write: git apply --recount FILE (it ignores the @@ counts)
+ref: man git-apply, option --recount
+fails:
+    git init -q -b main . && printf 'a\nb\nc\n' > f.txt
+    printf -- '--- a/f.txt\n+++ b/f.txt\n@@ -1,3 +1,4 @@\n a\n+x\n b\n' > fix.diff
+    git apply fix.diff
+works:
+    git init -q -b main . && printf 'a\nb\nc\n' > f.txt
+    printf -- '--- a/f.txt\n+++ b/f.txt\n@@ -1,3 +1,4 @@\n a\n+x\n b\n' > fix.diff
+    git apply --recount fix.diff
+
+== git-clone-exists
+tool: git
+os: any
+seen: already exists and is not an empty directory
+cause: git clone will not write into a folder that already has files.
+write: git -C DIR pull if it is the same repository, or clone into a new DIR
+ref: man git-clone, argument <directory>
+fails:
+    git init -q -b main src && git -C src -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git clone -q src dst
+    git clone src dst
+works:
+    git init -q -b main src && git -C src -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git clone -q src dst
+    git -C dst pull
+
+== git-switch-remote
+tool: git
+os: any
+seen: a branch is expected, got remote branch
+cause: git switch needs a local branch name; origin/NAME is a remote-tracking branch.
+write: git switch NAME (without origin/) makes a local branch that tracks it
+ref: man git-switch, option --guess
+fails:
+    git init -q -b main src && git -C src -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git -C src branch feature && git clone -q src dst && cd dst
+    git switch origin/feature
+works:
+    git init -q -b main src && git -C src -c user.name=example -c user.email=example commit -q --allow-empty -m a
+    git -C src branch feature && git clone -q src dst && cd dst
+    git switch feature
+
+== git-worktree-in-use
+tool: git
+os: any
+seen: is already used by worktree at
+cause: A branch can be checked out in only one worktree at a time.
+write: run it in that worktree: git -C DIR ARGS, with DIR from the error
+ref: man git-worktree, section DESCRIPTION
+fails:
+    git init -q -b main repo && cd repo && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a && git worktree add -q ../wt -b feature
+    cd ../wt && git commit -q --allow-empty -m b
+    git checkout main
+works:
+    git init -q -b main repo && cd repo && git config user.name example && git config user.email example
+    git commit -q --allow-empty -m a && git worktree add -q ../wt -b feature
+    cd ../wt && git commit -q --allow-empty -m b
+    git -C ../repo merge -q feature

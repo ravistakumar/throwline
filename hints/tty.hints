@@ -1,0 +1,46 @@
+# tty: commands that need a terminal, run from an agent's shell that has none. Format: see docs/rows.md.
+
+== tty-tput-no-term
+tool: shell
+os: any
+shell: sh
+needs: tput
+seen: No value for $TERM and no -T specified
+cause: TERM is not set in this shell, and tput needs a terminal type.
+write: TERM=xterm-256color CMD, or guard it: if [ -t 1 ]; then tput ...; fi
+ref: man tput, option -T
+fails:
+    unset TERM
+    tput cols
+works:
+    unset TERM
+    TERM=xterm-256color tput cols
+
+== tty-stty
+tool: shell
+os: darwin
+shell: sh
+needs: stty
+seen: stty: stdin isn't a terminal
+cause: stty acts on the terminal on stdin, and this shell has none.
+write: drop stty (use ${COLUMNS:-80} for width), or ask the user to run CMD in a terminal
+ref: man stty
+fails:
+    stty size
+works:
+    echo "${COLUMNS:-80}"
+
+== tty-screen
+tool: shell
+os: darwin
+shell: sh
+needs: screen
+needs: nohup
+seen: Must be connected to a terminal.
+cause: screen needs a terminal, and this shell has none.
+write: nohup CMD > FILE.log 2>&1 & (runs it in the background with no terminal)
+ref: man screen; man nohup
+fails:
+    screen -S job sleep 1
+works:
+    nohup sleep 1 > job.log 2>&1 &

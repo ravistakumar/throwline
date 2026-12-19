@@ -1,0 +1,104 @@
+# jq: rows for failures of jq. Format: see docs/rows.md.
+
+== jq-index-array
+tool: jq
+os: any
+seen: Cannot index array with string
+cause: The filter used .NAME on an array; arrays take numbers, not keys.
+write: use .[].NAME for each item, or .[0].NAME for the first
+ref: man jq, section Array/Object Value Iterator
+fails:
+    printf '[{"name":"a"},{"name":"b"}]\n' > in.json
+    jq '.name' in.json
+works:
+    printf '[{"name":"a"},{"name":"b"}]\n' > in.json
+    jq '.[].name' in.json
+
+== jq-index-string
+tool: jq
+os: any
+seen: Cannot index string with string
+cause: That step holds a string, not an object, so it has no keys.
+write: if the string holds JSON, parse it: .NAME | fromjson | .FIELD
+ref: man jq, fromjson
+fails:
+    printf '{"data":"{\\"id\\":7}"}\n' > in.json
+    jq '.data.id' in.json
+works:
+    printf '{"data":"{\\"id\\":7}"}\n' > in.json
+    jq '.data | fromjson | .id' in.json
+
+== jq-iterate-null
+tool: jq
+os: any
+seen: Cannot iterate over null
+cause: The key before [] is missing or null, so there is no array to iterate.
+write: list the real keys with jq 'keys' FILE and fix the path
+ref: man jq, section Array/Object Value Iterator
+ref: man jq, keys
+fails:
+    printf '{"data":[1,2]}\n' > in.json
+    jq '.items[]' in.json
+works:
+    printf '{"data":[1,2]}\n' > in.json
+    jq '.data[]' in.json
+
+== jq-not-json
+tool: jq
+os: any
+seen: parse error: Invalid numeric literal
+cause: The input is not JSON; often it is an HTML or text error page.
+write: check the raw input with head -c 300 FILE; fetch with curl -fsS URL -o FILE && jq . FILE
+ref: man curl, option --fail
+fails:
+    printf '<html><body>502 Bad Gateway</body></html>\n' > resp.json
+    jq '.status' resp.json
+works:
+    printf '{"status":"ok"}\n' > resp.json
+    jq '.status' resp.json
+not: jq: parse error: Expected another key-value pair at line 1, column 8
+
+== jq-bare-word
+tool: jq
+os: any
+seen-re: error: [A-Za-z_][A-Za-z0-9_]*/0 is not defined
+cause: jq took a bare word for a function: a string lost its quotes, or a key has a dash.
+write: single-quote the filter: jq '.["a-b"] | select(.k == "v")' FILE
+ref: man jq, section Object Identifier-Index
+fails:
+    printf '{"a":{"b":"x"}}\n' > in.json
+    jq ".a | select(.b == "x")" in.json
+works:
+    printf '{"a":{"b":"x"}}\n' > in.json
+    jq '.a | select(.b == "x")' in.json
+not: jq: error: $x is not defined at <top-level>, line 1:
+
+== jq-var-undefined
+tool: jq
+os: any
+seen-re: error: \$[A-Za-z_][A-Za-z0-9_]* is not defined
+cause: jq variables come from --arg or --argjson, not from the shell.
+write: jq --arg NAME "$VALUE" (string) or --argjson NAME N (number); env: $ENV.NAME
+ref: man jq, options --arg and --argjson
+ref: man jq, $ENV
+fails:
+    printf '{"a":1}\n' > in.json
+    jq '.a + $n' in.json
+works:
+    printf '{"a":1}\n' > in.json
+    jq --argjson n 1 '.a + $n' in.json
+not: jq: error: x/0 is not defined at <top-level>, line 1:
+
+== jq-add-types
+tool: jq
+os: any
+seen-re: (string \(.*\) and number|number \(.*\) and string) \(.*\) cannot be added
+cause: jq + does not convert between strings and numbers.
+write: convert one side: (.NAME | tonumber) + 1 or "n=" + (.NAME | tostring)
+ref: man jq, tonumber and tostring
+fails:
+    printf '{"a":"1"}\n' > in.json
+    jq '.a + 1' in.json
+works:
+    printf '{"a":"1"}\n' > in.json
+    jq '(.a | tonumber) + 1' in.json

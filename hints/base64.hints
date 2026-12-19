@@ -1,0 +1,17 @@
+# base64: rows for failures of base64. Format: see docs/rows.md.
+# macOS ships its own base64. Each row below was replayed against /usr/bin/base64 on macOS.
+
+== base64-file-arg
+tool: base64
+os: darwin
+seen: base64: invalid argument
+cause: macOS base64 reads a file only through -i (or standard input), not as a bare argument.
+write: base64 -i FILE (decode: base64 -d -i FILE)
+ref: man base64, option -i
+fails:
+    printf 'abc' > f.bin
+    base64 f.bin
+works:
+    printf 'abc' > f.bin
+    base64 -i f.bin
+not: base64: Invalid argument

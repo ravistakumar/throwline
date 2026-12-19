@@ -1,0 +1,30 @@
+# docker: rows for failures of the docker CLI. Format: see docs/rows.md.
+# The usual fix needs a person (start Docker, install a plugin), so the hint says to ask.
+
+== docker-no-daemon
+tool: docker
+os: any
+seen: failed to connect to the docker API at
+cause: No Docker engine is listening at the socket the docker CLI uses.
+write: ask the user to start Docker; docker context ls shows which engine the CLI uses
+ref: docker context ls --help
+fails:
+    export DOCKER_HOST="unix://$PWD/docker.sock"
+    docker ps
+works:
+    export DOCKER_HOST="unix://$PWD/docker.sock"
+    docker context ls
+
+== docker-no-compose
+tool: docker
+os: darwin
+seen-re: unknown command: docker compose|Usage:  docker \[OPTIONS\] COMMAND \[ARG\.\.\.\]
+cmd-re: \bdocker\s+compose\b
+cause: The Compose plugin is missing, so docker misreads compose and its flags.
+write: ask the user to install Docker Compose; docker --help lists it once present
+ref: docker --help (Management Commands)
+fails:
+    docker compose up -d
+works:
+    docker --help
+not: unknown flag: --nosuch

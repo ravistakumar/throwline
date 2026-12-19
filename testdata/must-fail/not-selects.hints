@@ -1,0 +1,14 @@
+# Must fail: a "not" text (a near miss) selects the row. Replay must refuse it with E-REPLAY-NOT-SELECTS.
+
+== mf-not-selects
+tool: cat
+os: any
+seen: No such file or directory
+cause: The file does not exist yet.
+write: create FILE first, then cat FILE
+fails:
+    cat missing.txt
+works:
+    printf 'x\n' > missing.txt
+    cat missing.txt
+not: cat: other.txt: No such file or directory

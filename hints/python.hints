@@ -1,0 +1,132 @@
+# python: rows for failures of python3 around the code: how it is run, and the old
+# python3 that macOS ships. Format: see docs/rows.md.
+#
+# The darwin rows run /usr/bin/python3 by its full path on purpose: that is the Python 3.9
+# that comes with the Xcode command line tools, while a python3 earlier on PATH may be newer.
+
+== python-relative-import
+tool: python3
+os: any
+seen: attempted relative import with no known parent package
+cause: Run by file path, a script has no parent package, so from . imports cannot resolve.
+write: python3 -m PKG.MODULE, run from the folder above PKG
+ref: python3 --help, option -m
+fails:
+    mkdir pkg
+    : > pkg/__init__.py
+    printf 'X = 1\n' > pkg/util.py
+    printf 'from .util import X\nprint(X)\n' > pkg/main.py
+    python3 pkg/main.py
+works:
+    mkdir pkg
+    : > pkg/__init__.py
+    printf 'X = 1\n' > pkg/util.py
+    printf 'from .util import X\nprint(X)\n' > pkg/main.py
+    python3 -m pkg.main
+
+== python-m-with-path
+tool: python3
+os: any
+seen: Error while finding module specification for '
+seen-re: specification for '[^']*/[^']*'
+cause: python3 -m takes a dotted module name, not a file path.
+write: python3 -m PKG.MODULE (dots, no .py), or python3 PATH/FILE.py to run the file
+ref: python3 --help, option -m
+fails:
+    mkdir pkg
+    : > pkg/__init__.py
+    printf 'print("ok")\n' > pkg/main.py
+    python3 -m pkg/main.py
+works:
+    mkdir pkg
+    : > pkg/__init__.py
+    printf 'print("ok")\n' > pkg/main.py
+    python3 -m pkg.main
+not: python3: Error while finding module specification for 'pkg.main.py' (ModuleNotFoundError: __path__ attribute not found on 'pkg.main' while trying to find 'pkg.main.py'). Try using 'pkg.main' instead of 'pkg.main.py' as the module name.
+
+== python-c-indented
+tool: python3
+os: any
+seen: IndentationError: unexpected indent
+seen: File "<string>", line
+cmd-re: (^|\s)-c(\s|$)
+shell: bash
+cause: -c code is read like a file: top-level lines may not be indented (3.14 strips a shared indent).
+write: dedent the code so top-level lines start at column 0
+ref: python3 --help, option -c
+fails:
+    python3 -c $'import json\n    print(json.dumps([1]))'
+works:
+    python3 -c $'import json\nprint(json.dumps([1]))'
+not: IndentationError: unexpected indent
+
+== python-union-old
+tool: python3
+os: darwin
+seen: unsupported operand type(s) for |:
+seen-re: for \|: '(type|types\.GenericAlias)' and '(type|NoneType|types\.GenericAlias)'
+cause: X | Y types need Python 3.10; this python3 is older (macOS ships 3.9).
+write: from __future__ import annotations at the top, or Optional[X] / Union[X, Y]
+ref: https://docs.python.org/3/library/stdtypes.html#types-union
+fails:
+    cat > a.py <<'EOF'
+    def f(x: int | None = None) -> int:
+        return x or 0
+
+
+    print(f())
+    EOF
+    /usr/bin/python3 a.py
+works:
+    cat > a.py <<'EOF'
+    from __future__ import annotations
+
+
+    def f(x: int | None = None) -> int:
+        return x or 0
+
+
+    print(f())
+    EOF
+    /usr/bin/python3 a.py
+not: TypeError: unsupported operand type(s) for |: 'type' and 'str'
+
+== python-utc-old
+tool: python3
+os: darwin
+seen-re: (cannot import name 'UTC' from 'datetime'|module 'datetime' has no attribute 'UTC')
+cause: datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9).
+write: use timezone.utc instead: from datetime import timezone
+ref: https://docs.python.org/3/library/datetime.html#datetime.UTC
+fails:
+    cat > a.py <<'EOF'
+    from datetime import datetime, UTC
+    print(datetime.now(UTC).year > 2000)
+    EOF
+    /usr/bin/python3 a.py
+works:
+    cat > a.py <<'EOF'
+    from datetime import datetime, timezone
+    print(datetime.now(timezone.utc).year > 2000)
+    EOF
+    /usr/bin/python3 a.py
+
+== python-fstring-old
+tool: python3
+os: darwin
+seen: f-string: unmatched '['
+cause: Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}.
+write: use the other quote inside the braces: f"{d['key']}"
+ref: https://docs.python.org/3/whatsnew/3.12.html#pep-701-syntactic-formalization-of-f-strings
+fails:
+    cat > a.py <<'EOF'
+    d = {"key": 1}
+    print(f"{d["key"]}")
+    EOF
+    /usr/bin/python3 a.py
+works:
+    cat > a.py <<'EOF'
+    d = {"key": 1}
+    print(f"{d['key']}")
+    EOF
+    /usr/bin/python3 a.py

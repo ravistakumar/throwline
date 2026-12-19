@@ -1,0 +1,46 @@
+# make: rows for failures of make. Format: see docs/rows.md.
+# macOS ships GNU make 3.81 (2006); Linux distributions ship make 4.x.
+
+== make-separator
+tool: make
+os: any
+seen: *** missing separator
+cause: make needs a tab before each recipe line and stops at a line it cannot parse.
+write: indent recipes with a tab, not spaces; cat -et Makefile shows tabs as ^I
+ref: https://www.gnu.org/software/make/manual/html_node/Rule-Syntax.html
+fails:
+    printf 'all:\n    @echo built\n' > Makefile
+    make
+works:
+    printf 'all:\n\t@echo built\n' > Makefile
+    make
+
+== make-no-target
+tool: make
+os: any
+seen-re: No rule to make target .[^']*'\.  Stop\.
+cause: No Makefile here defines that target, or there is no Makefile here.
+write: grep -E '^[A-Za-z0-9_.-]+:' Makefile lists targets; or make -C DIR
+ref: man make, option -C
+fails:
+    printf 'all:\n\t@echo built\n' > Makefile
+    make test
+works:
+    printf 'all:\n\t@echo built\n' > Makefile
+    make all
+not: make: *** No rule to make target `main.o', needed by `all'.  Stop.
+
+== make-output-sync
+tool: make
+os: darwin
+seen-re: unrecognized option .--output-sync|invalid option -- O
+cause: macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0.
+write: drop --output-sync/-O; make -jN still works, with mixed output
+ref: make --help (no --output-sync listed)
+ref: https://git.savannah.gnu.org/cgit/make.git/tree/NEWS (Version 4.0)
+fails:
+    printf 'all:\n\t@echo built\n' > Makefile
+    make -j2 --output-sync=target
+works:
+    printf 'all:\n\t@echo built\n' > Makefile
+    make -j2

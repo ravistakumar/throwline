@@ -1,0 +1,15 @@
+# Control row for the replay runner's own tests. It must pass on macOS and on Linux.
+
+== control-cat-missing
+tool: cat
+os: any
+seen: No such file or directory
+cause: The file does not exist yet.
+write: create FILE first, then cat FILE
+ref: man cat
+fails:
+    cat missing.txt
+works:
+    printf 'x\n' > missing.txt
+    cat missing.txt
+not: cat: missing.txt: Permission denied

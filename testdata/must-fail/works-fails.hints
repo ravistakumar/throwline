@@ -1,0 +1,12 @@
+# Must fail: the works script exits non-zero. Replay must refuse it with E-REPLAY-WORKS-FAILED.
+
+== mf-works-fails
+tool: cat
+os: any
+seen: No such file or directory
+cause: The file does not exist yet.
+write: create FILE first, then cat FILE
+fails:
+    cat missing.txt
+works:
+    cat still-missing.txt

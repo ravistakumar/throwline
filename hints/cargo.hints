@@ -1,0 +1,69 @@
+# cargo: rows for failures of cargo and rustc around the code, not compiler errors.
+# Format: see docs/rows.md.
+#
+# Replay sets HOME to an empty folder, and the rustup proxies find their toolchains through
+# RUSTUP_HOME, which defaults to $HOME/.rustup. The first line of each script points RUSTUP_HOME
+# at the .rustup folder beside the .cargo folder that holds cargo (rustup's default layout).
+# A cargo that is not a rustup proxy ignores it. Cargo's own cache stays in the working folder.
+
+== cargo-no-manifest
+tool: cargo
+os: any
+seen: could not find `Cargo.toml` in
+cause: cargo looks for Cargo.toml in this folder and its parents, and found none.
+write: cargo build --manifest-path DIR/Cargo.toml, or cd DIR first
+ref: cargo help build, option --manifest-path
+fails:
+    export RUSTUP_HOME="${RUSTUP_HOME:-$(dirname "$(dirname "$(command -v cargo)")")/../.rustup}"
+    cargo new --vcs none app
+    cargo build
+works:
+    export RUSTUP_HOME="${RUSTUP_HOME:-$(dirname "$(dirname "$(command -v cargo)")")/../.rustup}"
+    cargo new --vcs none app
+    cargo build --manifest-path app/Cargo.toml
+
+== rustc-without-cargo
+tool: rustc
+os: any
+needs: cargo
+seen: you might be missing a crate named
+cmd-re: (^|[\s;&|(])rustc\s
+cause: rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it.
+write: cargo run (or cargo build) from the folder with Cargo.toml
+ref: rustc --help -v, option --extern; cargo help build
+fails:
+    export RUSTUP_HOME="${RUSTUP_HOME:-$(dirname "$(dirname "$(command -v cargo)")")/../.rustup}"
+    mkdir -p helper/src app/src && cd app
+    printf '[package]\nname = "helper"\nversion = "0.1.0"\nedition = "2021"\n' > ../helper/Cargo.toml
+    printf 'pub fn add(a: u64, b: u64) -> u64 {\n    a + b\n}\n' > ../helper/src/lib.rs
+    printf '[package]\nname = "app"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\nhelper = { path = "../helper" }\n' > Cargo.toml
+    printf 'use helper::add;\n\nfn main() {\n    println!("{}", add(1, 2));\n}\n' > src/main.rs
+    rustc src/main.rs
+works:
+    export RUSTUP_HOME="${RUSTUP_HOME:-$(dirname "$(dirname "$(command -v cargo)")")/../.rustup}"
+    mkdir -p helper/src app/src && cd app
+    printf '[package]\nname = "helper"\nversion = "0.1.0"\nedition = "2021"\n' > ../helper/Cargo.toml
+    printf 'pub fn add(a: u64, b: u64) -> u64 {\n    a + b\n}\n' > ../helper/src/lib.rs
+    printf '[package]\nname = "app"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\nhelper = { path = "../helper" }\n' > Cargo.toml
+    printf 'use helper::add;\n\nfn main() {\n    println!("{}", add(1, 2));\n}\n' > src/main.rs
+    cargo run
+not: error[E0425]: cannot find function `ad` in crate `helper`
+not: use of unresolved module or unlinked crate `util`
+
+== cargo-run-library
+tool: cargo
+os: any
+seen: a bin target must be available for `cargo run`
+cause: The package is a library, with no src/main.rs or [[bin]] for cargo run to start.
+write: cargo test, or cargo run --example NAME if the crate has examples
+ref: cargo help run, section Target Selection
+fails:
+    export RUSTUP_HOME="${RUSTUP_HOME:-$(dirname "$(dirname "$(command -v cargo)")")/../.rustup}"
+    cargo new --vcs none --lib mylib
+    cd mylib
+    cargo run
+works:
+    export RUSTUP_HOME="${RUSTUP_HOME:-$(dirname "$(dirname "$(command -v cargo)")")/../.rustup}"
+    cargo new --vcs none --lib mylib
+    cd mylib
+    cargo test

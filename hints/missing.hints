@@ -1,0 +1,275 @@
+# missing: Linux programs that macOS does not ship, and the stand-in that does. Format: see docs/rows.md.
+# zsh says "command not found: X", bash "X: command not found", dash "X: not found"; each seen-re takes all three.
+# The scripts set PATH to the macOS system folders first, so a Homebrew copy of X cannot hide the failure.
+
+== missing-nproc
+tool: shell
+os: darwin
+shell: zsh
+needs: getconf
+seen-re: (?m)command not found: nproc$|\bnproc: (command )?not found
+cause: nproc is GNU coreutils and is not part of macOS.
+write: getconf _NPROCESSORS_ONLN (macOS and Linux), or sysctl -n hw.ncpu
+ref: man getconf; man sysctl, hw.ncpu
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    nproc
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    getconf _NPROCESSORS_ONLN
+
+== missing-tac
+tool: shell
+os: darwin
+shell: bash
+needs: tail
+seen-re: (?m)command not found: tac$|\btac: (command )?not found
+cause: tac is GNU coreutils and is not part of macOS; BSD tail -r prints lines in reverse.
+write: tail -r FILE
+ref: man tail, option -r
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf '1\n2\n3\n' > f.txt
+    tac f.txt
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf '1\n2\n3\n' > f.txt
+    tail -r f.txt
+
+== missing-free
+tool: shell
+os: darwin
+shell: dash
+needs: sysctl
+needs: vm_stat
+seen-re: (?m)command not found: free$|\bfree: (command )?not found
+cause: free is Linux procps and is not part of macOS.
+write: sysctl -n hw.memsize (total bytes); vm_stat (free and used pages)
+ref: man sysctl, hw.memsize; man vm_stat
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    free -h
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    sysctl -n hw.memsize && vm_stat
+
+== missing-ip
+tool: shell
+os: darwin
+shell: zsh
+needs: ifconfig
+needs: netstat
+seen-re: (?m)command not found: ip$|\bip: (command )?not found
+cause: ip is Linux iproute2 and is not part of macOS.
+write: ifconfig (addresses), netstat -rn (routes)
+ref: man ifconfig; man netstat, option -r
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    ip addr
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    ifconfig && netstat -rn
+
+== missing-wget
+tool: shell
+os: darwin
+shell: zsh
+needs: curl
+seen-re: (?m)command not found: wget$|\bwget: (command )?not found
+cause: macOS has no wget; curl is built in.
+write: curl -fLO URL (or curl -fL -o FILE URL)
+ref: man curl, options -f -L -O
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf 'hello\n' > src.txt
+    wget "file://$PWD/src.txt"
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf 'hello\n' > src.txt
+    curl -fsSL -o out.txt "file://$PWD/src.txt"
+
+== missing-python
+tool: shell
+os: darwin
+shell: zsh
+needs: python3
+seen-re: (?m)command not found: python$|\bpython: (command )?not found
+cause: macOS has no python command, only python3.
+write: python3 FILE
+ref: macOS 12.3 release notes (Python 2.7 and /usr/bin/python removed)
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf 'print(1)\n' > s.py
+    python s.py
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf 'print(1)\n' > s.py
+    python3 s.py
+
+== missing-pip
+tool: shell
+os: darwin
+shell: bash
+needs: python3
+seen-re: (?m)command not found: pip$|\bpip: (command )?not found
+cause: macOS has no pip command; pip comes as a module of python3.
+write: python3 -m pip install NAME
+ref: python3 -m pip --help
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    pip --version
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    python3 -m pip --version
+
+== missing-rename
+tool: shell
+os: darwin
+shell: zsh
+seen-re: (?m)command not found: rename$|\brename: (command )?not found
+cause: rename is not part of macOS.
+write: for f in *.OLD; do mv -- "$f" "${f%.OLD}.NEW"; done
+ref: man mv; man zshexpn, ${name%pattern}
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    touch a.txt b.txt
+    rename 's/\.txt$/.md/' *.txt
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    touch a.txt b.txt
+    for f in *.txt; do mv -- "$f" "${f%.txt}.md"; done
+
+== missing-ldd
+tool: shell
+os: darwin
+shell: bash
+needs: otool
+seen-re: (?m)command not found: ldd$|\bldd: (command )?not found
+cause: ldd is for Linux ELF files; otool -L lists the libraries a macOS binary loads.
+write: otool -L FILE
+ref: man otool, option -L
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    ldd /bin/ls
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    otool -L /bin/ls
+
+== missing-lsb-release
+tool: shell
+os: darwin
+shell: dash
+needs: sw_vers
+seen-re: (?m)command not found: lsb_release$|\blsb_release: (command )?not found
+cause: lsb_release is a Linux tool; macOS reports its version with sw_vers.
+write: sw_vers (macOS version); uname -m (CPU)
+ref: man sw_vers
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    lsb_release -a
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    sw_vers
+
+== missing-flock
+tool: shell
+os: darwin
+shell: zsh
+needs: lockf
+seen-re: (?m)command not found: flock$|\bflock: (command )?not found
+cause: flock(1) is Linux util-linux; macOS has lockf(1), which also runs a command under a lock.
+write: lockf -k FILE CMD (flock -n is lockf -k -t 0)
+ref: man lockf
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    flock job.lock echo locked
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    lockf -k job.lock echo locked
+
+== missing-gsed
+tool: shell
+os: darwin
+shell: bash
+needs: sed
+seen-re: (?m)command not found: gsed$|\bgsed: (command )?not found
+cause: gsed is GNU sed from Homebrew and is not installed; macOS sed is BSD sed.
+write: sed -i '' 's/a/b/' FILE (BSD sed: -i takes a suffix, here '')
+ref: man sed, option -i
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf 'a\n' > f.txt
+    gsed -i 's/a/b/' f.txt
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf 'a\n' > f.txt
+    sed -i '' 's/a/b/' f.txt
+
+== missing-tree
+tool: shell
+os: darwin
+shell: zsh
+needs: find
+needs: sort
+seen-re: (?m)command not found: tree$|\btree: (command )?not found
+cause: tree is not part of macOS.
+write: find . -maxdepth 2 -not -path '*/.git/*' | sort
+ref: man find, -maxdepth
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    mkdir -p src/app
+    tree -L 2
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    mkdir -p src/app
+    find . -maxdepth 2 -not -path '*/.git/*' | sort
+
+== missing-shuf
+tool: shell
+os: darwin
+shell: zsh
+needs: sort
+seen-re: (?m)command not found: shuf$|\bshuf: (command )?not found
+cause: shuf is GNU coreutils and is not part of macOS; BSD sort -R sorts lines in random order.
+write: sort -R FILE | head -n N
+ref: man sort, option -R
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf '1\n2\n3\n' > f.txt
+    shuf -n 1 f.txt
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    printf '1\n2\n3\n' > f.txt
+    sort -R f.txt | head -n 1
+
+== missing-watch
+tool: shell
+os: darwin
+shell: zsh
+seen-re: (?m)command not found: watch$|\bwatch: (command )?not found
+cause: watch is Linux procps and is not part of macOS.
+write: for i in 1 2 3; do CMD; sleep 2; done (a loop that ends)
+ref: man zshmisc, for
+fails:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    watch -n 1 date
+works:
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+    for i in 1 2 3; do date; sleep 1; done
+
+== missing-proc
+tool: cat
+tool: grep
+tool: head
+tool: awk
+os: darwin
+shell: sh
+needs: sysctl
+seen-re: /proc/[\w/]+: No such file or directory
+cause: macOS has no /proc file system; sysctl reports CPU and memory facts instead.
+write: sysctl -n hw.ncpu (CPUs), sysctl -n hw.memsize (memory bytes)
+ref: man sysctl
+fails:
+    cat /proc/cpuinfo
+works:
+    sysctl -n hw.ncpu

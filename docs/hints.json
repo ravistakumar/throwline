@@ -1,0 +1,3755 @@
+[
+  {
+    "id": "awk-gensub",
+    "tool": [
+      "awk"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "calling undefined function gensub"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS awk is not gawk and has no gensub; gsub edits a variable in place, so run it on a copy.",
+    "write": "awk '{ s = $0; gsub(/RE/, \"NEW\", s); print s }' FILE",
+    "ref": [
+      "man awk, section Functions (sub, gsub)"
+    ],
+    "hint": "hint: write: awk '{ s = $0; gsub(/RE/, \"NEW\", s); print s }' FILE | cause: macOS awk is not gawk and has no gensub; gsub edits a variable in place, so run it on a copy. [throwline awk-gensub]"
+  },
+  {
+    "id": "awk-time-functions",
+    "tool": [
+      "awk"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "calling undefined function (strftime|systime|mktime)\\b"
+    ],
+    "cmd_re": [],
+    "cause": "macOS awk is not gawk and has no strftime, systime or mktime; pass the time in with -v.",
+    "write": "awk -v now=\"$(date +%Y-%m-%d)\" '{ print now, $0 }' FILE",
+    "ref": [
+      "man awk, section Functions"
+    ],
+    "hint": "hint: write: awk -v now=\"$(date +%Y-%m-%d)\" '{ print now, $0 }' FILE | cause: macOS awk is not gawk and has no strftime, systime or mktime; pass the time in with -v. [throwline awk-time-functions]"
+  },
+  {
+    "id": "awk-match-array",
+    "tool": [
+      "awk"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "syntax error at source line"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\bmatch\\([^,;]*,\\s*(/([^/\\\\]|\\\\.)*/|\"([^\"\\\\]|\\\\.)*\")\\s*,\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\)"
+    ],
+    "cause": "macOS awk is not gawk; its match() takes two arguments and sets RSTART and RLENGTH.",
+    "write": "awk 'match($0, /RE/) { print substr($0, RSTART, RLENGTH) }' FILE",
+    "ref": [
+      "man awk, section Functions (match)"
+    ],
+    "hint": "hint: write: awk 'match($0, /RE/) { print substr($0, RSTART, RLENGTH) }' FILE | cause: macOS awk is not gawk; its match() takes two arguments and sets RSTART and RLENGTH. [throwline awk-match-array]"
+  },
+  {
+    "id": "awk-inplace",
+    "tool": [
+      "awk"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "awk: unknown option -i ignored"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS awk is not gawk and has no -i inplace; write to a new file and move it over the old one.",
+    "write": "awk 'PROGRAM' FILE > FILE.tmp && mv FILE.tmp FILE",
+    "ref": [
+      "man awk, synopsis"
+    ],
+    "hint": "hint: write: awk 'PROGRAM' FILE > FILE.tmp && mv FILE.tmp FILE | cause: macOS awk is not gawk and has no -i inplace; write to a new file and move it over the old one. [throwline awk-inplace]"
+  },
+  {
+    "id": "base64-file-arg",
+    "tool": [
+      "base64"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "base64: invalid argument"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS base64 reads a file only through -i (or standard input), not as a bare argument.",
+    "write": "base64 -i FILE (decode: base64 -d -i FILE)",
+    "ref": [
+      "man base64, option -i"
+    ],
+    "hint": "hint: write: base64 -i FILE (decode: base64 -d -i FILE) | cause: macOS base64 reads a file only through -i (or standard input), not as a bare argument. [throwline base64-file-arg]"
+  },
+  {
+    "id": "bash-declare-assoc",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "declare: -A: invalid option"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS /bin/bash is 3.2; declare -A (associative arrays) needs bash 4.",
+    "write": "rewrite without declare -A: a case lookup or two indexed arrays",
+    "ref": [
+      "man bash, declare (no -A in 3.2)"
+    ],
+    "hint": "hint: write: rewrite without declare -A: a case lookup or two indexed arrays | cause: macOS /bin/bash is 3.2; declare -A (associative arrays) needs bash 4. [throwline bash-declare-assoc]"
+  },
+  {
+    "id": "bash-mapfile",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)(mapfile|readarray): command not found|command not found: (mapfile|readarray)$"
+    ],
+    "cmd_re": [],
+    "cause": "macOS /bin/bash is 3.2; mapfile and readarray arrived in bash 4.",
+    "write": "while IFS= read -r l; do arr+=(\"$l\"); done < FILE",
+    "ref": [
+      "man bash, SHELL BUILTIN COMMANDS (3.2 has no mapfile)"
+    ],
+    "hint": "hint: write: while IFS= read -r l; do arr+=(\"$l\"); done < FILE | cause: macOS /bin/bash is 3.2; mapfile and readarray arrived in bash 4. [throwline bash-mapfile]"
+  },
+  {
+    "id": "bash-case-expansion",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "\\$\\{\\w+(,,?|\\^\\^?)\\}: bad substitution"
+    ],
+    "cmd_re": [],
+    "cause": "macOS /bin/bash is 3.2; ${var,,} and ${var^^} need bash 4.",
+    "write": "$(printf '%s' \"$var\" | tr '[:upper:]' '[:lower:]') (swap the classes for ^^)",
+    "ref": [
+      "man bash, Parameter Expansion (3.2 has no case modification)"
+    ],
+    "hint": "hint: write: $(printf '%s' \"$var\" | tr '[:upper:]' '[:lower:]') (swap the classes for ^^) | cause: macOS /bin/bash is 3.2; ${var,,} and ${var^^} need bash 4. [throwline bash-case-expansion]"
+  },
+  {
+    "id": "bash-append-both",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "syntax error near unexpected token `>'",
+      "&>>"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS /bin/bash is 3.2; the &>> redirect arrived in bash 4.",
+    "write": "CMD >> FILE 2>&1",
+    "ref": [
+      "man bash, REDIRECTION"
+    ],
+    "hint": "hint: write: CMD >> FILE 2>&1 | cause: macOS /bin/bash is 3.2; the &>> redirect arrived in bash 4. [throwline bash-append-both]"
+  },
+  {
+    "id": "bash-pipe-both",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "syntax error near unexpected token `&'",
+      "|&"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS /bin/bash is 3.2; the |& pipe arrived in bash 4.",
+    "write": "CMD 2>&1 | CMD2",
+    "ref": [
+      "man bash, Pipelines"
+    ],
+    "hint": "hint: write: CMD 2>&1 | CMD2 | cause: macOS /bin/bash is 3.2; the |& pipe arrived in bash 4. [throwline bash-pipe-both]"
+  },
+  {
+    "id": "bash-globstar",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "shopt: globstar: invalid shell option name"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS /bin/bash is 3.2; globstar (**) arrived in bash 4.",
+    "write": "find . -name '*.EXT' instead of **/*.EXT",
+    "ref": [
+      "man bash, shopt (3.2 has no globstar)"
+    ],
+    "hint": "hint: write: find . -name '*.EXT' instead of **/*.EXT | cause: macOS /bin/bash is 3.2; globstar (**) arrived in bash 4. [throwline bash-globstar]"
+  },
+  {
+    "id": "bash-wait-n",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "wait: -n: invalid option"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS /bin/bash is 3.2; wait -n arrived in bash 4.3.",
+    "write": "wait \"$pid\" for one job, or wait for all of them",
+    "ref": [
+      "man bash, wait"
+    ],
+    "hint": "hint: write: wait \"$pid\" for one job, or wait for all of them | cause: macOS /bin/bash is 3.2; wait -n arrived in bash 4.3. [throwline bash-wait-n]"
+  },
+  {
+    "id": "bash-test-v",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "conditional binary operator expected"
+    ],
+    "seen_re": [
+      "\\[\\[ -v\\s"
+    ],
+    "cmd_re": [],
+    "cause": "macOS /bin/bash is 3.2; [[ -v NAME ]] arrived in bash 4.2.",
+    "write": "[ -n \"${NAME+set}\" ]",
+    "ref": [
+      "man bash, CONDITIONAL EXPRESSIONS (3.2 has no -v)"
+    ],
+    "hint": "hint: write: [ -n \"${NAME+set}\" ] | cause: macOS /bin/bash is 3.2; [[ -v NAME ]] arrived in bash 4.2. [throwline bash-test-v]"
+  },
+  {
+    "id": "bash-empty-array-nounset",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "[@]: unbound variable"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "bash before 4.4 (macOS /bin/bash is 3.2) calls an empty array unbound under set -u.",
+    "write": "${arr[@]+\"${arr[@]}\"}",
+    "ref": [
+      "man bash, set -u; bash 4.4 NEWS"
+    ],
+    "hint": "hint: write: ${arr[@]+\"${arr[@]}\"} | cause: bash before 4.4 (macOS /bin/bash is 3.2) calls an empty array unbound under set -u. [throwline bash-empty-array-nounset]"
+  },
+  {
+    "id": "bash-unbound-variable",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      ": unbound variable"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "set -u (nounset) is on and this variable was never set.",
+    "write": "\"${NAME:-}\" for an optional value, or set NAME first",
+    "ref": [
+      "man bash, set -u"
+    ],
+    "hint": "hint: write: \"${NAME:-}\" for an optional value, or set NAME first | cause: set -u (nounset) is on and this variable was never set. [throwline bash-unbound-variable]"
+  },
+  {
+    "id": "bash-ambiguous-redirect",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      ": ambiguous redirect"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The variable after > is empty or holds spaces, so bash cannot name one file.",
+    "write": "> \"$FILE\" (quote it), and check that FILE is set",
+    "ref": [
+      "man bash, REDIRECTION"
+    ],
+    "hint": "hint: write: > \"$FILE\" (quote it), and check that FILE is set | cause: The variable after > is empty or holds spaces, so bash cannot name one file. [throwline bash-ambiguous-redirect]"
+  },
+  {
+    "id": "bash-unmatched-quote",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "unexpected EOF while looking for matching"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "A quote was never closed; an apostrophe inside '...' ends the quote early.",
+    "write": "\"it's\", or 'it'\\''s' for an apostrophe inside single quotes",
+    "ref": [
+      "man bash, QUOTING"
+    ],
+    "hint": "hint: write: \"it's\", or 'it'\\''s' for an apostrophe inside single quotes | cause: A quote was never closed; an apostrophe inside '...' ends the quote early. [throwline bash-unmatched-quote]"
+  },
+  {
+    "id": "bash-cd-two-args",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "cd: (too many arguments|can't cd to \\S+|\\S+: No such file or directory)"
+    ],
+    "cmd_re": [
+      "(^|[;&|(]\\s*)cd\\s+[^-\\s'\"][^\\s;&|]*\\s+[^\\s;&|]"
+    ],
+    "cause": "A path with an unquoted space reached cd as two words.",
+    "write": "cd \"DIR WITH SPACES\" (quote the path)",
+    "ref": [
+      "man bash, cd"
+    ],
+    "hint": "hint: write: cd \"DIR WITH SPACES\" (quote the path) | cause: A path with an unquoted space reached cd as two words. [throwline bash-cd-two-args]"
+  },
+  {
+    "id": "cargo-no-manifest",
+    "tool": [
+      "cargo"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "could not find `Cargo.toml` in"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "cargo looks for Cargo.toml in this folder and its parents, and found none.",
+    "write": "cargo build --manifest-path DIR/Cargo.toml, or cd DIR first",
+    "ref": [
+      "cargo help build, option --manifest-path"
+    ],
+    "hint": "hint: write: cargo build --manifest-path DIR/Cargo.toml, or cd DIR first | cause: cargo looks for Cargo.toml in this folder and its parents, and found none. [throwline cargo-no-manifest]"
+  },
+  {
+    "id": "rustc-without-cargo",
+    "tool": [
+      "rustc"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "you might be missing a crate named"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "(^|[\\s;&|(])rustc\\s"
+    ],
+    "cause": "rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it.",
+    "write": "cargo run (or cargo build) from the folder with Cargo.toml",
+    "ref": [
+      "rustc --help -v, option --extern; cargo help build"
+    ],
+    "hint": "hint: write: cargo run (or cargo build) from the folder with Cargo.toml | cause: rustc alone links no dependencies; cargo passes the crates listed in Cargo.toml to it. [throwline rustc-without-cargo]"
+  },
+  {
+    "id": "cargo-run-library",
+    "tool": [
+      "cargo"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "a bin target must be available for `cargo run`"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The package is a library, with no src/main.rs or [[bin]] for cargo run to start.",
+    "write": "cargo test, or cargo run --example NAME if the crate has examples",
+    "ref": [
+      "cargo help run, section Target Selection"
+    ],
+    "hint": "hint: write: cargo test, or cargo run --example NAME if the crate has examples | cause: The package is a library, with no src/main.rs or [[bin]] for cargo run to start. [throwline cargo-run-library]"
+  },
+  {
+    "id": "cp-parents",
+    "tool": [
+      "cp"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "cp: illegal option -- -"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "--parents"
+    ],
+    "cause": "BSD cp (macOS) has no --parents; rsync -R copies a path and creates its folders under DIR.",
+    "write": "rsync -R PATH DIR/",
+    "ref": [
+      "man cp, synopsis; man rsync, option -R"
+    ],
+    "hint": "hint: write: rsync -R PATH DIR/ | cause: BSD cp (macOS) has no --parents; rsync -R copies a path and creates its folders under DIR. [throwline cp-parents]"
+  },
+  {
+    "id": "cp-target-dir",
+    "tool": [
+      "cp"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "cp: illegal option -- t"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD cp (macOS) has no -t; put the target folder last.",
+    "write": "cp FILE... DIR (from xargs: xargs -J % cp % DIR)",
+    "ref": [
+      "man cp, synopsis; man xargs, option -J"
+    ],
+    "hint": "hint: write: cp FILE... DIR (from xargs: xargs -J % cp % DIR) | cause: BSD cp (macOS) has no -t; put the target folder last. [throwline cp-target-dir]"
+  },
+  {
+    "id": "mv-target-dir",
+    "tool": [
+      "mv"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "mv: illegal option -- t"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD mv (macOS) has no -t; put the target folder last.",
+    "write": "mv FILE... DIR (from xargs: xargs -J % mv % DIR)",
+    "ref": [
+      "man mv, synopsis; man xargs, option -J"
+    ],
+    "hint": "hint: write: mv FILE... DIR (from xargs: xargs -J % mv % DIR) | cause: BSD mv (macOS) has no -t; put the target folder last. [throwline mv-target-dir]"
+  },
+  {
+    "id": "ln-relative",
+    "tool": [
+      "ln"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "ln: illegal option --"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "(^|\\s)(-[A-Za-z]*r[A-Za-z]*|--relative)(\\s|$)"
+    ],
+    "cause": "BSD ln (macOS) has no -r; a relative link target is read from the link's own folder, so write it that way.",
+    "write": "ln -s ../TARGET DIR/NAME",
+    "ref": [
+      "man ln, synopsis; man 7 symlink"
+    ],
+    "hint": "hint: write: ln -s ../TARGET DIR/NAME | cause: BSD ln (macOS) has no -r; a relative link target is read from the link's own folder, so write it that way. [throwline ln-relative]"
+  },
+  {
+    "id": "du-max-depth",
+    "tool": [
+      "du"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "du: unrecognized option `--max-depth"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD du (macOS) spells --max-depth=N as -d N.",
+    "write": "du -h -d 1 DIR",
+    "ref": [
+      "man du, option -d"
+    ],
+    "hint": "hint: write: du -h -d 1 DIR | cause: BSD du (macOS) spells --max-depth=N as -d N. [throwline du-max-depth]"
+  },
+  {
+    "id": "head-negative-count",
+    "tool": [
+      "head"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "head: illegal line count -- -"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD head (macOS) takes no negative count; this awk prints all but the last N lines.",
+    "write": "awk -v n=N 'NR>n{print a[NR%n]} {a[NR%n]=$0}' FILE",
+    "ref": [
+      "man head, option -n"
+    ],
+    "hint": "hint: write: awk -v n=N 'NR>n{print a[NR%n]} {a[NR%n]=$0}' FILE | cause: BSD head (macOS) takes no negative count; this awk prints all but the last N lines. [throwline head-negative-count]"
+  },
+  {
+    "id": "cut-complement",
+    "tool": [
+      "cut"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "cut: illegal option -- -"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "--complement"
+    ],
+    "cause": "BSD cut (macOS) has no --complement; list the fields to keep instead.",
+    "write": "cut -d, -f2- FILE",
+    "ref": [
+      "man cut, option -f"
+    ],
+    "hint": "hint: write: cut -d, -f2- FILE | cause: BSD cut (macOS) has no --complement; list the fields to keep instead. [throwline cut-complement]"
+  },
+  {
+    "id": "realpath-relative-to",
+    "tool": [
+      "realpath"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "realpath: illegal option -- -"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "--relative-to"
+    ],
+    "cause": "BSD realpath (macOS) has no --relative-to.",
+    "write": "python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))' PATH DIR",
+    "ref": [
+      "man realpath, synopsis"
+    ],
+    "hint": "hint: write: python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))' PATH DIR | cause: BSD realpath (macOS) has no --relative-to. [throwline realpath-relative-to]"
+  },
+  {
+    "id": "install-parents",
+    "tool": [
+      "install"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "usage: install \\[-bCcpSsUv\\]|/INS@[^:]*: No such file or directory"
+    ],
+    "cmd_re": [
+      "(^|[;&|(]|sudo)\\s*(\\S*/)?install\\s([^;&|]*\\s)?-[A-Za-z]*D"
+    ],
+    "cause": "BSD install (macOS) reads -D as a DESTDIR root and does not create parent folders.",
+    "write": "mkdir -p DIR && install -m 644 FILE DIR/",
+    "ref": [
+      "man install, options -D and -d"
+    ],
+    "hint": "hint: write: mkdir -p DIR && install -m 644 FILE DIR/ | cause: BSD install (macOS) reads -D as a DESTDIR root and does not create parent folders. [throwline install-parents]"
+  },
+  {
+    "id": "curl-url-malformed",
+    "tool": [
+      "curl"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "URL rejected: Malformed input to a URL function"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The URL holds a character that must be percent-encoded, such as a space.",
+    "write": "encode it (%20 for a space), or curl -G --data-urlencode 'q=TEXT' URL",
+    "ref": [
+      "man curl, option --data-urlencode",
+      "https://www.rfc-editor.org/rfc/rfc3986#section-2.1"
+    ],
+    "hint": "hint: write: encode it (%20 for a space), or curl -G --data-urlencode 'q=TEXT' URL | cause: The URL holds a character that must be percent-encoded, such as a space. [throwline curl-url-malformed]"
+  },
+  {
+    "id": "curl-empty-url",
+    "tool": [
+      "curl"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "No host part in the URL|blank argument where content is expected|\\(2\\) no URL specified"
+    ],
+    "cmd_re": [],
+    "cause": "The URL is empty or has no host, usually because a shell variable was not set.",
+    "write": "print the URL to check it; set or export the variable in this shell",
+    "ref": [
+      "man curl, section URL"
+    ],
+    "hint": "hint: write: print the URL to check it; set or export the variable in this shell | cause: The URL is empty or has no host, usually because a shell variable was not set. [throwline curl-empty-url]"
+  },
+  {
+    "id": "curl-output-dir",
+    "tool": [
+      "curl"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "Failure writing output to destination"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\s-[A-Za-z]*o(\\s|$)|--output"
+    ],
+    "cause": "curl -o does not create missing folders, so the file could not be opened.",
+    "write": "add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder",
+    "ref": [
+      "man curl, option --create-dirs"
+    ],
+    "hint": "hint: write: add --create-dirs, or mkdir -p DIR first; give -o a file name, not a folder | cause: curl -o does not create missing folders, so the file could not be opened. [throwline curl-output-dir]"
+  },
+  {
+    "id": "date-d-epoch",
+    "tool": [
+      "date"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "date: illegal option --"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "(^|\\s)(-d|--date)(\\s+|=)?['\"]?@[0-9]"
+    ],
+    "cause": "BSD date (macOS) has no -d; -r takes seconds since the epoch.",
+    "write": "date -r SECONDS '+%Y-%m-%d %H:%M:%S'",
+    "ref": [
+      "man date, option -r"
+    ],
+    "hint": "hint: write: date -r SECONDS '+%Y-%m-%d %H:%M:%S' | cause: BSD date (macOS) has no -d; -r takes seconds since the epoch. [throwline date-d-epoch]"
+  },
+  {
+    "id": "date-d-relative",
+    "tool": [
+      "date"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "date: illegal option --"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "(^|\\s)(-d|--date)",
+      "(?i)(yesterday|tomorrow|ago|[0-9]+\\s*(sec|min|hour|day|week|month|year))"
+    ],
+    "cause": "BSD date (macOS) has no -d; -v moves the date instead: -v-1d, -v+2H, -v-1m.",
+    "write": "date -v-1d +%Y-%m-%d",
+    "ref": [
+      "man date, option -v"
+    ],
+    "hint": "hint: write: date -v-1d +%Y-%m-%d | cause: BSD date (macOS) has no -d; -v moves the date instead: -v-1d, -v+2H, -v-1m. [throwline date-d-relative]"
+  },
+  {
+    "id": "date-iso-8601",
+    "tool": [
+      "date"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "date: illegal option --"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "--iso-8601"
+    ],
+    "cause": "BSD date (macOS) spells --iso-8601 as -I: -I for the date, -Iseconds for date and time.",
+    "write": "date -Iseconds",
+    "ref": [
+      "man date, option -I"
+    ],
+    "hint": "hint: write: date -Iseconds | cause: BSD date (macOS) spells --iso-8601 as -I: -I for the date, -Iseconds for date and time. [throwline date-iso-8601]"
+  },
+  {
+    "id": "date-d-parse",
+    "tool": [
+      "date"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "date: illegal option --"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "(^|\\s)(-d|--date)"
+    ],
+    "cause": "BSD date (macOS) has no -d; -j -f FORMAT parses a date without setting the clock.",
+    "write": "date -j -f '%Y-%m-%d %H:%M:%S' '2024-01-02 00:00:00' +%s",
+    "ref": [
+      "man date, options -j and -f"
+    ],
+    "hint": "hint: write: date -j -f '%Y-%m-%d %H:%M:%S' '2024-01-02 00:00:00' +%s | cause: BSD date (macOS) has no -d; -j -f FORMAT parses a date without setting the clock. [throwline date-d-parse]"
+  },
+  {
+    "id": "docker-no-daemon",
+    "tool": [
+      "docker"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "failed to connect to the docker API at"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "No Docker engine is listening at the socket the docker CLI uses.",
+    "write": "ask the user to start Docker; docker context ls shows which engine the CLI uses",
+    "ref": [
+      "docker context ls --help"
+    ],
+    "hint": "hint: write: ask the user to start Docker; docker context ls shows which engine the CLI uses | cause: No Docker engine is listening at the socket the docker CLI uses. [throwline docker-no-daemon]"
+  },
+  {
+    "id": "docker-no-compose",
+    "tool": [
+      "docker"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "unknown command: docker compose|Usage:  docker \\[OPTIONS\\] COMMAND \\[ARG\\.\\.\\.\\]"
+    ],
+    "cmd_re": [
+      "\\bdocker\\s+compose\\b"
+    ],
+    "cause": "The Compose plugin is missing, so docker misreads compose and its flags.",
+    "write": "ask the user to install Docker Compose; docker --help lists it once present",
+    "ref": [
+      "docker --help (Management Commands)"
+    ],
+    "hint": "hint: write: ask the user to install Docker Compose; docker --help lists it once present | cause: The Compose plugin is missing, so docker misreads compose and its flags. [throwline docker-no-compose]"
+  },
+  {
+    "id": "exec-no-execute-bit",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)permission denied: \\S*/\\S+$|(^|bash: |sh: |line [0-9]+: |: [0-9]+: )\\S*/[^\\s:]+: Permission denied"
+    ],
+    "cmd_re": [
+      "(^|[;&|(]\\s*)(\\w+=\\S*\\s+)*\\S*/\\S+"
+    ],
+    "cause": "The file has no execute permission, so the shell will not run it as a program.",
+    "write": "chmod +x FILE, or run it with its interpreter: bash FILE",
+    "ref": [
+      "man chmod; man bash, COMMAND EXECUTION"
+    ],
+    "hint": "hint: write: chmod +x FILE, or run it with its interpreter: bash FILE | cause: The file has no execute permission, so the shell will not run it as a program. [throwline exec-no-execute-bit]"
+  },
+  {
+    "id": "exec-crlf-shebang",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "\\^M: bad interpreter|bad interpreter: \\S+\\^M"
+    ],
+    "cmd_re": [],
+    "cause": "The file has CRLF line ends, so the #! interpreter name ends in a carriage return.",
+    "write": "perl -pi -e 's/\\r$//' FILE, then run it again",
+    "ref": [
+      "man perlrun, options -p -i"
+    ],
+    "hint": "hint: write: perl -pi -e 's/\\r$//' FILE, then run it again | cause: The file has CRLF line ends, so the #! interpreter name ends in a carriage return. [throwline exec-crlf-shebang]"
+  },
+  {
+    "id": "exec-crlf-env",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "env: \\S*?[\\w.-]+\\\\r\\S*: No such file or directory"
+    ],
+    "cmd_re": [],
+    "cause": "The file has CRLF line ends, so env looks for a program whose name ends in a carriage return.",
+    "write": "perl -pi -e 's/\\r$//' FILE, then run it again",
+    "ref": [
+      "man env; man perlrun, options -p -i"
+    ],
+    "hint": "hint: write: perl -pi -e 's/\\r$//' FILE, then run it again | cause: The file has CRLF line ends, so env looks for a program whose name ends in a carriage return. [throwline exec-crlf-env]"
+  },
+  {
+    "id": "exec-env-python",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "env: python: No such file or directory"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "#!/usr/bin/env python fails because macOS has no python command, only python3.",
+    "write": "make line 1 #!/usr/bin/env python3, or run python3 FILE",
+    "ref": [
+      "macOS 12.3 release notes (Python 2.7 and /usr/bin/python removed)"
+    ],
+    "hint": "hint: write: make line 1 #!/usr/bin/env python3, or run python3 FILE | cause: #!/usr/bin/env python fails because macOS has no python command, only python3. [throwline exec-env-python]"
+  },
+  {
+    "id": "exec-usr-bin-python",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "/usr/bin/python: bad interpreter|bad interpreter: /usr/bin/python:"
+    ],
+    "cmd_re": [],
+    "cause": "macOS has no /usr/bin/python, only python3, so this #! line fails.",
+    "write": "make line 1 #!/usr/bin/env python3, or run python3 FILE",
+    "ref": [
+      "macOS 12.3 release notes (Python 2.7 and /usr/bin/python removed)"
+    ],
+    "hint": "hint: write: make line 1 #!/usr/bin/env python3, or run python3 FILE | cause: macOS has no /usr/bin/python, only python3, so this #! line fails. [throwline exec-usr-bin-python]"
+  },
+  {
+    "id": "exec-format-error",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "exec format error: |cannot execute binary file"
+    ],
+    "cmd_re": [],
+    "cause": "It is a binary for another system (often Linux), which macOS cannot run.",
+    "write": "file FILE shows its target; use the macOS build or rebuild it here",
+    "ref": [
+      "man file; go help environment, GOOS and GOARCH"
+    ],
+    "hint": "hint: write: file FILE shows its target; use the macOS build or rebuild it here | cause: It is a binary for another system (often Linux), which macOS cannot run. [throwline exec-format-error]"
+  },
+  {
+    "id": "exec-arg-list-too-long",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "argument list too long: |: Argument list too long"
+    ],
+    "cmd_re": [],
+    "cause": "The expanded file list is longer than one command may take (ARG_MAX).",
+    "write": "find DIR -name 'PATTERN' -exec CMD {} + (passes files in batches)",
+    "ref": [
+      "man find, -exec utility {} +; getconf ARG_MAX"
+    ],
+    "hint": "hint: write: find DIR -name 'PATTERN' -exec CMD {} + (passes files in batches) | cause: The expanded file list is longer than one command may take (ARG_MAX). [throwline exec-arg-list-too-long]"
+  },
+  {
+    "id": "find-no-path",
+    "tool": [
+      "find"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "usage: find [-H | -L | -P]"
+    ],
+    "seen_re": [
+      "find: illegal option -- [a-z]"
+    ],
+    "cmd_re": [
+      "\\bfind(\\s+-[HLPEXdsx]+)*\\s+-[a-z]{2,}"
+    ],
+    "cause": "BSD find (macOS) needs a starting folder, such as ., before the expression.",
+    "write": "find . -name 'PATTERN'",
+    "ref": [
+      "man find, synopsis"
+    ],
+    "hint": "hint: write: find . -name 'PATTERN' | cause: BSD find (macOS) needs a starting folder, such as ., before the expression. [throwline find-no-path]"
+  },
+  {
+    "id": "find-printf",
+    "tool": [
+      "find"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "-printf: unknown primary or operator"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD find (macOS) has no -printf; stat -f prints file fields: %N name, %z size, %m mtime.",
+    "write": "find . -type f -exec stat -f '%m %z %N' {} +",
+    "ref": [
+      "man find, primaries; man stat, option -f"
+    ],
+    "hint": "hint: write: find . -type f -exec stat -f '%m %z %N' {} + | cause: BSD find (macOS) has no -printf; stat -f prints file fields: %N name, %z size, %m mtime. [throwline find-printf]"
+  },
+  {
+    "id": "find-regextype",
+    "tool": [
+      "find"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "-regextype: unknown primary or operator"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD find (macOS) has no -regextype; -E before the path turns on extended regular expressions.",
+    "write": "find -E . -regex '.*\\.(js|ts)'",
+    "ref": [
+      "man find, option -E"
+    ],
+    "hint": "hint: write: find -E . -regex '.*\\.(js|ts)' | cause: BSD find (macOS) has no -regextype; -E before the path turns on extended regular expressions. [throwline find-regextype]"
+  },
+  {
+    "id": "find-perm-slash",
+    "tool": [
+      "find"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "illegal mode string"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "-perm\\s+/"
+    ],
+    "cause": "BSD find (macOS) writes \"any of these bits\" as -perm +MODE; the /MODE form is an error.",
+    "write": "find . -type f -perm +111",
+    "ref": [
+      "man find, primary -perm"
+    ],
+    "hint": "hint: write: find . -type f -perm +111 | cause: BSD find (macOS) writes \"any of these bits\" as -perm +MODE; the /MODE form is an error. [throwline find-perm-slash]"
+  },
+  {
+    "id": "find-executable",
+    "tool": [
+      "find"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "-executable: unknown primary or operator"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD find (macOS) has no -executable; -perm +111 finds files with any execute bit set.",
+    "write": "find . -type f -perm +111",
+    "ref": [
+      "man find, primary -perm"
+    ],
+    "hint": "hint: write: find . -type f -perm +111 | cause: BSD find (macOS) has no -executable; -perm +111 finds files with any execute bit set. [throwline find-executable]"
+  },
+  {
+    "id": "find-exec-plus-last",
+    "tool": [
+      "find"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "no terminating \";\" or \"+\""
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\{\\}\\s+[^\\s;+\\\\].*\\s\\+"
+    ],
+    "cause": "With -exec ... + the {} must be the last word before the +, so find saw no terminator.",
+    "write": "find . -name 'PATTERN' -exec cp {} DIR \\;",
+    "ref": [
+      "man find, primary -exec"
+    ],
+    "hint": "hint: write: find . -name 'PATTERN' -exec cp {} DIR \\; | cause: With -exec ... + the {} must be the last word before the +, so find saw no terminator. [throwline find-exec-plus-last]"
+  },
+  {
+    "id": "git-not-a-repo",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "not a git repository (or any of the parent directories)"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "No .git was found here or in any parent folder.",
+    "write": "cd into the repository, or git -C DIR ARGS; git init only for a new project",
+    "ref": [
+      "man git, option -C"
+    ],
+    "hint": "hint: write: cd into the repository, or git -C DIR ARGS; git init only for a new project | cause: No .git was found here or in any parent folder. [throwline git-not-a-repo]"
+  },
+  {
+    "id": "git-add-pathspec",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "did not match any files"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\badd\\b"
+    ],
+    "cause": "No file matches it; git reads paths from the current folder, not the repository root.",
+    "write": "use the path git status --short prints; it is relative to here",
+    "ref": [
+      "man gitglossary, pathspec",
+      "man git-status, option --short"
+    ],
+    "hint": "hint: write: use the path git status --short prints; it is relative to here | cause: No file matches it; git reads paths from the current folder, not the repository root. [throwline git-add-pathspec]"
+  },
+  {
+    "id": "git-checkout-unknown",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "did not match any file\\(s\\) known to git|invalid reference:"
+    ],
+    "cmd_re": [
+      "\\bgit (checkout|switch) [^-]"
+    ],
+    "cause": "Nothing local has that name; a branch made on the remote needs git fetch first.",
+    "write": "git fetch origin && git switch NAME (git branch -a lists names)",
+    "ref": [
+      "man git-switch, section DESCRIPTION"
+    ],
+    "hint": "hint: write: git fetch origin && git switch NAME (git branch -a lists names) | cause: Nothing local has that name; a branch made on the remote needs git fetch first. [throwline git-checkout-unknown]"
+  },
+  {
+    "id": "git-push-refspec",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "error: src refspec",
+      "does not match any"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "No local branch has that name; it may be master, or there are no commits yet.",
+    "write": "git push -u origin HEAD (pushes the current branch, whatever its name)",
+    "ref": [
+      "man git-push, section <refspec>"
+    ],
+    "hint": "hint: write: git push -u origin HEAD (pushes the current branch, whatever its name) | cause: No local branch has that name; it may be master, or there are no commits yet. [throwline git-push-refspec]"
+  },
+  {
+    "id": "git-unknown-rev",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "unknown revision or path not in the working tree"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "No branch, tag, commit or file has that name; the branch may be master.",
+    "write": "git branch -a lists the names (git fetch first); for a deleted file: -- FILE",
+    "ref": [
+      "man gitrevisions"
+    ],
+    "hint": "hint: write: git branch -a lists the names (git fetch first); for a deleted file: -- FILE | cause: No branch, tag, commit or file has that name; the branch may be master. [throwline git-unknown-rev]"
+  },
+  {
+    "id": "git-identity",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Please tell me who you are"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "No user.name and user.email are set, and git will not guess them.",
+    "write": "ask the user, then git config user.name NAME && git config user.email EMAIL",
+    "ref": [
+      "man git-config, user.name and user.useConfigOnly"
+    ],
+    "hint": "hint: write: ask the user, then git config user.name NAME && git config user.email EMAIL | cause: No user.name and user.email are set, and git will not guess them. [throwline git-identity]"
+  },
+  {
+    "id": "git-nothing-staged",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "nothing to commit, working tree clean"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\bcommit\\b"
+    ],
+    "cause": "git commit exits 1 when nothing is staged; it may be committed already.",
+    "write": "git diff --cached --quiet || git commit -m MSG (commits only staged work)",
+    "ref": [
+      "man git-diff, option --quiet"
+    ],
+    "hint": "hint: write: git diff --cached --quiet || git commit -m MSG (commits only staged work) | cause: git commit exits 1 when nothing is staged; it may be committed already. [throwline git-nothing-staged]"
+  },
+  {
+    "id": "git-add-ignored",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "paths are ignored by one of your .gitignore files"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "A .gitignore rule excludes it, often because it is build output or secrets.",
+    "write": "see the rule with git check-ignore -v FILE; ask the user before git add -f",
+    "ref": [
+      "man git-check-ignore"
+    ],
+    "hint": "hint: write: see the rule with git check-ignore -v FILE; ask the user before git add -f | cause: A .gitignore rule excludes it, often because it is build output or secrets. [throwline git-add-ignored]"
+  },
+  {
+    "id": "git-pull-diverged",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Need to specify how to reconcile divergent branches"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "Both sides have new commits and git pull will not pick merge or rebase itself.",
+    "write": "git pull --rebase (or --no-rebase to merge), not a git config change",
+    "ref": [
+      "man git-pull, options --rebase and --no-rebase"
+    ],
+    "hint": "hint: write: git pull --rebase (or --no-rebase to merge), not a git config change | cause: Both sides have new commits and git pull will not pick merge or rebase itself. [throwline git-pull-diverged]"
+  },
+  {
+    "id": "git-push-rejected",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "Updates were rejected because the (remote contains work|tip of your current branch is behind)"
+    ],
+    "cmd_re": [],
+    "cause": "The remote branch has commits you do not have, so a plain push would drop them.",
+    "write": "git pull --rebase, then git push again; do not force-push",
+    "ref": [
+      "man git-push, section NOTE ABOUT FAST-FORWARDS"
+    ],
+    "hint": "hint: write: git pull --rebase, then git push again; do not force-push | cause: The remote branch has commits you do not have, so a plain push would drop them. [throwline git-push-rejected]"
+  },
+  {
+    "id": "git-unrelated-histories",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "refusing to merge unrelated histories"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The two branches share no commit; often git init was used instead of git clone.",
+    "write": "check git remote -v, then git rebase origin/BRANCH",
+    "ref": [
+      "man git-merge, option --allow-unrelated-histories"
+    ],
+    "hint": "hint: write: check git remote -v, then git rebase origin/BRANCH | cause: The two branches share no commit; often git init was used instead of git clone. [throwline git-unrelated-histories]"
+  },
+  {
+    "id": "git-unmerged",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "because you have unmerged files|you need to resolve your current index first"
+    ],
+    "cmd_re": [],
+    "cause": "Conflicts from a merge, rebase or stash pop are still unresolved.",
+    "write": "git status lists conflicted files; fix them, git add FILE, then commit or --continue",
+    "ref": [
+      "man git-merge, section HOW TO RESOLVE CONFLICTS"
+    ],
+    "hint": "hint: write: git status lists conflicted files; fix them, git add FILE, then commit or --continue | cause: Conflicts from a merge, rebase or stash pop are still unresolved. [throwline git-unmerged]"
+  },
+  {
+    "id": "git-branch-exists",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "a branch named",
+      "already exists"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\s-(b|c)\\s"
+    ],
+    "cause": "-b and -c only create branches, and a branch with that name exists.",
+    "write": "drop -b or -c to use the existing branch (git switch NAME), or pick a new name",
+    "ref": [
+      "man git-switch, option -c"
+    ],
+    "hint": "hint: write: drop -b or -c to use the existing branch (git switch NAME), or pick a new name | cause: -b and -c only create branches, and a branch with that name exists. [throwline git-branch-exists]"
+  },
+  {
+    "id": "git-remote-exists",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "error: remote \\S+ already exists"
+    ],
+    "cmd_re": [],
+    "cause": "git remote add only creates, and a remote with that name is already set.",
+    "write": "git remote set-url NAME URL; git remote -v shows where it points now",
+    "ref": [
+      "man git-remote, command set-url"
+    ],
+    "hint": "hint: write: git remote set-url NAME URL; git remote -v shows where it points now | cause: git remote add only creates, and a remote with that name is already set. [throwline git-remote-exists]"
+  },
+  {
+    "id": "git-no-origin",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "'origin' does not appear to be a git repository"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "This repository has no remote named origin.",
+    "write": "git remote -v lists remotes; if none, ask the user for the URL, then git remote add origin URL",
+    "ref": [
+      "man git-remote, command add"
+    ],
+    "hint": "hint: write: git remote -v lists remotes; if none, ask the user for the URL, then git remote add origin URL | cause: This repository has no remote named origin. [throwline git-no-origin]"
+  },
+  {
+    "id": "git-rebase-interactive",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Terminal is dumb, but EDITOR unset"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\brebase\\s(.*\\s)?(-i|--interactive)(\\s|$)"
+    ],
+    "cause": "rebase -i opens an editor for its todo list; this shell has no terminal.",
+    "write": "squash without an editor: git reset --soft BASE && git commit -m MSG",
+    "ref": [
+      "man git-rebase, option --interactive",
+      "man git-reset, option --soft"
+    ],
+    "hint": "hint: write: squash without an editor: git reset --soft BASE && git commit -m MSG | cause: rebase -i opens an editor for its todo list; this shell has no terminal. [throwline git-rebase-interactive]"
+  },
+  {
+    "id": "git-continue",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Terminal is dumb, but EDITOR unset"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "--continue"
+    ],
+    "cause": "--continue opens an editor for the message; rebase has no message option.",
+    "write": "GIT_EDITOR=true git rebase --continue (same for git merge --continue)",
+    "ref": [
+      "man git-var, GIT_EDITOR",
+      "man git-rebase, option --continue"
+    ],
+    "hint": "hint: write: GIT_EDITOR=true git rebase --continue (same for git merge --continue) | cause: --continue opens an editor for the message; rebase has no message option. [throwline git-continue]"
+  },
+  {
+    "id": "git-ref-nested",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "exists; cannot create 'refs/heads/"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "A branch cannot be named like a folder of another: feature and feature/x clash.",
+    "write": "use NAME-x instead of NAME/x, or rename the old branch: git branch -m",
+    "ref": [
+      "man git-branch, option -m"
+    ],
+    "hint": "hint: write: use NAME-x instead of NAME/x, or rename the old branch: git branch -m | cause: A branch cannot be named like a folder of another: feature and feature/x clash. [throwline git-ref-nested]"
+  },
+  {
+    "id": "git-no-pager",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(unrecognized argument|invalid option): --no-pager|unknown option .no-pager'"
+    ],
+    "cmd_re": [],
+    "cause": "--no-pager is an option of git itself, not of its subcommands.",
+    "write": "git --no-pager log ARGS (put it before the subcommand)",
+    "ref": [
+      "man git, option --no-pager"
+    ],
+    "hint": "hint: write: git --no-pager log ARGS (put it before the subcommand) | cause: --no-pager is an option of git itself, not of its subcommands. [throwline git-no-pager]"
+  },
+  {
+    "id": "git-mv-untracked",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "not under version control"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "git mv moves only tracked files, and this file was never added.",
+    "write": "mv FILE NEW for an untracked file; git add NEW if it should be tracked",
+    "ref": [
+      "man git-mv, option -k"
+    ],
+    "hint": "hint: write: mv FILE NEW for an untracked file; git add NEW if it should be tracked | cause: git mv moves only tracked files, and this file was never added. [throwline git-mv-untracked]"
+  },
+  {
+    "id": "git-clean",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "refusing to clean"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "git clean deletes untracked files for good, so it needs -f, or -n to preview.",
+    "write": "git clean -nd lists what would go; show the user before git clean -fd",
+    "ref": [
+      "man git-clean, options -n and -f"
+    ],
+    "hint": "hint: write: git clean -nd lists what would go; show the user before git clean -fd | cause: git clean deletes untracked files for good, so it needs -f, or -n to preview. [throwline git-clean]"
+  },
+  {
+    "id": "git-apply-corrupt",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "corrupt patch at"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "A @@ header's line counts do not match the hunk, or a hunk line lacks its leading space, + or -.",
+    "write": "git apply --recount FILE (it ignores the @@ counts)",
+    "ref": [
+      "man git-apply, option --recount"
+    ],
+    "hint": "hint: write: git apply --recount FILE (it ignores the @@ counts) | cause: A @@ header's line counts do not match the hunk, or a hunk line lacks its leading space, + or -. [throwline git-apply-corrupt]"
+  },
+  {
+    "id": "git-clone-exists",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "already exists and is not an empty directory"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "git clone will not write into a folder that already has files.",
+    "write": "git -C DIR pull if it is the same repository, or clone into a new DIR",
+    "ref": [
+      "man git-clone, argument <directory>"
+    ],
+    "hint": "hint: write: git -C DIR pull if it is the same repository, or clone into a new DIR | cause: git clone will not write into a folder that already has files. [throwline git-clone-exists]"
+  },
+  {
+    "id": "git-switch-remote",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "a branch is expected, got remote branch"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "git switch needs a local branch name; origin/NAME is a remote-tracking branch.",
+    "write": "git switch NAME (without origin/) makes a local branch that tracks it",
+    "ref": [
+      "man git-switch, option --guess"
+    ],
+    "hint": "hint: write: git switch NAME (without origin/) makes a local branch that tracks it | cause: git switch needs a local branch name; origin/NAME is a remote-tracking branch. [throwline git-switch-remote]"
+  },
+  {
+    "id": "git-worktree-in-use",
+    "tool": [
+      "git"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "is already used by worktree at"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "A branch can be checked out in only one worktree at a time.",
+    "write": "run it in that worktree: git -C DIR ARGS, with DIR from the error",
+    "ref": [
+      "man git-worktree, section DESCRIPTION"
+    ],
+    "hint": "hint: write: run it in that worktree: git -C DIR ARGS, with DIR from the error | cause: A branch can be checked out in only one worktree at a time. [throwline git-worktree-in-use]"
+  },
+  {
+    "id": "go-no-go-mod",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "go.mod file not found in current directory or any parent directory; see"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "Go finds the module by looking for go.mod here and in parent folders, and found none.",
+    "write": "cd to the folder with go.mod, or run go mod init example.com/NAME",
+    "ref": [
+      "go help go.mod"
+    ],
+    "hint": "hint: write: cd to the folder with go.mod, or run go mod init example.com/NAME | cause: Go finds the module by looking for go.mod here and in parent folders, and found none. [throwline go-no-go-mod]"
+  },
+  {
+    "id": "go-other-module",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "does not contain main module or its selected dependencies"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "Go matches ./... only inside the current module; that code is under another go.mod.",
+    "write": "cd DIR && go test ./... where DIR holds the go.mod for that code",
+    "ref": [
+      "go help packages, section File system patterns"
+    ],
+    "hint": "hint: write: cd DIR && go test ./... where DIR holds the go.mod for that code | cause: Go matches ./... only inside the current module; that code is under another go.mod. [throwline go-other-module]"
+  },
+  {
+    "id": "go-nested-module",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "does not contain package"
+    ],
+    "seen_re": [
+      "main module \\([^)]+\\) does not contain package"
+    ],
+    "cmd_re": [],
+    "cause": "That folder has its own go.mod, so its packages form a separate module.",
+    "write": "cd DIR && go build . (DIR is the folder with its own go.mod)",
+    "ref": [
+      "go help packages, section File system patterns"
+    ],
+    "hint": "hint: write: cd DIR && go build . (DIR is the folder with its own go.mod) | cause: That folder has its own go.mod, so its packages form a separate module. [throwline go-nested-module]"
+  },
+  {
+    "id": "go-path-needs-dot-slash",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "is not in std"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\bgo\\s+(build|run|test|vet|install|list)\\b[^;&|]*\\s[A-Za-z_][A-Za-z0-9_-]*/[A-Za-z0-9_./-]*\\s*($|[;&|])"
+    ],
+    "cause": "Without ./ Go reads a path as an import path, and dotless ones mean the standard library.",
+    "write": "go build ./cmd/NAME (start folder paths with ./)",
+    "ref": [
+      "go help importpath; go help packages"
+    ],
+    "hint": "hint: write: go build ./cmd/NAME (start folder paths with ./) | cause: Without ./ Go reads a path as an import path, and dotless ones mean the standard library. [throwline go-path-needs-dot-slash]"
+  },
+  {
+    "id": "go-no-go-files",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "no Go files in"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The folder named (the current one when none is named) holds no .go files; ./... also takes every folder below.",
+    "write": "go build ./... (or go build ./cmd/NAME)",
+    "ref": [
+      "go help packages"
+    ],
+    "hint": "hint: write: go build ./... (or go build ./cmd/NAME) | cause: The folder named (the current one when none is named) holds no .go files; ./... also takes every folder below. [throwline go-no-go-files]"
+  },
+  {
+    "id": "go-build-constraints",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "build constraints exclude all Go files in"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "Every .go file there has a build constraint that this build does not meet.",
+    "write": "go build -tags NAME . (or set GOOS), as the //go:build lines ask",
+    "ref": [
+      "go help buildconstraint"
+    ],
+    "hint": "hint: write: go build -tags NAME . (or set GOOS), as the //go:build lines ask | cause: Every .go file there has a build constraint that this build does not meet. [throwline go-build-constraints]"
+  },
+  {
+    "id": "go-files-not-package",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "# command-line-arguments",
+      "undefined:"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\.go(\\s|$)"
+    ],
+    "cause": "Given .go files, Go compiles only those, not the rest of the package.",
+    "write": "go run . (or go build ., go test .): name the folder, not .go files",
+    "ref": [
+      "go help packages"
+    ],
+    "hint": "hint: write: go run . (or go build ., go test .): name the folder, not .go files | cause: Given .go files, Go compiles only those, not the rest of the package. [throwline go-files-not-package]"
+  },
+  {
+    "id": "go-run-several-packages",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "matches multiple packages"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\bgo\\s+run\\b"
+    ],
+    "cause": "go run builds and runs exactly one main package.",
+    "write": "go run ./cmd/NAME (one main package)",
+    "ref": [
+      "go help run"
+    ],
+    "hint": "hint: write: go run ./cmd/NAME (one main package) | cause: go run builds and runs exactly one main package. [throwline go-run-several-packages]"
+  },
+  {
+    "id": "go-build-o-not-folder",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "cannot write multiple packages to non-directory"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "With several packages, -o must name a folder: one that exists or ends in a slash.",
+    "write": "go build -o bin/ ./... (end the -o path with a slash)",
+    "ref": [
+      "go help build, flag -o"
+    ],
+    "hint": "hint: write: go build -o bin/ ./... (end the -o path with a slash) | cause: With several packages, -o must name a folder: one that exists or ends in a slash. [throwline go-build-o-not-folder]"
+  },
+  {
+    "id": "go-two-packages",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "found packages"
+    ],
+    "seen_re": [
+      "found packages \\w+ \\([^)]+\\) and \\w+ \\([^)]+\\) in"
+    ],
+    "cmd_re": [],
+    "cause": "All non-test .go files in one folder must declare the same package name.",
+    "write": "move the other package's files to their own folder (./NAME/) and import it",
+    "ref": [
+      "go help packages, section Package names"
+    ],
+    "hint": "hint: write: move the other package's files to their own folder (./NAME/) and import it | cause: All non-test .go files in one folder must declare the same package name. [throwline go-two-packages]"
+  },
+  {
+    "id": "go-main-redeclared",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "main redeclared in this block"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "All .go files in a folder form one package, so two files with func main clash.",
+    "write": "put each program in its own folder: cmd/NAME/main.go",
+    "ref": [
+      "go help packages, section Package names"
+    ],
+    "hint": "hint: write: put each program in its own folder: cmd/NAME/main.go | cause: All .go files in a folder form one package, so two files with func main clash. [throwline go-main-redeclared]"
+  },
+  {
+    "id": "go-run-not-main",
+    "tool": [
+      "go"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "is not a main package"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\bgo\\s+run\\b"
+    ],
+    "cause": "go run needs package main with func main, and this folder is a library package.",
+    "write": "go run ./cmd/NAME for a program; go test ./... for a library",
+    "ref": [
+      "go help run"
+    ],
+    "hint": "hint: write: go run ./cmd/NAME for a program; go test ./... for a library | cause: go run needs package main with func main, and this folder is a library package. [throwline go-run-not-main]"
+  },
+  {
+    "id": "grep-perl-regex",
+    "tool": [
+      "grep"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "grep: invalid option -- P"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD grep (macOS) has no -P (Perl regular expressions).",
+    "write": "grep -E 'RE' FILE (for \\K or lookarounds: perl -nle 'print $& if /RE/' FILE)",
+    "ref": [
+      "man grep, synopsis; man perlre, \\K"
+    ],
+    "hint": "hint: write: grep -E 'RE' FILE (for \\K or lookarounds: perl -nle 'print $& if /RE/' FILE) | cause: BSD grep (macOS) has no -P (Perl regular expressions). [throwline grep-perl-regex]"
+  },
+  {
+    "id": "jq-index-array",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Cannot index array with string"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The filter used .NAME on an array; arrays take numbers, not keys.",
+    "write": "use .[].NAME for each item, or .[0].NAME for the first",
+    "ref": [
+      "man jq, section Array/Object Value Iterator"
+    ],
+    "hint": "hint: write: use .[].NAME for each item, or .[0].NAME for the first | cause: The filter used .NAME on an array; arrays take numbers, not keys. [throwline jq-index-array]"
+  },
+  {
+    "id": "jq-index-string",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Cannot index string with string"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "That step holds a string, not an object, so it has no keys.",
+    "write": "if the string holds JSON, parse it: .NAME | fromjson | .FIELD",
+    "ref": [
+      "man jq, fromjson"
+    ],
+    "hint": "hint: write: if the string holds JSON, parse it: .NAME | fromjson | .FIELD | cause: That step holds a string, not an object, so it has no keys. [throwline jq-index-string]"
+  },
+  {
+    "id": "jq-iterate-null",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Cannot iterate over null"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The key before [] is missing or null, so there is no array to iterate.",
+    "write": "list the real keys with jq 'keys' FILE and fix the path",
+    "ref": [
+      "man jq, section Array/Object Value Iterator",
+      "man jq, keys"
+    ],
+    "hint": "hint: write: list the real keys with jq 'keys' FILE and fix the path | cause: The key before [] is missing or null, so there is no array to iterate. [throwline jq-iterate-null]"
+  },
+  {
+    "id": "jq-not-json",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "parse error: Invalid numeric literal"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The input is not JSON; often it is an HTML or text error page.",
+    "write": "check the raw input with head -c 300 FILE; fetch with curl -fsS URL -o FILE && jq . FILE",
+    "ref": [
+      "man curl, option --fail"
+    ],
+    "hint": "hint: write: check the raw input with head -c 300 FILE; fetch with curl -fsS URL -o FILE && jq . FILE | cause: The input is not JSON; often it is an HTML or text error page. [throwline jq-not-json]"
+  },
+  {
+    "id": "jq-bare-word",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "error: [A-Za-z_][A-Za-z0-9_]*/0 is not defined"
+    ],
+    "cmd_re": [],
+    "cause": "jq took a bare word for a function: a string lost its quotes, or a key has a dash.",
+    "write": "single-quote the filter: jq '.[\"a-b\"] | select(.k == \"v\")' FILE",
+    "ref": [
+      "man jq, section Object Identifier-Index"
+    ],
+    "hint": "hint: write: single-quote the filter: jq '.[\"a-b\"] | select(.k == \"v\")' FILE | cause: jq took a bare word for a function: a string lost its quotes, or a key has a dash. [throwline jq-bare-word]"
+  },
+  {
+    "id": "jq-var-undefined",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "error: \\$[A-Za-z_][A-Za-z0-9_]* is not defined"
+    ],
+    "cmd_re": [],
+    "cause": "jq variables come from --arg or --argjson, not from the shell.",
+    "write": "jq --arg NAME \"$VALUE\" (string) or --argjson NAME N (number); env: $ENV.NAME",
+    "ref": [
+      "man jq, options --arg and --argjson",
+      "man jq, $ENV"
+    ],
+    "hint": "hint: write: jq --arg NAME \"$VALUE\" (string) or --argjson NAME N (number); env: $ENV.NAME | cause: jq variables come from --arg or --argjson, not from the shell. [throwline jq-var-undefined]"
+  },
+  {
+    "id": "jq-add-types",
+    "tool": [
+      "jq"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(string \\(.*\\) and number|number \\(.*\\) and string) \\(.*\\) cannot be added"
+    ],
+    "cmd_re": [],
+    "cause": "jq + does not convert between strings and numbers.",
+    "write": "convert one side: (.NAME | tonumber) + 1 or \"n=\" + (.NAME | tostring)",
+    "ref": [
+      "man jq, tonumber and tostring"
+    ],
+    "hint": "hint: write: convert one side: (.NAME | tonumber) + 1 or \"n=\" + (.NAME | tostring) | cause: jq + does not convert between strings and numbers. [throwline jq-add-types]"
+  },
+  {
+    "id": "make-separator",
+    "tool": [
+      "make"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "*** missing separator"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "make needs a tab before each recipe line and stops at a line it cannot parse.",
+    "write": "indent recipes with a tab, not spaces; cat -et Makefile shows tabs as ^I",
+    "ref": [
+      "https://www.gnu.org/software/make/manual/html_node/Rule-Syntax.html"
+    ],
+    "hint": "hint: write: indent recipes with a tab, not spaces; cat -et Makefile shows tabs as ^I | cause: make needs a tab before each recipe line and stops at a line it cannot parse. [throwline make-separator]"
+  },
+  {
+    "id": "make-no-target",
+    "tool": [
+      "make"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "No rule to make target .[^']*'\\.  Stop\\."
+    ],
+    "cmd_re": [],
+    "cause": "No Makefile here defines that target, or there is no Makefile here.",
+    "write": "grep -E '^[A-Za-z0-9_.-]+:' Makefile lists targets; or make -C DIR",
+    "ref": [
+      "man make, option -C"
+    ],
+    "hint": "hint: write: grep -E '^[A-Za-z0-9_.-]+:' Makefile lists targets; or make -C DIR | cause: No Makefile here defines that target, or there is no Makefile here. [throwline make-no-target]"
+  },
+  {
+    "id": "make-output-sync",
+    "tool": [
+      "make"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "unrecognized option .--output-sync|invalid option -- O"
+    ],
+    "cmd_re": [],
+    "cause": "macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0.",
+    "write": "drop --output-sync/-O; make -jN still works, with mixed output",
+    "ref": [
+      "make --help (no --output-sync listed)",
+      "https://git.savannah.gnu.org/cgit/make.git/tree/NEWS (Version 4.0)"
+    ],
+    "hint": "hint: write: drop --output-sync/-O; make -jN still works, with mixed output | cause: macOS ships GNU make 3.81, and --output-sync (-O) arrived in make 4.0. [throwline make-output-sync]"
+  },
+  {
+    "id": "missing-nproc",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: nproc$|\\bnproc: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "nproc is GNU coreutils and is not part of macOS.",
+    "write": "getconf _NPROCESSORS_ONLN (macOS and Linux), or sysctl -n hw.ncpu",
+    "ref": [
+      "man getconf; man sysctl, hw.ncpu"
+    ],
+    "hint": "hint: write: getconf _NPROCESSORS_ONLN (macOS and Linux), or sysctl -n hw.ncpu | cause: nproc is GNU coreutils and is not part of macOS. [throwline missing-nproc]"
+  },
+  {
+    "id": "missing-tac",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: tac$|\\btac: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "tac is GNU coreutils and is not part of macOS; BSD tail -r prints lines in reverse.",
+    "write": "tail -r FILE",
+    "ref": [
+      "man tail, option -r"
+    ],
+    "hint": "hint: write: tail -r FILE | cause: tac is GNU coreutils and is not part of macOS; BSD tail -r prints lines in reverse. [throwline missing-tac]"
+  },
+  {
+    "id": "missing-free",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: free$|\\bfree: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "free is Linux procps and is not part of macOS.",
+    "write": "sysctl -n hw.memsize (total bytes); vm_stat (free and used pages)",
+    "ref": [
+      "man sysctl, hw.memsize; man vm_stat"
+    ],
+    "hint": "hint: write: sysctl -n hw.memsize (total bytes); vm_stat (free and used pages) | cause: free is Linux procps and is not part of macOS. [throwline missing-free]"
+  },
+  {
+    "id": "missing-ip",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: ip$|\\bip: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "ip is Linux iproute2 and is not part of macOS.",
+    "write": "ifconfig (addresses), netstat -rn (routes)",
+    "ref": [
+      "man ifconfig; man netstat, option -r"
+    ],
+    "hint": "hint: write: ifconfig (addresses), netstat -rn (routes) | cause: ip is Linux iproute2 and is not part of macOS. [throwline missing-ip]"
+  },
+  {
+    "id": "missing-wget",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: wget$|\\bwget: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "macOS has no wget; curl is built in.",
+    "write": "curl -fLO URL (or curl -fL -o FILE URL)",
+    "ref": [
+      "man curl, options -f -L -O"
+    ],
+    "hint": "hint: write: curl -fLO URL (or curl -fL -o FILE URL) | cause: macOS has no wget; curl is built in. [throwline missing-wget]"
+  },
+  {
+    "id": "missing-python",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: python$|\\bpython: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "macOS has no python command, only python3.",
+    "write": "python3 FILE",
+    "ref": [
+      "macOS 12.3 release notes (Python 2.7 and /usr/bin/python removed)"
+    ],
+    "hint": "hint: write: python3 FILE | cause: macOS has no python command, only python3. [throwline missing-python]"
+  },
+  {
+    "id": "missing-pip",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: pip$|\\bpip: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "macOS has no pip command; pip comes as a module of python3.",
+    "write": "python3 -m pip install NAME",
+    "ref": [
+      "python3 -m pip --help"
+    ],
+    "hint": "hint: write: python3 -m pip install NAME | cause: macOS has no pip command; pip comes as a module of python3. [throwline missing-pip]"
+  },
+  {
+    "id": "missing-rename",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: rename$|\\brename: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "rename is not part of macOS.",
+    "write": "for f in *.OLD; do mv -- \"$f\" \"${f%.OLD}.NEW\"; done",
+    "ref": [
+      "man mv; man zshexpn, ${name%pattern}"
+    ],
+    "hint": "hint: write: for f in *.OLD; do mv -- \"$f\" \"${f%.OLD}.NEW\"; done | cause: rename is not part of macOS. [throwline missing-rename]"
+  },
+  {
+    "id": "missing-ldd",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: ldd$|\\bldd: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "ldd is for Linux ELF files; otool -L lists the libraries a macOS binary loads.",
+    "write": "otool -L FILE",
+    "ref": [
+      "man otool, option -L"
+    ],
+    "hint": "hint: write: otool -L FILE | cause: ldd is for Linux ELF files; otool -L lists the libraries a macOS binary loads. [throwline missing-ldd]"
+  },
+  {
+    "id": "missing-lsb-release",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: lsb_release$|\\blsb_release: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "lsb_release is a Linux tool; macOS reports its version with sw_vers.",
+    "write": "sw_vers (macOS version); uname -m (CPU)",
+    "ref": [
+      "man sw_vers"
+    ],
+    "hint": "hint: write: sw_vers (macOS version); uname -m (CPU) | cause: lsb_release is a Linux tool; macOS reports its version with sw_vers. [throwline missing-lsb-release]"
+  },
+  {
+    "id": "missing-flock",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: flock$|\\bflock: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "flock(1) is Linux util-linux; macOS has lockf(1), which also runs a command under a lock.",
+    "write": "lockf -k FILE CMD (flock -n is lockf -k -t 0)",
+    "ref": [
+      "man lockf"
+    ],
+    "hint": "hint: write: lockf -k FILE CMD (flock -n is lockf -k -t 0) | cause: flock(1) is Linux util-linux; macOS has lockf(1), which also runs a command under a lock. [throwline missing-flock]"
+  },
+  {
+    "id": "missing-gsed",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: gsed$|\\bgsed: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "gsed is GNU sed from Homebrew and is not installed; macOS sed is BSD sed.",
+    "write": "sed -i '' 's/a/b/' FILE (BSD sed: -i takes a suffix, here '')",
+    "ref": [
+      "man sed, option -i"
+    ],
+    "hint": "hint: write: sed -i '' 's/a/b/' FILE (BSD sed: -i takes a suffix, here '') | cause: gsed is GNU sed from Homebrew and is not installed; macOS sed is BSD sed. [throwline missing-gsed]"
+  },
+  {
+    "id": "missing-tree",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: tree$|\\btree: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "tree is not part of macOS.",
+    "write": "find . -maxdepth 2 -not -path '*/.git/*' | sort",
+    "ref": [
+      "man find, -maxdepth"
+    ],
+    "hint": "hint: write: find . -maxdepth 2 -not -path '*/.git/*' | sort | cause: tree is not part of macOS. [throwline missing-tree]"
+  },
+  {
+    "id": "missing-shuf",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: shuf$|\\bshuf: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "shuf is GNU coreutils and is not part of macOS; BSD sort -R sorts lines in random order.",
+    "write": "sort -R FILE | head -n N",
+    "ref": [
+      "man sort, option -R"
+    ],
+    "hint": "hint: write: sort -R FILE | head -n N | cause: shuf is GNU coreutils and is not part of macOS; BSD sort -R sorts lines in random order. [throwline missing-shuf]"
+  },
+  {
+    "id": "missing-watch",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)command not found: watch$|\\bwatch: (command )?not found"
+    ],
+    "cmd_re": [],
+    "cause": "watch is Linux procps and is not part of macOS.",
+    "write": "for i in 1 2 3; do CMD; sleep 2; done (a loop that ends)",
+    "ref": [
+      "man zshmisc, for"
+    ],
+    "hint": "hint: write: for i in 1 2 3; do CMD; sleep 2; done (a loop that ends) | cause: watch is Linux procps and is not part of macOS. [throwline missing-watch]"
+  },
+  {
+    "id": "missing-proc",
+    "tool": [
+      "cat",
+      "grep",
+      "head",
+      "awk"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "/proc/[\\w/]+: No such file or directory"
+    ],
+    "cmd_re": [],
+    "cause": "macOS has no /proc file system; sysctl reports CPU and memory facts instead.",
+    "write": "sysctl -n hw.ncpu (CPUs), sysctl -n hw.memsize (memory bytes)",
+    "ref": [
+      "man sysctl"
+    ],
+    "hint": "hint: write: sysctl -n hw.ncpu (CPUs), sysctl -n hw.memsize (memory bytes) | cause: macOS has no /proc file system; sysctl reports CPU and memory facts instead. [throwline missing-proc]"
+  },
+  {
+    "id": "npm-no-package-json",
+    "tool": [
+      "npm"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Could not read package.json: Error: ENOENT"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "npm found no package.json in this folder or in any folder above it.",
+    "write": "cd DIR (the folder with package.json), or npm --prefix DIR run NAME",
+    "ref": [
+      "npm help folders"
+    ],
+    "hint": "hint: write: cd DIR (the folder with package.json), or npm --prefix DIR run NAME | cause: npm found no package.json in this folder or in any folder above it. [throwline npm-no-package-json]"
+  },
+  {
+    "id": "npm-placeholder-test",
+    "tool": [
+      "npm"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "echo \"Error: no test specified\" && exit 1"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "npm init writes a placeholder test script that prints this error and exits 1.",
+    "write": "set a real test script, e.g. npm pkg set scripts.test=\"node --test\"",
+    "ref": [
+      "npm help init"
+    ],
+    "hint": "hint: write: set a real test script, e.g. npm pkg set scripts.test=\"node --test\" | cause: npm init writes a placeholder test script that prints this error and exits 1. [throwline npm-placeholder-test]"
+  },
+  {
+    "id": "npm-script-tool-missing",
+    "tool": [
+      "npm"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)^sh: (1: )?[^ :]+: (command )?not found$"
+    ],
+    "cmd_re": [
+      "\\bnpm\\s+(run|run-script|test|start|t)\\b"
+    ],
+    "cause": "npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH.",
+    "write": "npm ci (or npm install), then npm run NAME again",
+    "ref": [
+      "npm help scripts"
+    ],
+    "hint": "hint: write: npm ci (or npm install), then npm run NAME again | cause: npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH. [throwline npm-script-tool-missing]"
+  },
+  {
+    "id": "node-esm-no-extension",
+    "tool": [
+      "node"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "ERR_MODULE_NOT_FOUND"
+    ],
+    "seen_re": [
+      "Cannot find module '[^']*/[^'/.]+' imported from"
+    ],
+    "cmd_re": [],
+    "cause": "ES module imports must name the file in full; Node adds no .js and looks for no index.js.",
+    "write": "name the file in full: import { x } from \"./NAME.js\"",
+    "ref": [
+      "https://nodejs.org/api/esm.html#mandatory-file-extensions"
+    ],
+    "hint": "hint: write: name the file in full: import { x } from \"./NAME.js\" | cause: ES module imports must name the file in full; Node adds no .js and looks for no index.js. [throwline node-esm-no-extension]"
+  },
+  {
+    "id": "node-ts-import-js",
+    "tool": [
+      "node"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "ERR_MODULE_NOT_FOUND"
+    ],
+    "seen_re": [
+      "Cannot find module '[^']+\\.js' imported from \\S+\\.[mc]?ts(\\s|$)"
+    ],
+    "cmd_re": [],
+    "cause": "Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts.",
+    "write": "import from \"./NAME.ts\" when Node runs the .ts files itself",
+    "ref": [
+      "https://nodejs.org/api/typescript.html#type-stripping"
+    ],
+    "hint": "hint: write: import from \"./NAME.ts\" when Node runs the .ts files itself | cause: Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts. [throwline node-ts-import-js]"
+  },
+  {
+    "id": "node-ts-type-import",
+    "tool": [
+      "node"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "does not provide an export named"
+    ],
+    "seen_re": [
+      "The requested module '[^']+\\.[mc]?ts' does not provide an export named"
+    ],
+    "cmd_re": [],
+    "cause": "Node erases types from .ts files, so a type or interface has no run-time export.",
+    "write": "import type { NAME } from \"./FILE.ts\" for interfaces and types",
+    "ref": [
+      "https://nodejs.org/api/typescript.html#type-stripping"
+    ],
+    "hint": "hint: write: import type { NAME } from \"./FILE.ts\" for interfaces and types | cause: Node erases types from .ts files, so a type or interface has no run-time export. [throwline node-ts-type-import]"
+  },
+  {
+    "id": "node-ts-syntax",
+    "tool": [
+      "node"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX",
+      "is not supported in strip-only mode"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "Node runs .ts files by erasing types, and this syntax needs generated code.",
+    "write": "node --experimental-transform-types FILE.ts, or use a const object for enum",
+    "ref": [
+      "https://nodejs.org/api/typescript.html#type-stripping"
+    ],
+    "hint": "hint: write: node --experimental-transform-types FILE.ts, or use a const object for enum | cause: Node runs .ts files by erasing types, and this syntax needs generated code. [throwline node-ts-syntax]"
+  },
+  {
+    "id": "node-test-folder",
+    "tool": [
+      "node"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "requireStack: []"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\bnode\\b[^;&|]*\\s--test(\\s|$)"
+    ],
+    "cause": "node --test treats each argument as a file or glob, not a folder.",
+    "write": "node --test with no path, or a glob: node --test 'test/**/*.test.js'",
+    "ref": [
+      "https://nodejs.org/api/test.html#running-tests-from-the-command-line"
+    ],
+    "hint": "hint: write: node --test with no path, or a glob: node --test 'test/**/*.test.js' | cause: node --test treats each argument as a file or glob, not a folder. [throwline node-test-folder]"
+  },
+  {
+    "id": "python-relative-import",
+    "tool": [
+      "python3"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "attempted relative import with no known parent package"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "Run by file path, a script has no parent package, so from . imports cannot resolve.",
+    "write": "python3 -m PKG.MODULE, run from the folder above PKG",
+    "ref": [
+      "python3 --help, option -m"
+    ],
+    "hint": "hint: write: python3 -m PKG.MODULE, run from the folder above PKG | cause: Run by file path, a script has no parent package, so from . imports cannot resolve. [throwline python-relative-import]"
+  },
+  {
+    "id": "python-m-with-path",
+    "tool": [
+      "python3"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Error while finding module specification for '"
+    ],
+    "seen_re": [
+      "specification for '[^']*/[^']*'"
+    ],
+    "cmd_re": [],
+    "cause": "python3 -m takes a dotted module name, not a file path.",
+    "write": "python3 -m PKG.MODULE (dots, no .py), or python3 PATH/FILE.py to run the file",
+    "ref": [
+      "python3 --help, option -m"
+    ],
+    "hint": "hint: write: python3 -m PKG.MODULE (dots, no .py), or python3 PATH/FILE.py to run the file | cause: python3 -m takes a dotted module name, not a file path. [throwline python-m-with-path]"
+  },
+  {
+    "id": "python-c-indented",
+    "tool": [
+      "python3"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "IndentationError: unexpected indent",
+      "File \"<string>\", line"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "(^|\\s)-c(\\s|$)"
+    ],
+    "cause": "-c code is read like a file: top-level lines may not be indented (3.14 strips a shared indent).",
+    "write": "dedent the code so top-level lines start at column 0",
+    "ref": [
+      "python3 --help, option -c"
+    ],
+    "hint": "hint: write: dedent the code so top-level lines start at column 0 | cause: -c code is read like a file: top-level lines may not be indented (3.14 strips a shared indent). [throwline python-c-indented]"
+  },
+  {
+    "id": "python-union-old",
+    "tool": [
+      "python3"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "unsupported operand type(s) for |:"
+    ],
+    "seen_re": [
+      "for \\|: '(type|types\\.GenericAlias)' and '(type|NoneType|types\\.GenericAlias)'"
+    ],
+    "cmd_re": [],
+    "cause": "X | Y types need Python 3.10; this python3 is older (macOS ships 3.9).",
+    "write": "from __future__ import annotations at the top, or Optional[X] / Union[X, Y]",
+    "ref": [
+      "https://docs.python.org/3/library/stdtypes.html#types-union"
+    ],
+    "hint": "hint: write: from __future__ import annotations at the top, or Optional[X] / Union[X, Y] | cause: X | Y types need Python 3.10; this python3 is older (macOS ships 3.9). [throwline python-union-old]"
+  },
+  {
+    "id": "python-utc-old",
+    "tool": [
+      "python3"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(cannot import name 'UTC' from 'datetime'|module 'datetime' has no attribute 'UTC')"
+    ],
+    "cmd_re": [],
+    "cause": "datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9).",
+    "write": "use timezone.utc instead: from datetime import timezone",
+    "ref": [
+      "https://docs.python.org/3/library/datetime.html#datetime.UTC"
+    ],
+    "hint": "hint: write: use timezone.utc instead: from datetime import timezone | cause: datetime.UTC arrived in Python 3.11; this python3 is older (macOS ships 3.9). [throwline python-utc-old]"
+  },
+  {
+    "id": "python-fstring-old",
+    "tool": [
+      "python3"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "f-string: unmatched '['"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}.",
+    "write": "use the other quote inside the braces: f\"{d['key']}\"",
+    "ref": [
+      "https://docs.python.org/3/whatsnew/3.12.html#pep-701-syntactic-formalization-of-f-strings"
+    ],
+    "hint": "hint: write: use the other quote inside the braces: f\"{d['key']}\" | cause: Before Python 3.12 an f-string ends at the next quote of its own kind, even inside {}. [throwline python-fstring-old]"
+  },
+  {
+    "id": "sed-inplace-suffix",
+    "tool": [
+      "sed"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "invalid command code"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\bsed(\\s+-[A-Za-z]+)*\\s+-i(\\s|$)"
+    ],
+    "cause": "BSD sed (macOS) reads the argument after -i as the backup suffix.",
+    "write": "sed -i '' 's/a/b/' FILE",
+    "ref": [
+      "man sed, option -i"
+    ],
+    "hint": "hint: write: sed -i '' 's/a/b/' FILE | cause: BSD sed (macOS) reads the argument after -i as the backup suffix. [throwline sed-inplace-suffix]"
+  },
+  {
+    "id": "sed-inplace-no-suffix",
+    "tool": [
+      "sed"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "sed: [0-9]+: \"|-i may not be used with stdin"
+    ],
+    "cmd_re": [
+      "\\bsed(\\s+-[A-Za-z]+)*\\s+-i(''|\"\")?\\s+('[^']|\"[^\"]|[^'\"\\s-])"
+    ],
+    "cause": "BSD sed (macOS) reads the argument after -i as the backup suffix, so the file name was read as the script.",
+    "write": "sed -i '' 's/a/b/' FILE",
+    "ref": [
+      "man sed, option -i"
+    ],
+    "hint": "hint: write: sed -i '' 's/a/b/' FILE | cause: BSD sed (macOS) reads the argument after -i as the backup suffix, so the file name was read as the script. [throwline sed-inplace-no-suffix]"
+  },
+  {
+    "id": "sed-inplace-bundled",
+    "tool": [
+      "sed"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "sed: [0-9]+: \"|-i may not be used with stdin"
+    ],
+    "cmd_re": [
+      "\\bsed(\\s+-[A-Za-z]+)*\\s+-[A-Za-z]+i(\\s|$)"
+    ],
+    "cause": "BSD sed (macOS) -i takes the next argument as the backup suffix, even in -Ei, so the script became the suffix.",
+    "write": "sed -E -i '' 's/a/b/' FILE",
+    "ref": [
+      "man sed, options -E and -i"
+    ],
+    "hint": "hint: write: sed -E -i '' 's/a/b/' FILE | cause: BSD sed (macOS) -i takes the next argument as the backup suffix, even in -Ei, so the script became the suffix. [throwline sed-inplace-bundled]"
+  },
+  {
+    "id": "sed-inplace-dash-e",
+    "tool": [
+      "sed"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "sed: -e: No such file or directory"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\bsed(\\s+-[A-Za-z]+)*\\s+-i\\s+-e\\s"
+    ],
+    "cause": "BSD sed (macOS) took -e as the backup suffix of -i, so the next -e was read as a file name.",
+    "write": "sed -i '' -e 's/a/b/' -e 's/c/d/' FILE",
+    "ref": [
+      "man sed, options -e and -i"
+    ],
+    "hint": "hint: write: sed -i '' -e 's/a/b/' -e 's/c/d/' FILE | cause: BSD sed (macOS) took -e as the backup suffix of -i, so the next -e was read as a file name. [throwline sed-inplace-dash-e]"
+  },
+  {
+    "id": "sed-append-one-line",
+    "tool": [
+      "sed"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "expects \\\\ followed by text|extra characters after \\\\ at the end of [aic] command"
+    ],
+    "cmd_re": [],
+    "cause": "BSD sed (macOS) needs a backslash and a newline after the a, i and c commands; text on the same line is an error.",
+    "write": "sed '/RE/a\\'$'\\n''TEXT' FILE",
+    "ref": [
+      "man sed, section Sed Functions, commands a, c and i"
+    ],
+    "hint": "hint: write: sed '/RE/a\\'$'\\n''TEXT' FILE | cause: BSD sed (macOS) needs a backslash and a newline after the a, i and c commands; text on the same line is an error. [throwline sed-append-one-line]"
+  },
+  {
+    "id": "sed-brace-semicolon",
+    "tool": [
+      "sed"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [],
+    "seen_re": [
+      "bad flag in substitute command: '\\}'|extra characters at the end of [A-Za-z] command"
+    ],
+    "cmd_re": [
+      "\\bsed\\s[^|;&]*[^$]\\{[^}]*[^;}\\s]\\s*\\}"
+    ],
+    "cause": "BSD sed (macOS) needs a ; or a newline before the } that closes a command group.",
+    "write": "sed -n '/RE/{p;q;}' FILE",
+    "ref": [
+      "man sed, section Sed Functions, commands { and }"
+    ],
+    "hint": "hint: write: sed -n '/RE/{p;q;}' FILE | cause: BSD sed (macOS) needs a ; or a newline before the } that closes a command group. [throwline sed-brace-semicolon]"
+  },
+  {
+    "id": "sed-null-data",
+    "tool": [
+      "sed"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "sed: illegal option -- z"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD sed (macOS) has no -z; perl -0777 reads the whole file, so a pattern can match across lines.",
+    "write": "perl -0777 -pe 's/a\\nb/c/' FILE",
+    "ref": [
+      "man sed, synopsis; man perlrun, option -0"
+    ],
+    "hint": "hint: write: perl -0777 -pe 's/a\\nb/c/' FILE | cause: BSD sed (macOS) has no -z; perl -0777 reads the whole file, so a pattern can match across lines. [throwline sed-null-data]"
+  },
+  {
+    "id": "sh-double-bracket",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "[[: not found"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "dash (sh on Debian and Ubuntu) has no [[ ]]; that is bash and zsh syntax.",
+    "write": "[ \"$a\" = \"$b\" ] (POSIX test), or run it with bash FILE",
+    "ref": [
+      "man dash, test"
+    ],
+    "hint": "hint: write: [ \"$a\" = \"$b\" ] (POSIX test), or run it with bash FILE | cause: dash (sh on Debian and Ubuntu) has no [[ ]]; that is bash and zsh syntax. [throwline sh-double-bracket]"
+  },
+  {
+    "id": "sh-source",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "source: not found"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "dash (sh on Debian and Ubuntu) has no source builtin; POSIX sh uses a dot.",
+    "write": ". ./FILE (keep the ./ so it is read from this folder)",
+    "ref": [
+      "man dash, . file"
+    ],
+    "hint": "hint: write: . ./FILE (keep the ./ so it is read from this folder) | cause: dash (sh on Debian and Ubuntu) has no source builtin; POSIX sh uses a dot. [throwline sh-source]"
+  },
+  {
+    "id": "sh-dot-no-slash",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "\\.: [^/\\s]+: not found"
+    ],
+    "cmd_re": [],
+    "cause": "dash looks up a dot-sourced name without a slash in PATH, not in the current folder.",
+    "write": ". ./FILE (add ./)",
+    "ref": [
+      "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#dot"
+    ],
+    "hint": "hint: write: . ./FILE (add ./) | cause: dash looks up a dot-sourced name without a slash in PATH, not in the current folder. [throwline sh-dot-no-slash]"
+  },
+  {
+    "id": "sh-test-double-equals",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "unexpected operator"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\[\\s[^]]*=="
+    ],
+    "cause": "The POSIX [ compares strings with one =; dash rejects ==.",
+    "write": "[ \"$a\" = \"$b\" ] (one =)",
+    "ref": [
+      "man dash, test"
+    ],
+    "hint": "hint: write: [ \"$a\" = \"$b\" ] (one =) | cause: The POSIX [ compares strings with one =; dash rejects ==. [throwline sh-test-double-equals]"
+  },
+  {
+    "id": "sh-test-empty-operand",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m)\\[: (=|!=|-eq|-ne|-lt|-le|-gt|-ge): (unexpected operator|unary operator expected)|condition expected: (=|!=)$|unknown condition: -(eq|ne|lt|le|gt|ge)$"
+    ],
+    "cmd_re": [],
+    "cause": "An unquoted variable inside [ ] was empty, so the test lost its left operand.",
+    "write": "[ \"$x\" != y ] (quote every variable inside [ ])",
+    "ref": [
+      "man dash, test"
+    ],
+    "hint": "hint: write: [ \"$x\" != y ] (quote every variable inside [ ]) | cause: An unquoted variable inside [ ] was empty, so the test lost its left operand. [throwline sh-test-empty-operand]"
+  },
+  {
+    "id": "sh-bash-redirect",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Syntax error: redirection unexpected"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "dash (sh on Debian and Ubuntu) has no <<< or <(...); those are bash and zsh.",
+    "write": "printf '%s\\n' \"$var\" | CMD (a pipe), or run it with bash",
+    "ref": [
+      "man dash, Redirections"
+    ],
+    "hint": "hint: write: printf '%s\\n' \"$var\" | CMD (a pipe), or run it with bash | cause: dash (sh on Debian and Ubuntu) has no <<< or <(...); those are bash and zsh. [throwline sh-bash-redirect]"
+  },
+  {
+    "id": "sh-paren-unexpected",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Syntax error: \"(\" unexpected"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "dash (sh on Debian and Ubuntu) rejects bash arrays, <(...) and function f().",
+    "write": "if FILE is bash, run bash FILE; else fix the ( on that line",
+    "ref": [
+      "man dash, Lists, Functions"
+    ],
+    "hint": "hint: write: if FILE is bash, run bash FILE; else fix the ( on that line | cause: dash (sh on Debian and Ubuntu) rejects bash arrays, <(...) and function f(). [throwline sh-paren-unexpected]"
+  },
+  {
+    "id": "sh-function-keyword",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Syntax error: \"}\" unexpected"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "(^|[;\\s])function\\s+\\w+"
+    ],
+    "cause": "The function keyword is bash and zsh syntax; dash reads it as a command name.",
+    "write": "NAME() { ...; } (POSIX form, without the word function)",
+    "ref": [
+      "man dash, Functions"
+    ],
+    "hint": "hint: write: NAME() { ...; } (POSIX form, without the word function) | cause: The function keyword is bash and zsh syntax; dash reads it as a command name. [throwline sh-function-keyword]"
+  },
+  {
+    "id": "sh-bad-substitution",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Bad substitution"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "dash (sh on Debian and Ubuntu) lacks ${x:0:3}, ${x,,} and ${x//a/b}.",
+    "write": "printf '%s' \"$x\" | cut -c1-3 (or tr, sed), or run it with bash",
+    "ref": [
+      "man dash, Parameter Expansion"
+    ],
+    "hint": "hint: write: printf '%s' \"$x\" | cut -c1-3 (or tr, sed), or run it with bash | cause: dash (sh on Debian and Ubuntu) lacks ${x:0:3}, ${x,,} and ${x//a/b}. [throwline sh-bad-substitution]"
+  },
+  {
+    "id": "sh-pipefail",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Illegal option -o pipefail"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it.",
+    "write": "run it with bash: bash FILE, or #!/bin/bash as line 1",
+    "ref": [
+      "man dash, set"
+    ],
+    "hint": "hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: dash (sh on Debian and Ubuntu) rejects set -o pipefail; bash and zsh accept it. [throwline sh-pipefail]"
+  },
+  {
+    "id": "sh-bash-builtin",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "\\b(declare|typeset|shopt|let|pushd|popd|complete): not found"
+    ],
+    "cmd_re": [],
+    "cause": "dash (sh on Debian and Ubuntu) has no bash builtins such as declare, shopt or pushd.",
+    "write": "run it with bash: bash FILE, or #!/bin/bash as line 1",
+    "ref": [
+      "man dash, Builtins"
+    ],
+    "hint": "hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: dash (sh on Debian and Ubuntu) has no bash builtins such as declare, shopt or pushd. [throwline sh-bash-builtin]"
+  },
+  {
+    "id": "sh-bash-option",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      ": Illegal option -"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash.",
+    "write": "run it with bash: bash FILE, or #!/bin/bash as line 1",
+    "ref": [
+      "man dash, Builtins"
+    ],
+    "hint": "hint: write: run it with bash: bash FILE, or #!/bin/bash as line 1 | cause: dash (sh on Debian and Ubuntu) has only POSIX options; read -a and printf -v are bash. [throwline sh-bash-option]"
+  },
+  {
+    "id": "sh-nounset",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      ": parameter not set"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "set -u (nounset) is on and this variable was never set.",
+    "write": "\"${NAME:-}\" for an optional value, or set NAME first",
+    "ref": [
+      "man dash, set -u"
+    ],
+    "hint": "hint: write: \"${NAME:-}\" for an optional value, or set NAME first | cause: set -u (nounset) is on and this variable was never set. [throwline sh-nounset]"
+  },
+  {
+    "id": "sh-unterminated-quote",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "Unterminated quoted string"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "A quote was never closed; an apostrophe inside '...' ends the quote early.",
+    "write": "\"it's\", or 'it'\\''s' for an apostrophe inside single quotes",
+    "ref": [
+      "man dash, Quoting"
+    ],
+    "hint": "hint: write: \"it's\", or 'it'\\''s' for an apostrophe inside single quotes | cause: A quote was never closed; an apostrophe inside '...' ends the quote early. [throwline sh-unterminated-quote]"
+  },
+  {
+    "id": "rsync-info-progress",
+    "tool": [
+      "rsync"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "rsync: unrecognized option `--info="
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS rsync is openrsync, which has no --info; it came in rsync 3.1.",
+    "write": "rsync -a --progress SRC DST",
+    "ref": [
+      "rsync --version",
+      "man rsync, option --progress",
+      "https://download.samba.org/pub/rsync/NEWS (3.1.0)"
+    ],
+    "hint": "hint: write: rsync -a --progress SRC DST | cause: macOS rsync is openrsync, which has no --info; it came in rsync 3.1. [throwline rsync-info-progress]"
+  },
+  {
+    "id": "rsync-mkpath",
+    "tool": [
+      "rsync"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "rsync: unrecognized option `--mkpath'"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3.",
+    "write": "mkdir -p DIR && rsync -a SRC DIR/",
+    "ref": [
+      "rsync --version",
+      "https://download.samba.org/pub/rsync/NEWS (3.2.3)"
+    ],
+    "hint": "hint: write: mkdir -p DIR && rsync -a SRC DIR/ | cause: macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3. [throwline rsync-mkpath]"
+  },
+  {
+    "id": "rsync-old-option",
+    "tool": [
+      "rsync"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "rsync: unrecognized option"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options.",
+    "write": "pick an equivalent from rsync --help, or drop the option",
+    "ref": [
+      "rsync --version",
+      "rsync --help"
+    ],
+    "hint": "hint: write: pick an equivalent from rsync --help, or drop the option | cause: macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options. [throwline rsync-old-option]"
+  },
+  {
+    "id": "stat-c-format",
+    "tool": [
+      "stat"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "stat: illegal option -- c"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD stat (macOS) takes -f FORMAT, not -c: %z size, %m mtime, %Lp mode, %Su owner, %N name.",
+    "write": "stat -f '%z' FILE",
+    "ref": [
+      "man stat, option -f and section Formats"
+    ],
+    "hint": "hint: write: stat -f '%z' FILE | cause: BSD stat (macOS) takes -f FORMAT, not -c: %z size, %m mtime, %Lp mode, %Su owner, %N name. [throwline stat-c-format]"
+  },
+  {
+    "id": "stat-long-format",
+    "tool": [
+      "stat"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "stat: illegal option -- -"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "--(format|printf)"
+    ],
+    "cause": "BSD stat (macOS) takes -f FORMAT, not --format: %z size, %m mtime, %Lp mode, %Su owner, %N name.",
+    "write": "stat -f '%z' FILE",
+    "ref": [
+      "man stat, option -f and section Formats"
+    ],
+    "hint": "hint: write: stat -f '%z' FILE | cause: BSD stat (macOS) takes -f FORMAT, not --format: %z size, %m mtime, %Lp mode, %Su owner, %N name. [throwline stat-long-format]"
+  },
+  {
+    "id": "tar-wildcards",
+    "tool": [
+      "tar"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "Option --wildcards",
+      "is not supported"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "bsdtar (macOS tar) has no --wildcards; it already matches member names as shell patterns.",
+    "write": "tar -xf ARCHIVE '*.txt'",
+    "ref": [
+      "man tar, section Description (pattern arguments)"
+    ],
+    "hint": "hint: write: tar -xf ARCHIVE '*.txt' | cause: bsdtar (macOS tar) has no --wildcards; it already matches member names as shell patterns. [throwline tar-wildcards]"
+  },
+  {
+    "id": "tar-transform",
+    "tool": [
+      "tar"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "Option --transform",
+      "is not supported"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "bsdtar (macOS tar) has no --transform; -s '/OLD/NEW/' renames members as they are read or written.",
+    "write": "tar -xf ARCHIVE -s '/^OLD/NEW/'",
+    "ref": [
+      "man tar, option -s"
+    ],
+    "hint": "hint: write: tar -xf ARCHIVE -s '/^OLD/NEW/' | cause: bsdtar (macOS tar) has no --transform; -s '/OLD/NEW/' renames members as they are read or written. [throwline tar-transform]"
+  },
+  {
+    "id": "tar-not-an-archive",
+    "tool": [
+      "tar"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "Error opening archive: Unrecognized archive format"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "bsdtar (macOS tar) found no archive format it knows in the file.",
+    "write": "file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL)",
+    "ref": [
+      "man tar; man file; man curl, option -f"
+    ],
+    "hint": "hint: write: file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL) | cause: bsdtar (macOS tar) found no archive format it knows in the file. [throwline tar-not-an-archive]"
+  },
+  {
+    "id": "tty-tput-no-term",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "No value for $TERM and no -T specified"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "TERM is not set in this shell, and tput needs a terminal type.",
+    "write": "TERM=xterm-256color CMD, or guard it: if [ -t 1 ]; then tput ...; fi",
+    "ref": [
+      "man tput, option -T"
+    ],
+    "hint": "hint: write: TERM=xterm-256color CMD, or guard it: if [ -t 1 ]; then tput ...; fi | cause: TERM is not set in this shell, and tput needs a terminal type. [throwline tty-tput-no-term]"
+  },
+  {
+    "id": "tty-stty",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "stty: stdin isn't a terminal"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "stty acts on the terminal on stdin, and this shell has none.",
+    "write": "drop stty (use ${COLUMNS:-80} for width), or ask the user to run CMD in a terminal",
+    "ref": [
+      "man stty"
+    ],
+    "hint": "hint: write: drop stty (use ${COLUMNS:-80} for width), or ask the user to run CMD in a terminal | cause: stty acts on the terminal on stdin, and this shell has none. [throwline tty-stty]"
+  },
+  {
+    "id": "tty-screen",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "Must be connected to a terminal."
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "screen needs a terminal, and this shell has none.",
+    "write": "nohup CMD > FILE.log 2>&1 & (runs it in the background with no terminal)",
+    "ref": [
+      "man screen; man nohup"
+    ],
+    "hint": "hint: write: nohup CMD > FILE.log 2>&1 & (runs it in the background with no terminal) | cause: screen needs a terminal, and this shell has none. [throwline tty-screen]"
+  },
+  {
+    "id": "unzip-not-zip",
+    "tool": [
+      "unzip"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "End-of-central-directory signature not found"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The file is not a zip archive; a failed download often saves an HTML error page.",
+    "write": "file FILE shows what it is; download again with curl -fL -o FILE URL",
+    "ref": [
+      "man curl, option --fail"
+    ],
+    "hint": "hint: write: file FILE shows what it is; download again with curl -fL -o FILE URL | cause: The file is not a zip archive; a failed download often saves an HTML error page. [throwline unzip-not-zip]"
+  },
+  {
+    "id": "unzip-replace-prompt",
+    "tool": [
+      "unzip"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "EOF or read error, treating as \"[N]one\""
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "unzip asked whether to replace files; with no terminal it kept them.",
+    "write": "unzip -o FILE to replace, -n to keep, or -d NEWDIR to extract elsewhere",
+    "ref": [
+      "man unzip, options -o and -n"
+    ],
+    "hint": "hint: write: unzip -o FILE to replace, -n to keep, or -d NEWDIR to extract elsewhere | cause: unzip asked whether to replace files; with no terminal it kept them. [throwline unzip-replace-prompt]"
+  },
+  {
+    "id": "gzip-not-gzip",
+    "tool": [
+      "gzip",
+      "gunzip"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "not in gzip format"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "The file is not gzip data; it may be a zip, a plain tar or an error page.",
+    "write": "file FILE shows the real type: zip needs unzip, plain tar needs tar -xf",
+    "ref": [
+      "man gzip"
+    ],
+    "hint": "hint: write: file FILE shows the real type: zip needs unzip, plain tar needs tar -xf | cause: The file is not gzip data; it may be a zip, a plain tar or an error page. [throwline gzip-not-gzip]"
+  },
+  {
+    "id": "xargs-delimiter",
+    "tool": [
+      "xargs"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "xargs: invalid option -- d"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD xargs (macOS) has no -d; turn each newline into a NUL and read with -0.",
+    "write": "tr '\\n' '\\0' < FILE | xargs -0 CMD",
+    "ref": [
+      "man xargs, option -0"
+    ],
+    "hint": "hint: write: tr '\\n' '\\0' < FILE | xargs -0 CMD | cause: BSD xargs (macOS) has no -d; turn each newline into a NUL and read with -0. [throwline xargs-delimiter]"
+  },
+  {
+    "id": "xargs-replace-lower-i",
+    "tool": [
+      "xargs"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "xargs: invalid option -- i"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD xargs (macOS) has no -i; -I takes the placeholder as its own argument.",
+    "write": "xargs -I {} CMD {}",
+    "ref": [
+      "man xargs, option -I"
+    ],
+    "hint": "hint: write: xargs -I {} CMD {} | cause: BSD xargs (macOS) has no -i; -I takes the placeholder as its own argument. [throwline xargs-replace-lower-i]"
+  },
+  {
+    "id": "xargs-arg-file",
+    "tool": [
+      "xargs"
+    ],
+    "os": [
+      "darwin"
+    ],
+    "seen": [
+      "xargs: invalid option -- a"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "BSD xargs (macOS) has no -a; it reads arguments from standard input only.",
+    "write": "xargs CMD < FILE",
+    "ref": [
+      "man xargs, description"
+    ],
+    "hint": "hint: write: xargs CMD < FILE | cause: BSD xargs (macOS) has no -a; it reads arguments from standard input only. [throwline xargs-arg-file]"
+  },
+  {
+    "id": "zsh-glob-find-name",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "no matches found:"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "(^|\\s)-i?(name|path|wholename)\\s+[^'\"\\s]*[*?\\[]"
+    ],
+    "cause": "zsh expands an unquoted * or ? itself and stops when no file here matches.",
+    "write": "find . -name '*.md' (quote the pattern)",
+    "ref": [
+      "man zshoptions, NOMATCH"
+    ],
+    "hint": "hint: write: find . -name '*.md' (quote the pattern) | cause: zsh expands an unquoted * or ? itself and stops when no file here matches. [throwline zsh-glob-find-name]"
+  },
+  {
+    "id": "zsh-glob-include",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "no matches found:"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "--(include|exclude|exclude-dir)=[^'\"\\s]*[*?\\[]"
+    ],
+    "cause": "zsh reads --include=*.md as a file pattern and stops when no file matches.",
+    "write": "grep -r --include='*.md' PATTERN . (quote the pattern)",
+    "ref": [
+      "man zshoptions, NOMATCH"
+    ],
+    "hint": "hint: write: grep -r --include='*.md' PATTERN . (quote the pattern) | cause: zsh reads --include=*.md as a file pattern and stops when no file matches. [throwline zsh-glob-include]"
+  },
+  {
+    "id": "zsh-glob-url",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "no matches found:"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "[a-z]+://[^'\"\\s]*[?*\\[]"
+    ],
+    "cause": "zsh reads ? and [ ] in an unquoted URL as a file pattern and stops when none matches.",
+    "write": "curl 'https://HOST/PATH?a=b' (quote the URL)",
+    "ref": [
+      "man zshoptions, NOMATCH"
+    ],
+    "hint": "hint: write: curl 'https://HOST/PATH?a=b' (quote the URL) | cause: zsh reads ? and [ ] in an unquoted URL as a file pattern and stops when none matches. [throwline zsh-glob-url]"
+  },
+  {
+    "id": "zsh-glob-extras",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "no matches found:"
+    ],
+    "seen_re": [],
+    "cmd_re": [
+      "\\b(pip|pip3|pipx|uv|poetry|pdm)\\b[^;&|]*\\S\\[[\\w.,-]+\\]"
+    ],
+    "cause": "zsh reads [dev] in .[dev] as a file pattern and stops when no file matches.",
+    "write": "pip install -e '.[dev]' (quote the extras)",
+    "ref": [
+      "man zshoptions, NOMATCH"
+    ],
+    "hint": "hint: write: pip install -e '.[dev]' (quote the extras) | cause: zsh reads [dev] in .[dev] as a file pattern and stops when no file matches. [throwline zsh-glob-extras]"
+  },
+  {
+    "id": "zsh-nomatch-glob",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "no matches found:"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "zsh stops a command when an unquoted glob matches no file.",
+    "write": "rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern",
+    "ref": [
+      "man zshoptions, NOMATCH; man zshexpn, Glob Qualifiers (N)"
+    ],
+    "hint": "hint: write: rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern | cause: zsh stops a command when an unquoted glob matches no file. [throwline zsh-nomatch-glob]"
+  },
+  {
+    "id": "zsh-test-double-equals",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): = not found"
+    ],
+    "cmd_re": [
+      "\\[\\s[^]]*=="
+    ],
+    "cause": "zsh reads a word starting with = as a command path, so == looks for a command named =.",
+    "write": "[ \"$a\" = \"$b\" ] (one =), or [[ $a == $b ]]",
+    "ref": [
+      "man zshexpn, '=' expansion"
+    ],
+    "hint": "hint: write: [ \"$a\" = \"$b\" ] (one =), or [[ $a == $b ]] | cause: zsh reads a word starting with = as a command path, so == looks for a command named =. [throwline zsh-test-double-equals]"
+  },
+  {
+    "id": "zsh-equals-word",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): ==+ not found"
+    ],
+    "cmd_re": [],
+    "cause": "zsh treats an unquoted word starting with = as =cmd expansion and finds no such command.",
+    "write": "echo '=== TITLE ===' (quote words that start with =)",
+    "ref": [
+      "man zshexpn, '=' expansion"
+    ],
+    "hint": "hint: write: echo '=== TITLE ===' (quote words that start with =) | cause: zsh treats an unquoted word starting with = as =cmd expansion and finds no such command. [throwline zsh-equals-word]"
+  },
+  {
+    "id": "zsh-cd-two-args",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "string not in pwd:"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "zsh reads cd A B as \"replace A with B in the current path\", so a path with an unquoted space fails.",
+    "write": "cd \"DIR WITH SPACES\" (quote the path)",
+    "ref": [
+      "man zshbuiltins, cd old new"
+    ],
+    "hint": "hint: write: cd \"DIR WITH SPACES\" (quote the path) | cause: zsh reads cd A B as \"replace A with B in the current path\", so a path with an unquoted space fails. [throwline zsh-cd-two-args]"
+  },
+  {
+    "id": "zsh-var-not-split",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): command not found: \\S+ \\S"
+    ],
+    "cmd_re": [],
+    "cause": "zsh does not split an unquoted $var on spaces, so the whole string is one command name.",
+    "write": "cmd=(ls -la); \"${cmd[@]}\", or ${=CMD} to split in zsh",
+    "ref": [
+      "man zshoptions, SH_WORD_SPLIT"
+    ],
+    "hint": "hint: write: cmd=(ls -la); \"${cmd[@]}\", or ${=CMD} to split in zsh | cause: zsh does not split an unquoted $var on spaces, so the whole string is one command name. [throwline zsh-var-not-split]"
+  },
+  {
+    "id": "zsh-case-expansion",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): bad substitution"
+    ],
+    "cmd_re": [
+      "\\$\\{\\w+(,,?|\\^\\^?)\\}"
+    ],
+    "cause": "${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}.",
+    "write": "${var:l} for lower case, ${var:u} for upper case",
+    "ref": [
+      "man zshexpn, Modifiers (l, u)"
+    ],
+    "hint": "hint: write: ${var:l} for lower case, ${var:u} for upper case | cause: ${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}. [throwline zsh-case-expansion]"
+  },
+  {
+    "id": "zsh-read-prompt",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [
+      "-p: no coprocess"
+    ],
+    "seen_re": [],
+    "cmd_re": [],
+    "cause": "In zsh, read -p reads from a coprocess; a prompt goes after ? in the first name.",
+    "write": "read \"NAME?Prompt: \", or printf 'Prompt: '; read NAME",
+    "ref": [
+      "man zshbuiltins, read"
+    ],
+    "hint": "hint: write: read \"NAME?Prompt: \", or printf 'Prompt: '; read NAME | cause: In zsh, read -p reads from a coprocess; a prompt goes after ? in the first name. [throwline zsh-read-prompt]"
+  },
+  {
+    "id": "zsh-unmatched-quote",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(zsh|:[0-9]+): unmatched ['\"]"
+    ],
+    "cmd_re": [],
+    "cause": "A quote was never closed; an apostrophe inside '...' ends the quote early.",
+    "write": "\"it's\", or 'it'\\''s' for an apostrophe inside single quotes",
+    "ref": [
+      "man zshmisc, QUOTING"
+    ],
+    "hint": "hint: write: \"it's\", or 'it'\\''s' for an apostrophe inside single quotes | cause: A quote was never closed; an apostrophe inside '...' ends the quote early. [throwline zsh-unmatched-quote]"
+  },
+  {
+    "id": "zsh-dot-no-slash",
+    "tool": [
+      "shell"
+    ],
+    "os": [
+      "any"
+    ],
+    "seen": [],
+    "seen_re": [
+      "(?m):\\.:[0-9]+: no such file or directory: [^/\\s]+$"
+    ],
+    "cmd_re": [],
+    "cause": "zsh looks up a dot-sourced name without a slash in PATH, not in the current folder.",
+    "write": ". ./FILE (add ./), or source FILE",
+    "ref": [
+      "man zshbuiltins, . file"
+    ],
+    "hint": "hint: write: . ./FILE (add ./), or source FILE | cause: zsh looks up a dot-sourced name without a slash in PATH, not in the current folder. [throwline zsh-dot-no-slash]"
+  }
+]

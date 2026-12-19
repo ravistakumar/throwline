@@ -1,0 +1,13 @@
+# Must fail: the seen text never appears in the real output. Replay must refuse it with E-REPLAY-FAILS-MISSED.
+
+== mf-seen-absent
+tool: cat
+os: any
+seen: No such file or folder
+cause: The file does not exist yet.
+write: create FILE first, then cat FILE
+fails:
+    cat missing.txt
+works:
+    printf 'x\n' > missing.txt
+    cat missing.txt

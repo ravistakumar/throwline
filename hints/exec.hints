@@ -1,0 +1,132 @@
+# exec: files that will not start. Format: see docs/rows.md.
+
+== exec-no-execute-bit
+tool: shell
+os: any
+shell: bash
+seen-re: (?m)permission denied: \S*/\S+$|(^|bash: |sh: |line [0-9]+: |: [0-9]+: )\S*/[^\s:]+: Permission denied
+cmd-re: (^|[;&|(]\s*)(\w+=\S*\s+)*\S*/\S+
+cause: The file has no execute permission, so the shell will not run it as a program.
+write: chmod +x FILE, or run it with its interpreter: bash FILE
+ref: man chmod; man bash, COMMAND EXECUTION
+fails:
+    printf '#!/bin/sh\necho hi\n' > run.sh
+    ./run.sh
+works:
+    printf '#!/bin/sh\necho hi\n' > run.sh
+    chmod +x run.sh && ./run.sh
+not: cat: ./secret.txt: Permission denied
+
+== exec-crlf-shebang
+tool: shell
+os: any
+shell: bash
+needs: perl
+seen-re: \^M: bad interpreter|bad interpreter: \S+\^M
+cause: The file has CRLF line ends, so the #! interpreter name ends in a carriage return.
+write: perl -pi -e 's/\r$//' FILE, then run it again
+ref: man perlrun, options -p -i
+fails:
+    printf '#!/bin/sh\r\necho hi\r\n' > run.sh
+    chmod +x run.sh
+    ./run.sh
+works:
+    printf '#!/bin/sh\r\necho hi\r\n' > run.sh
+    chmod +x run.sh
+    perl -pi -e 's/\r$//' run.sh && ./run.sh
+
+== exec-crlf-env
+tool: shell
+os: any
+shell: zsh
+needs: perl
+seen-re: env: \S*?[\w.-]+\\r\S*: No such file or directory
+cause: The file has CRLF line ends, so env looks for a program whose name ends in a carriage return.
+write: perl -pi -e 's/\r$//' FILE, then run it again
+ref: man env; man perlrun, options -p -i
+fails:
+    printf '#!/usr/bin/env sh\r\necho hi\r\n' > run.sh
+    chmod +x run.sh
+    ./run.sh
+works:
+    printf '#!/usr/bin/env sh\r\necho hi\r\n' > run.sh
+    chmod +x run.sh
+    perl -pi -e 's/\r$//' run.sh && ./run.sh
+not: env: node: No such file or directory
+
+== exec-env-python
+tool: shell
+os: darwin
+shell: zsh
+needs: python3
+seen: env: python: No such file or directory
+cause: #!/usr/bin/env python fails because macOS has no python command, only python3.
+write: make line 1 #!/usr/bin/env python3, or run python3 FILE
+ref: macOS 12.3 release notes (Python 2.7 and /usr/bin/python removed)
+fails:
+    printf '#!/usr/bin/env python\nprint(1)\n' > s.py
+    chmod +x s.py
+    ./s.py
+works:
+    printf '#!/usr/bin/env python\nprint(1)\n' > s.py
+    chmod +x s.py
+    sed -i '' '1s/python$/python3/' s.py && ./s.py
+
+== exec-usr-bin-python
+tool: shell
+os: darwin
+shell: bash
+needs: python3
+seen-re: /usr/bin/python: bad interpreter|bad interpreter: /usr/bin/python:
+cause: macOS has no /usr/bin/python, only python3, so this #! line fails.
+write: make line 1 #!/usr/bin/env python3, or run python3 FILE
+ref: macOS 12.3 release notes (Python 2.7 and /usr/bin/python removed)
+fails:
+    printf '#!/usr/bin/python\nprint(1)\n' > s.py
+    chmod +x s.py
+    ./s.py
+works:
+    printf '#!/usr/bin/python\nprint(1)\n' > s.py
+    chmod +x s.py
+    sed -i '' '1s|.*|#!/usr/bin/env python3|' s.py && ./s.py
+
+== exec-format-error
+tool: shell
+os: darwin
+shell: zsh
+needs: cc
+seen-re: exec format error: |cannot execute binary file
+cause: It is a binary for another system (often Linux), which macOS cannot run.
+write: file FILE shows its target; use the macOS build or rebuild it here
+ref: man file; go help environment, GOOS and GOARCH
+fails:
+    printf '\177ELF\002\001\001\000\000\000\000\000\000\000\000\000\002\000\076\000' > prog
+    chmod +x prog
+    ./prog
+works:
+    printf '\177ELF\002\001\001\000\000\000\000\000\000\000\000\000\002\000\076\000' > prog
+    chmod +x prog
+    printf 'int main(void) { return 0; }\n' > m.c
+    cc -o prog m.c && ./prog
+
+== exec-arg-list-too-long
+tool: shell
+os: any
+shell: bash
+needs: find
+needs: seq
+seen-re: argument list too long: |: Argument list too long
+cause: The expanded file list is longer than one command may take (ARG_MAX).
+write: find DIR -name 'PATTERN' -exec CMD {} + (passes files in batches)
+ref: man find, -exec utility {} +; getconf ARG_MAX
+fails:
+    mkdir logs
+    n=$(printf '%0200d' 0)
+    for i in $(seq 1 20000); do : > "logs/$i-$n.log"; done
+    rm logs/*.log
+works:
+    mkdir logs
+    n=$(printf '%0200d' 0)
+    for i in $(seq 1 20000); do : > "logs/$i-$n.log"; done
+    find logs -name '*.log' -exec rm {} +
+not: xargs: command line cannot be assembled, too long

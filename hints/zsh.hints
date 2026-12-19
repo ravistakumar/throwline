@@ -1,0 +1,206 @@
+# zsh: errors that zsh itself prints. Format: see docs/rows.md.
+# zsh run on a script prefixes "FILE:LINE:", zsh -c prefixes "zsh:1:"; the seen texts use what follows.
+
+== zsh-glob-find-name
+tool: shell
+os: any
+shell: zsh
+seen: no matches found:
+cmd-re: (^|\s)-i?(name|path|wholename)\s+[^'"\s]*[*?\[]
+cause: zsh expands an unquoted * or ? itself and stops when no file here matches.
+write: find . -name '*.md' (quote the pattern)
+ref: man zshoptions, NOMATCH
+fails:
+    mkdir sub
+    touch sub/a.md
+    find . -name *.md
+works:
+    mkdir sub
+    touch sub/a.md
+    find . -name '*.md'
+not: find: sub: Permission denied
+
+== zsh-glob-include
+tool: shell
+os: any
+shell: zsh
+seen: no matches found:
+cmd-re: --(include|exclude|exclude-dir)=[^'"\s]*[*?\[]
+cause: zsh reads --include=*.md as a file pattern and stops when no file matches.
+write: grep -r --include='*.md' PATTERN . (quote the pattern)
+ref: man zshoptions, NOMATCH
+fails:
+    printf 'foo\n' > a.md
+    grep -r --include=*.md foo .
+works:
+    printf 'foo\n' > a.md
+    grep -r --include='*.md' foo .
+
+== zsh-glob-url
+tool: shell
+os: any
+shell: zsh
+seen: no matches found:
+cmd-re: [a-z]+://[^'"\s]*[?*\[]
+cause: zsh reads ? and [ ] in an unquoted URL as a file pattern and stops when none matches.
+write: curl 'https://HOST/PATH?a=b' (quote the URL)
+ref: man zshoptions, NOMATCH
+fails:
+    printf 'ok\n' > a.txt
+    curl -fsS file://$PWD/a.txt?v=1
+works:
+    printf 'ok\n' > a.txt
+    curl -fsS "file://$PWD/a.txt?v=1"
+
+== zsh-glob-extras
+tool: shell
+os: any
+shell: zsh
+needs: python3
+seen: no matches found:
+cmd-re: \b(pip|pip3|pipx|uv|poetry|pdm)\b[^;&|]*\S\[[\w.,-]+\]
+cause: zsh reads [dev] in .[dev] as a file pattern and stops when no file matches.
+write: pip install -e '.[dev]' (quote the extras)
+ref: man zshoptions, NOMATCH
+fails:
+    printf 'from setuptools import setup\nsetup(name="demo", version="0.1", py_modules=[], extras_require={"dev": []})\n' > setup.py
+    python3 -m pip install --disable-pip-version-check --no-index --no-deps --no-build-isolation --target t .[dev]
+works:
+    printf 'from setuptools import setup\nsetup(name="demo", version="0.1", py_modules=[], extras_require={"dev": []})\n' > setup.py
+    python3 -m pip install --disable-pip-version-check --no-index --no-deps --no-build-isolation --target t '.[dev]'
+
+== zsh-nomatch-glob
+tool: shell
+os: any
+shell: zsh
+seen: no matches found:
+cause: zsh stops a command when an unquoted glob matches no file.
+write: rm -f DIR/*.o(N) ((N) allows no match), or quote it if a program reads the pattern
+ref: man zshoptions, NOMATCH; man zshexpn, Glob Qualifiers (N)
+fails:
+    mkdir build
+    rm build/*.o
+works:
+    mkdir build
+    rm -f build/*.o(N)
+not: rm: build/a.o: No such file or directory
+
+== zsh-test-double-equals
+tool: shell
+os: any
+shell: zsh
+seen-re: (zsh|:[0-9]+): = not found
+cmd-re: \[\s[^]]*==
+cause: zsh reads a word starting with = as a command path, so == looks for a command named =.
+write: [ "$a" = "$b" ] (one =), or [[ $a == $b ]]
+ref: man zshexpn, '=' expansion
+fails:
+    a=x
+    [ "$a" == "x" ]
+works:
+    a=x
+    [ "$a" = "x" ]
+not: zsh:1: == not found
+
+== zsh-equals-word
+tool: shell
+os: any
+shell: zsh
+seen-re: (zsh|:[0-9]+): ==+ not found
+cause: zsh treats an unquoted word starting with = as =cmd expansion and finds no such command.
+write: echo '=== TITLE ===' (quote words that start with =)
+ref: man zshexpn, '=' expansion
+fails:
+    echo === Build ===
+works:
+    echo '=== Build ==='
+not: zsh:1: = not found
+
+== zsh-cd-two-args
+tool: shell
+os: any
+shell: zsh
+seen: string not in pwd:
+cause: zsh reads cd A B as "replace A with B in the current path", so a path with an unquoted space fails.
+write: cd "DIR WITH SPACES" (quote the path)
+ref: man zshbuiltins, cd old new
+fails:
+    mkdir "My Folder"
+    cd My Folder
+works:
+    mkdir "My Folder"
+    cd "My Folder"
+
+== zsh-var-not-split
+tool: shell
+os: any
+shell: zsh
+seen-re: (zsh|:[0-9]+): command not found: \S+ \S
+cause: zsh does not split an unquoted $var on spaces, so the whole string is one command name.
+write: cmd=(ls -la); "${cmd[@]}", or ${=CMD} to split in zsh
+ref: man zshoptions, SH_WORD_SPLIT
+fails:
+    CMD="ls -la"
+    $CMD
+works:
+    cmd=(ls -la)
+    "${cmd[@]}"
+not: zsh:1: command not found: lsx
+
+== zsh-case-expansion
+tool: shell
+os: any
+shell: zsh
+seen-re: (zsh|:[0-9]+): bad substitution
+cmd-re: \$\{\w+(,,?|\^\^?)\}
+cause: ${var,,} and ${var^^} are bash 4 syntax; zsh writes them ${var:l} and ${var:u}.
+write: ${var:l} for lower case, ${var:u} for upper case
+ref: man zshexpn, Modifiers (l, u)
+fails:
+    x=ABC
+    echo ${x,,}
+works:
+    x=ABC
+    echo ${x:l}
+
+== zsh-read-prompt
+tool: shell
+os: any
+shell: zsh
+seen: -p: no coprocess
+cause: In zsh, read -p reads from a coprocess; a prompt goes after ? in the first name.
+write: read "NAME?Prompt: ", or printf 'Prompt: '; read NAME
+ref: man zshbuiltins, read
+fails:
+    printf 'Ann\n' | read -p 'Name: ' name
+works:
+    printf 'Ann\n' | read 'name?Name: '
+
+== zsh-unmatched-quote
+tool: shell
+os: any
+shell: zsh
+seen-re: (zsh|:[0-9]+): unmatched ['"]
+cause: A quote was never closed; an apostrophe inside '...' ends the quote early.
+write: "it's", or 'it'\''s' for an apostrophe inside single quotes
+ref: man zshmisc, QUOTING
+fails:
+    echo 'it's here'
+works:
+    echo "it's here"
+
+== zsh-dot-no-slash
+tool: shell
+os: any
+shell: zsh
+seen-re: (?m):\.:[0-9]+: no such file or directory: [^/\s]+$
+cause: zsh looks up a dot-sourced name without a slash in PATH, not in the current folder.
+write: . ./FILE (add ./), or source FILE
+ref: man zshbuiltins, . file
+fails:
+    printf 'X=1\n' > env.sh
+    . env.sh
+works:
+    printf 'X=1\n' > env.sh
+    . ./env.sh
+not: zsh:1: no such file or directory: env.sh

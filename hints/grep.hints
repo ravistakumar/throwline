@@ -1,0 +1,18 @@
+# grep: rows for failures of grep. Format: see docs/rows.md.
+# macOS ships BSD grep ("BSD grep, GNU compatible"). Each row below was replayed against /usr/bin/grep on macOS.
+
+== grep-perl-regex
+tool: grep
+os: darwin
+seen: grep: invalid option -- P
+needs: perl
+cause: BSD grep (macOS) has no -P (Perl regular expressions).
+write: grep -E 'RE' FILE (for \K or lookarounds: perl -nle 'print $& if /RE/' FILE)
+ref: man grep, synopsis; man perlre, \K
+fails:
+    printf 'version=1.2.3\n' > f.txt
+    grep -oP 'version=\K[0-9.]+' f.txt
+works:
+    printf 'version=1.2.3\n' > f.txt
+    perl -nle 'print $& if /version=\K[0-9.]+/' f.txt
+not: grep: invalid option -- T

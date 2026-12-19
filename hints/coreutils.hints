@@ -1,0 +1,153 @@
+# coreutils: rows for GNU coreutils habits that fail on macOS's BSD tools
+# (cp, mv, ln, du, head, cut, realpath, install). Format: see docs/rows.md.
+# Each row below was replayed against the BSD tool that macOS ships.
+
+== cp-parents
+tool: cp
+os: darwin
+seen: cp: illegal option -- -
+cmd-re: --parents
+needs: rsync
+cause: BSD cp (macOS) has no --parents; rsync -R copies a path and creates its folders under DIR.
+write: rsync -R PATH DIR/
+ref: man cp, synopsis; man rsync, option -R
+fails:
+    mkdir -p a/b out
+    touch a/b/f
+    cp --parents a/b/f out
+works:
+    mkdir -p a/b out
+    touch a/b/f
+    rsync -R a/b/f out/
+not: cp: illegal option -- t
+
+== cp-target-dir
+tool: cp
+os: darwin
+seen: cp: illegal option -- t
+cause: BSD cp (macOS) has no -t; put the target folder last.
+write: cp FILE... DIR (from xargs: xargs -J % cp % DIR)
+ref: man cp, synopsis; man xargs, option -J
+fails:
+    mkdir out
+    touch a.txt b.txt
+    cp -t out a.txt b.txt
+works:
+    mkdir out
+    touch a.txt b.txt
+    cp a.txt b.txt out
+not: cp: illegal option -- -
+
+== mv-target-dir
+tool: mv
+os: darwin
+seen: mv: illegal option -- t
+cause: BSD mv (macOS) has no -t; put the target folder last.
+write: mv FILE... DIR (from xargs: xargs -J % mv % DIR)
+ref: man mv, synopsis; man xargs, option -J
+fails:
+    mkdir out
+    touch a.txt b.txt
+    printf 'a.txt\nb.txt\n' | xargs mv -t out
+works:
+    mkdir out
+    touch a.txt b.txt
+    printf 'a.txt\nb.txt\n' | xargs -J % mv % out
+not: mv: illegal option -- T
+
+== ln-relative
+tool: ln
+os: darwin
+seen: ln: illegal option --
+cmd-re: (^|\s)(-[A-Za-z]*r[A-Za-z]*|--relative)(\s|$)
+cause: BSD ln (macOS) has no -r; a relative link target is read from the link's own folder, so write it that way.
+write: ln -s ../TARGET DIR/NAME
+ref: man ln, synopsis; man 7 symlink
+fails:
+    mkdir d
+    touch f
+    ln -sr f d/link
+works:
+    mkdir d
+    touch f
+    ln -s ../f d/link
+not: ln: d/link: File exists
+
+== du-max-depth
+tool: du
+os: darwin
+seen: du: unrecognized option `--max-depth
+cause: BSD du (macOS) spells --max-depth=N as -d N.
+write: du -h -d 1 DIR
+ref: man du, option -d
+fails:
+    mkdir -p d/e
+    du -h --max-depth=1 .
+works:
+    mkdir -p d/e
+    du -h -d 1 .
+not: du: invalid option -- b
+
+== head-negative-count
+tool: head
+os: darwin
+seen: head: illegal line count -- -
+cause: BSD head (macOS) takes no negative count; this awk prints all but the last N lines.
+write: awk -v n=N 'NR>n{print a[NR%n]} {a[NR%n]=$0}' FILE
+ref: man head, option -n
+fails:
+    printf 'a\nb\nc\n' > f.txt
+    head -n -1 f.txt
+works:
+    printf 'a\nb\nc\n' > f.txt
+    awk -v n=1 'NR>n{print a[NR%n]} {a[NR%n]=$0}' f.txt
+not: head: illegal byte count -- -1
+
+== cut-complement
+tool: cut
+os: darwin
+seen: cut: illegal option -- -
+cmd-re: --complement
+cause: BSD cut (macOS) has no --complement; list the fields to keep instead.
+write: cut -d, -f2- FILE
+ref: man cut, option -f
+fails:
+    printf 'a,b,c\n' > f.txt
+    cut -d, -f1 --complement f.txt
+works:
+    printf 'a,b,c\n' > f.txt
+    cut -d, -f2- f.txt
+not: cut: option requires an argument -- f
+
+== realpath-relative-to
+tool: realpath
+os: darwin
+seen: realpath: illegal option -- -
+cmd-re: --relative-to
+needs: python3
+cause: BSD realpath (macOS) has no --relative-to.
+write: python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))' PATH DIR
+ref: man realpath, synopsis
+fails:
+    mkdir -p a/b c
+    realpath --relative-to=c a/b
+works:
+    mkdir -p a/b c
+    python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))' a/b c
+not: realpath: a/b: No such file or directory
+
+== install-parents
+tool: install
+os: darwin
+seen-re: usage: install \[-bCcpSsUv\]|/INS@[^:]*: No such file or directory
+cmd-re: (^|[;&|(]|sudo)\s*(\S*/)?install\s([^;&|]*\s)?-[A-Za-z]*D
+cause: BSD install (macOS) reads -D as a DESTDIR root and does not create parent folders.
+write: mkdir -p DIR && install -m 644 FILE DIR/
+ref: man install, options -D and -d
+fails:
+    touch f
+    install -D -m 644 f a/b/f
+works:
+    touch f
+    mkdir -p a/b && install -m 644 f a/b/
+not: install: f: No such file or directory

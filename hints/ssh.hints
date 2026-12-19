@@ -1,0 +1,48 @@
+# ssh, scp, rsync: rows for failures that replay with no network. Format: see docs/rows.md.
+# macOS ships openrsync, which speaks the rsync 2.6.9 protocol and lacks many rsync 3 options.
+
+== rsync-info-progress
+tool: rsync
+os: darwin
+seen: rsync: unrecognized option `--info=
+cause: macOS rsync is openrsync, which has no --info; it came in rsync 3.1.
+write: rsync -a --progress SRC DST
+ref: rsync --version
+ref: man rsync, option --progress
+ref: https://download.samba.org/pub/rsync/NEWS (3.1.0)
+fails:
+    mkdir src && printf 'hi\n' > src/a.txt
+    rsync -a --info=progress2 src/ dst/
+works:
+    mkdir src && printf 'hi\n' > src/a.txt
+    rsync -a --progress src/ dst/
+
+== rsync-mkpath
+tool: rsync
+os: darwin
+seen: rsync: unrecognized option `--mkpath'
+cause: macOS rsync is openrsync, which has no --mkpath; it came in rsync 3.2.3.
+write: mkdir -p DIR && rsync -a SRC DIR/
+ref: rsync --version
+ref: https://download.samba.org/pub/rsync/NEWS (3.2.3)
+fails:
+    mkdir src && printf 'hi\n' > src/a.txt
+    rsync -a --mkpath src/ out/a/b/
+works:
+    mkdir src && printf 'hi\n' > src/a.txt
+    mkdir -p out/a/b && rsync -a src/ out/a/b/
+
+== rsync-old-option
+tool: rsync
+os: darwin
+seen: rsync: unrecognized option
+cause: macOS rsync is openrsync, which speaks rsync 2.6.9 and lacks many rsync 3 options.
+write: pick an equivalent from rsync --help, or drop the option
+ref: rsync --version
+ref: rsync --help
+fails:
+    mkdir src && printf 'hi\n' > src/a.txt
+    rsync -a --chown=0:0 src/ dst/
+works:
+    mkdir src && printf 'hi\n' > src/a.txt
+    rsync -a src/ dst/

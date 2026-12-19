@@ -1,0 +1,47 @@
+# unzip, zip, gzip: rows for failures of archive tools other than tar. Format: see docs/rows.md.
+
+== unzip-not-zip
+tool: unzip
+os: any
+seen: End-of-central-directory signature not found
+cause: The file is not a zip archive; a failed download often saves an HTML error page.
+write: file FILE shows what it is; download again with curl -fL -o FILE URL
+ref: man curl, option --fail
+needs: zip
+fails:
+    printf '<!DOCTYPE html>\n<html><body>Not Found</body></html>\n' > pkg.zip
+    unzip -q pkg.zip -d out
+works:
+    printf 'hi\n' > a.txt && zip -q pkg.zip a.txt
+    unzip -q pkg.zip -d out
+not: unzip:  cannot find or open pkg.zip, pkg.zip.zip or pkg.zip.ZIP.
+
+== unzip-replace-prompt
+tool: unzip
+os: any
+seen: EOF or read error, treating as "[N]one"
+cause: unzip asked whether to replace files; with no terminal it kept them.
+write: unzip -o FILE to replace, -n to keep, or -d NEWDIR to extract elsewhere
+ref: man unzip, options -o and -n
+needs: zip
+fails:
+    mkdir d && printf 'hi\n' > d/a.txt && zip -q -r pkg.zip d
+    unzip -q pkg.zip
+works:
+    mkdir d && printf 'hi\n' > d/a.txt && zip -q -r pkg.zip d
+    unzip -q -o pkg.zip
+
+== gzip-not-gzip
+tool: gzip
+tool: gunzip
+os: any
+seen: not in gzip format
+cause: The file is not gzip data; it may be a zip, a plain tar or an error page.
+write: file FILE shows the real type: zip needs unzip, plain tar needs tar -xf
+ref: man gzip
+fails:
+    printf '<html>Not Found</html>\n' > pkg.tar.gz
+    gunzip pkg.tar.gz
+works:
+    printf 'hi\n' > pkg.tar && gzip pkg.tar
+    gunzip pkg.tar.gz

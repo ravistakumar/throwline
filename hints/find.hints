@@ -1,0 +1,103 @@
+# find: rows for failures of find. Format: see docs/rows.md.
+# macOS ships BSD find. Each row below was replayed against /usr/bin/find on macOS.
+
+== find-no-path
+tool: find
+os: darwin
+seen: usage: find [-H | -L | -P]
+seen-re: find: illegal option -- [a-z]
+cmd-re: \bfind(\s+-[HLPEXdsx]+)*\s+-[a-z]{2,}
+cause: BSD find (macOS) needs a starting folder, such as ., before the expression.
+write: find . -name 'PATTERN'
+ref: man find, synopsis
+fails:
+    touch a.txt
+    find -name '*.txt'
+works:
+    touch a.txt
+    find . -name '*.txt'
+not: find: illegal option -- -
+
+== find-printf
+tool: find
+os: darwin
+seen: -printf: unknown primary or operator
+needs: stat
+cause: BSD find (macOS) has no -printf; stat -f prints file fields: %N name, %z size, %m mtime.
+write: find . -type f -exec stat -f '%m %z %N' {} +
+ref: man find, primaries; man stat, option -f
+fails:
+    printf 'abc' > a.txt
+    find . -type f -printf '%T@ %s %p\n'
+works:
+    printf 'abc' > a.txt
+    find . -type f -exec stat -f '%m %z %N' {} +
+not: find: -fprintf: unknown primary or operator
+
+== find-regextype
+tool: find
+os: darwin
+seen: -regextype: unknown primary or operator
+cause: BSD find (macOS) has no -regextype; -E before the path turns on extended regular expressions.
+write: find -E . -regex '.*\.(js|ts)'
+ref: man find, option -E
+fails:
+    touch a.js b.md
+    find . -regextype posix-extended -regex '.*\.(js|ts)'
+works:
+    touch a.js b.md
+    find -E . -regex '.*\.(js|ts)'
+not: find: -regex: requires additional arguments
+
+== find-perm-slash
+tool: find
+os: darwin
+seen: illegal mode string
+cmd-re: -perm\s+/
+cause: BSD find (macOS) writes "any of these bits" as -perm +MODE; the /MODE form is an error.
+write: find . -type f -perm +111
+ref: man find, primary -perm
+fails:
+    touch a b
+    chmod +x a
+    find . -type f -perm /111
+works:
+    touch a b
+    chmod +x a
+    find . -type f -perm +111
+not: find: -perm: requires additional arguments
+
+== find-executable
+tool: find
+os: darwin
+seen: -executable: unknown primary or operator
+cause: BSD find (macOS) has no -executable; -perm +111 finds files with any execute bit set.
+write: find . -type f -perm +111
+ref: man find, primary -perm
+fails:
+    touch a b
+    chmod +x a
+    find . -type f -executable
+works:
+    touch a b
+    chmod +x a
+    find . -type f -perm +111
+not: find: -readable: unknown primary or operator
+
+== find-exec-plus-last
+tool: find
+os: darwin
+seen: no terminating ";" or "+"
+cmd-re: \{\}\s+[^\s;+\\].*\s\+
+cause: With -exec ... + the {} must be the last word before the +, so find saw no terminator.
+write: find . -name 'PATTERN' -exec cp {} DIR \;
+ref: man find, primary -exec
+fails:
+    mkdir out
+    touch a.txt
+    find . -maxdepth 1 -name '*.txt' -exec cp {} out +
+works:
+    mkdir out
+    touch a.txt
+    find . -maxdepth 1 -name '*.txt' -exec cp {} out \;
+not: cp: out: Not a directory

@@ -1,0 +1,48 @@
+# xargs: rows for failures of xargs. Format: see docs/rows.md.
+# macOS ships BSD xargs. Each row below was replayed against /usr/bin/xargs on macOS.
+
+== xargs-delimiter
+tool: xargs
+os: darwin
+seen: xargs: invalid option -- d
+needs: tr
+cause: BSD xargs (macOS) has no -d; turn each newline into a NUL and read with -0.
+write: tr '\n' '\0' < FILE | xargs -0 CMD
+ref: man xargs, option -0
+fails:
+    printf 'a b\nc\n' > list.txt
+    xargs -d '\n' -n1 echo < list.txt
+works:
+    printf 'a b\nc\n' > list.txt
+    tr '\n' '\0' < list.txt | xargs -0 -n1 echo
+not: xargs: invalid option -- e
+
+== xargs-replace-lower-i
+tool: xargs
+os: darwin
+seen: xargs: invalid option -- i
+cause: BSD xargs (macOS) has no -i; -I takes the placeholder as its own argument.
+write: xargs -I {} CMD {}
+ref: man xargs, option -I
+fails:
+    printf 'a\nb\n' > list.txt
+    xargs -i echo 'got {}' < list.txt
+works:
+    printf 'a\nb\n' > list.txt
+    xargs -I {} echo 'got {}' < list.txt
+not: xargs: invalid option -- e
+
+== xargs-arg-file
+tool: xargs
+os: darwin
+seen: xargs: invalid option -- a
+cause: BSD xargs (macOS) has no -a; it reads arguments from standard input only.
+write: xargs CMD < FILE
+ref: man xargs, description
+fails:
+    printf 'a\nb\n' > list.txt
+    xargs -a list.txt echo
+works:
+    printf 'a\nb\n' > list.txt
+    xargs echo < list.txt
+not: xargs: invalid option -- e

@@ -1,0 +1,156 @@
+# node: rows for failures of node, npm and npx around the code, not errors in the code itself.
+# Format: see docs/rows.md.
+#
+# npm scripts keep npm's cache in their own folder and never ask the registry: every
+# dependency they install is a local folder.
+
+== npm-no-package-json
+tool: npm
+os: any
+seen: Could not read package.json: Error: ENOENT
+cause: npm found no package.json in this folder or in any folder above it.
+write: cd DIR (the folder with package.json), or npm --prefix DIR run NAME
+ref: npm help folders
+fails:
+    export npm_config_cache=$PWD/.npm npm_config_update_notifier=false
+    mkdir -p web scripts
+    printf '{"name":"web","version":"1.0.0","scripts":{"build":"echo built"}}\n' > web/package.json
+    cd scripts
+    npm run build
+works:
+    export npm_config_cache=$PWD/.npm npm_config_update_notifier=false
+    mkdir -p web scripts
+    printf '{"name":"web","version":"1.0.0","scripts":{"build":"echo built"}}\n' > web/package.json
+    cd scripts
+    npm --prefix ../web run build
+
+== npm-placeholder-test
+tool: npm
+os: any
+seen: echo "Error: no test specified" && exit 1
+cause: npm init writes a placeholder test script that prints this error and exits 1.
+write: set a real test script, e.g. npm pkg set scripts.test="node --test"
+ref: npm help init
+fails:
+    export npm_config_cache=$PWD/.npm npm_config_update_notifier=false
+    mkdir app && cd app
+    npm init -y > /dev/null
+    printf 'const test = require("node:test");\ntest("adds", () => {});\n' > add.test.js
+    npm test
+works:
+    export npm_config_cache=$PWD/.npm npm_config_update_notifier=false
+    mkdir app && cd app
+    npm init -y > /dev/null
+    printf 'const test = require("node:test");\ntest("adds", () => {});\n' > add.test.js
+    npm pkg set scripts.test="node --test"
+    npm test
+not: Error: no test specified
+
+== npm-script-tool-missing
+tool: npm
+os: any
+seen-re: (?m)^sh: (1: )?[^ :]+: (command )?not found$
+cmd-re: \bnpm\s+(run|run-script|test|start|t)\b
+cause: npm scripts find tools in node_modules/.bin, and this program is in neither it nor PATH.
+write: npm ci (or npm install), then npm run NAME again
+ref: npm help scripts
+fails:
+    export npm_config_cache=$PWD/.npm npm_config_update_notifier=false npm_config_audit=false npm_config_fund=false
+    mkdir -p tools/hello
+    printf '{"name":"hello","version":"1.0.0","bin":{"hello":"cli.js"}}\n' > tools/hello/package.json
+    printf '#!/usr/bin/env node\nconsole.log("built");\n' > tools/hello/cli.js
+    printf '{"name":"app","version":"1.0.0","scripts":{"build":"hello"},"devDependencies":{"hello":"file:tools/hello"}}\n' > package.json
+    npm run build
+works:
+    export npm_config_cache=$PWD/.npm npm_config_update_notifier=false npm_config_audit=false npm_config_fund=false
+    mkdir -p tools/hello
+    printf '{"name":"hello","version":"1.0.0","bin":{"hello":"cli.js"}}\n' > tools/hello/package.json
+    printf '#!/usr/bin/env node\nconsole.log("built");\n' > tools/hello/cli.js
+    printf '{"name":"app","version":"1.0.0","scripts":{"build":"hello"},"devDependencies":{"hello":"file:tools/hello"}}\n' > package.json
+    npm install
+    npm run build
+not: ./build.sh: line 2: hello: command not found
+
+== node-esm-no-extension
+tool: node
+os: any
+seen: ERR_MODULE_NOT_FOUND
+seen-re: Cannot find module '[^']*/[^'/.]+' imported from
+cause: ES module imports must name the file in full; Node adds no .js and looks for no index.js.
+write: name the file in full: import { x } from "./NAME.js"
+ref: https://nodejs.org/api/esm.html#mandatory-file-extensions
+fails:
+    printf 'export const x = 1;\n' > lib.mjs
+    printf 'import { x } from "./lib";\nconsole.log(x);\n' > app.mjs
+    node app.mjs
+works:
+    printf 'export const x = 1;\n' > lib.mjs
+    printf 'import { x } from "./lib.mjs";\nconsole.log(x);\n' > app.mjs
+    node app.mjs
+
+== node-ts-import-js
+tool: node
+os: any
+seen: ERR_MODULE_NOT_FOUND
+seen-re: Cannot find module '[^']+\.js' imported from \S+\.[mc]?ts(\s|$)
+cause: Node runs .ts files as they are, and does not map an import of ./NAME.js to ./NAME.ts.
+write: import from "./NAME.ts" when Node runs the .ts files itself
+ref: https://nodejs.org/api/typescript.html#type-stripping
+fails:
+    printf 'export const n = 1;\n' > lib.ts
+    printf 'import { n } from "./lib.js";\nconsole.log(n);\n' > app.ts
+    node app.ts
+works:
+    printf 'export const n = 1;\n' > lib.ts
+    printf 'import { n } from "./lib.ts";\nconsole.log(n);\n' > app.ts
+    node app.ts
+
+== node-ts-type-import
+tool: node
+os: any
+seen: does not provide an export named
+seen-re: The requested module '[^']+\.[mc]?ts' does not provide an export named
+cause: Node erases types from .ts files, so a type or interface has no run-time export.
+write: import type { NAME } from "./FILE.ts" for interfaces and types
+ref: https://nodejs.org/api/typescript.html#type-stripping
+fails:
+    printf 'export interface User { name: string }\n' > types.ts
+    printf 'import { User } from "./types.ts";\nconst u: User = { name: "a" };\nconsole.log(u.name);\n' > app.ts
+    node app.ts
+works:
+    printf 'export interface User { name: string }\n' > types.ts
+    printf 'import type { User } from "./types.ts";\nconst u: User = { name: "a" };\nconsole.log(u.name);\n' > app.ts
+    node app.ts
+not: SyntaxError: The requested module './lib.js' does not provide an export named 'User'
+
+== node-ts-syntax
+tool: node
+os: any
+seen: ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX
+seen: is not supported in strip-only mode
+cause: Node runs .ts files by erasing types, and this syntax needs generated code.
+write: node --experimental-transform-types FILE.ts, or use a const object for enum
+ref: https://nodejs.org/api/typescript.html#type-stripping
+fails:
+    printf 'enum Color { Red, Green }\nconsole.log(Color.Red);\n' > app.ts
+    node app.ts
+works:
+    printf 'const Color = { Red: 0, Green: 1 } as const;\nconsole.log(Color.Red);\n' > app.ts
+    node app.ts
+
+== node-test-folder
+tool: node
+os: any
+seen: requireStack: []
+cmd-re: \bnode\b[^;&|]*\s--test(\s|$)
+cause: node --test treats each argument as a file or glob, not a folder.
+write: node --test with no path, or a glob: node --test 'test/**/*.test.js'
+ref: https://nodejs.org/api/test.html#running-tests-from-the-command-line
+fails:
+    mkdir test
+    printf 'const test = require("node:test");\ntest("adds", () => {});\n' > test/add.test.js
+    node --test test/
+works:
+    mkdir test
+    printf 'const test = require("node:test");\ntest("adds", () => {});\n' > test/add.test.js
+    node --test 'test/**/*.test.js'

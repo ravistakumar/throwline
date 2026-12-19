@@ -1,0 +1,60 @@
+# date: rows for failures of date. Format: see docs/rows.md.
+# macOS ships BSD date. Each row below was replayed against /bin/date on macOS.
+# The -d rows share one seen text; the cmd-re picks the row, and the more specific rows come first.
+
+== date-d-epoch
+tool: date
+os: darwin
+seen: date: illegal option --
+cmd-re: (^|\s)(-d|--date)(\s+|=)?['"]?@[0-9]
+cause: BSD date (macOS) has no -d; -r takes seconds since the epoch.
+write: date -r SECONDS '+%Y-%m-%d %H:%M:%S'
+ref: man date, option -r
+fails:
+    date -d @1700000000
+works:
+    date -r 1700000000 '+%Y-%m-%d %H:%M:%S'
+not: date: illegal time format
+
+== date-d-relative
+tool: date
+os: darwin
+seen: date: illegal option --
+cmd-re: (^|\s)(-d|--date)
+cmd-re: (?i)(yesterday|tomorrow|ago|[0-9]+\s*(sec|min|hour|day|week|month|year))
+cause: BSD date (macOS) has no -d; -v moves the date instead: -v-1d, -v+2H, -v-1m.
+write: date -v-1d +%Y-%m-%d
+ref: man date, option -v
+fails:
+    date -d yesterday +%Y-%m-%d
+works:
+    date -v-1d +%Y-%m-%d
+not: -1x: Cannot apply date adjustment
+
+== date-iso-8601
+tool: date
+os: darwin
+seen: date: illegal option --
+cmd-re: --iso-8601
+cause: BSD date (macOS) spells --iso-8601 as -I: -I for the date, -Iseconds for date and time.
+write: date -Iseconds
+ref: man date, option -I
+fails:
+    date --iso-8601=seconds
+works:
+    date -Iseconds
+not: date: illegal time format
+
+== date-d-parse
+tool: date
+os: darwin
+seen: date: illegal option --
+cmd-re: (^|\s)(-d|--date)
+cause: BSD date (macOS) has no -d; -j -f FORMAT parses a date without setting the clock.
+write: date -j -f '%Y-%m-%d %H:%M:%S' '2024-01-02 00:00:00' +%s
+ref: man date, options -j and -f
+fails:
+    date -d '2024-01-02' +%s
+works:
+    date -j -f '%Y-%m-%d %H:%M:%S' '2024-01-02 00:00:00' +%s
+not: date: illegal time format

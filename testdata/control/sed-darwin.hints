@@ -1,0 +1,18 @@
+# Control row for macOS: a copy of the first shipped row, kept here so engine tests do not depend
+# on the rows in hints/, which change.
+
+== control-sed-inplace-suffix
+tool: sed
+os: darwin
+seen: invalid command code
+cmd-re: (^|\s)-i(\s|$)
+cause: BSD sed (macOS) reads the argument after -i as the backup suffix.
+write: sed -i '' 's/a/b/' FILE
+ref: man sed, option -i
+fails:
+    printf 'a\n' > f.txt
+    sed -i 's/a/b/' f.txt
+works:
+    printf 'a\n' > f.txt
+    sed -i '' 's/a/b/' f.txt
+not: sed: 1: "s/a/b": unterminated substitute pattern

@@ -1,0 +1,58 @@
+# tar: rows for failures of tar. Format: see docs/rows.md.
+# macOS ships bsdtar (libarchive) as tar. Each row below was replayed against /usr/bin/tar on macOS.
+
+== tar-wildcards
+tool: tar
+os: darwin
+seen: Option --wildcards
+seen: is not supported
+cause: bsdtar (macOS tar) has no --wildcards; it already matches member names as shell patterns.
+write: tar -xf ARCHIVE '*.txt'
+ref: man tar, section Description (pattern arguments)
+fails:
+    mkdir d out
+    touch d/a.txt d/b.md
+    tar -cf x.tar d
+    tar -xf x.tar -C out --wildcards '*.txt'
+works:
+    mkdir d out
+    touch d/a.txt d/b.md
+    tar -cf x.tar d
+    tar -xf x.tar -C out '*.txt'
+not: tar: Option --sort=name is not supported
+
+== tar-transform
+tool: tar
+os: darwin
+seen: Option --transform
+seen: is not supported
+cause: bsdtar (macOS tar) has no --transform; -s '/OLD/NEW/' renames members as they are read or written.
+write: tar -xf ARCHIVE -s '/^OLD/NEW/'
+ref: man tar, option -s
+fails:
+    mkdir d out
+    touch d/a.txt
+    tar -cf x.tar d
+    tar -xf x.tar -C out --transform 's/^d/e/'
+works:
+    mkdir d out
+    touch d/a.txt
+    tar -cf x.tar d
+    tar -xf x.tar -C out -s '/^d/e/'
+not: tar: Option --sort=name is not supported
+
+== tar-not-an-archive
+tool: tar
+os: darwin
+seen: Error opening archive: Unrecognized archive format
+needs: file
+cause: bsdtar (macOS tar) found no archive format it knows in the file.
+write: file ARCHIVE (if it is HTML or text, download again: curl -fL -o ARCHIVE URL)
+ref: man tar; man file; man curl, option -f
+fails:
+    printf '<!DOCTYPE html>\n<html><body>Not Found</body></html>\n' > x.tar.gz
+    tar -xzf x.tar.gz
+works:
+    printf '<!DOCTYPE html>\n<html><body>Not Found</body></html>\n' > x.tar.gz
+    file x.tar.gz
+not: tar: x.tar.gz: m: No such file or directory

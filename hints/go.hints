@@ -1,0 +1,272 @@
+# go: rows for failures of the go command around the code, not compiler errors.
+# Format: see docs/rows.md.
+#
+# Every script keeps the build cache in its own folder (GOCACHE) and never downloads a
+# toolchain (GOTOOLCHAIN=local). Modules live in a subfolder because go ignores a go.mod
+# that sits directly in the system temp folder, which is where replay runs.
+
+== go-no-go-mod
+tool: go
+os: any
+seen: go.mod file not found in current directory or any parent directory; see
+cause: Go finds the module by looking for go.mod here and in parent folders, and found none.
+write: cd to the folder with go.mod, or run go mod init example.com/NAME
+ref: go help go.mod
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir app && cd app
+    printf 'package main\n\nfunc main() {}\n' > main.go
+    go build .
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir app && cd app
+    printf 'package main\n\nfunc main() {}\n' > main.go
+    go mod init example.com/app
+    go build .
+not: go: go.mod file not found in current directory or any parent directory.
+
+== go-other-module
+tool: go
+os: any
+seen: does not contain main module or its selected dependencies
+cause: Go matches ./... only inside the current module; that code is under another go.mod.
+write: cd DIR && go test ./... where DIR holds the go.mod for that code
+ref: go help packages, section File system patterns
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p repo/svc && cd repo
+    printf 'module example.com/svc\n\ngo 1.22\n' > svc/go.mod
+    printf 'package svc\n' > svc/svc.go
+    go test ./...
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p repo/svc && cd repo
+    printf 'module example.com/svc\n\ngo 1.22\n' > svc/go.mod
+    printf 'package svc\n' > svc/svc.go
+    cd svc
+    go test ./...
+not: pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies
+
+== go-nested-module
+tool: go
+os: any
+seen: does not contain package
+seen-re: main module \([^)]+\) does not contain package
+cause: That folder has its own go.mod, so its packages form a separate module.
+write: cd DIR && go build . (DIR is the folder with its own go.mod)
+ref: go help packages, section File system patterns
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/tools && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'module example.com/tools\n\ngo 1.22\n' > tools/go.mod
+    printf 'package tools\n' > tools/tools.go
+    go build ./tools
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/tools && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'module example.com/tools\n\ngo 1.22\n' > tools/go.mod
+    printf 'package tools\n' > tools/tools.go
+    cd tools
+    go build .
+
+== go-path-needs-dot-slash
+tool: go
+os: any
+seen: is not in std
+cmd-re: \bgo\s+(build|run|test|vet|install|list)\b[^;&|]*\s[A-Za-z_][A-Za-z0-9_-]*/[A-Za-z0-9_./-]*\s*($|[;&|])
+cause: Without ./ Go reads a path as an import path, and dotless ones mean the standard library.
+write: go build ./cmd/NAME (start folder paths with ./)
+ref: go help importpath; go help packages
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/app && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > cmd/app/main.go
+    go build cmd/app
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/app && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > cmd/app/main.go
+    go build ./cmd/app
+
+== go-no-go-files
+tool: go
+os: any
+seen: no Go files in
+cause: The folder named (the current one when none is named) holds no .go files; ./... also takes every folder below.
+write: go build ./... (or go build ./cmd/NAME)
+ref: go help packages
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/app && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > cmd/app/main.go
+    go build
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/app && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > cmd/app/main.go
+    go build ./...
+not: example.com/m: no non-test Go files in m
+
+== go-build-constraints
+tool: go
+os: any
+seen: build constraints exclude all Go files in
+cause: Every .go file there has a build constraint that this build does not meet.
+write: go build -tags NAME . (or set GOOS), as the //go:build lines ask
+ref: go help buildconstraint
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf '//go:build integration\n\npackage m\n' > m.go
+    go build .
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf '//go:build integration\n\npackage m\n' > m.go
+    go build -tags integration .
+
+== go-files-not-package
+tool: go
+os: any
+seen: # command-line-arguments
+seen: undefined:
+cmd-re: \.go(\s|$)
+cause: Given .go files, Go compiles only those, not the rest of the package.
+write: go run . (or go build ., go test .): name the folder, not .go files
+ref: go help packages
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() { helper() }\n' > main.go
+    printf 'package main\n\nfunc helper() {}\n' > helper.go
+    go run main.go
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() { helper() }\n' > main.go
+    printf 'package main\n\nfunc helper() {}\n' > helper.go
+    go run .
+not: ./main.go:3:15: undefined: helper
+
+== go-run-several-packages
+tool: go
+os: any
+seen: matches multiple packages
+cmd-re: \bgo\s+run\b
+cause: go run builds and runs exactly one main package.
+write: go run ./cmd/NAME (one main package)
+ref: go help run
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/a m/cmd/b && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > cmd/a/main.go
+    printf 'package main\n\nfunc main() {}\n' > cmd/b/main.go
+    go run ./...
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/a m/cmd/b && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > cmd/a/main.go
+    printf 'package main\n\nfunc main() {}\n' > cmd/b/main.go
+    go run ./cmd/a
+
+== go-build-o-not-folder
+tool: go
+os: any
+seen: cannot write multiple packages to non-directory
+cause: With several packages, -o must name a folder: one that exists or ends in a slash.
+write: go build -o bin/ ./... (end the -o path with a slash)
+ref: go help build, flag -o
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/a m/cmd/b && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > cmd/a/main.go
+    printf 'package main\n\nfunc main() {}\n' > cmd/b/main.go
+    go build -o bin ./...
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/a m/cmd/b && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > cmd/a/main.go
+    printf 'package main\n\nfunc main() {}\n' > cmd/b/main.go
+    go build -o bin/ ./...
+
+== go-two-packages
+tool: go
+os: any
+seen: found packages
+seen-re: found packages \w+ \([^)]+\) and \w+ \([^)]+\) in
+cause: All non-test .go files in one folder must declare the same package name.
+write: move the other package's files to their own folder (./NAME/) and import it
+ref: go help packages, section Package names
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > main.go
+    printf 'package util\n' > util.go
+    go build ./...
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m m/util && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > main.go
+    printf 'package util\n' > util/util.go
+    go build ./...
+
+== go-main-redeclared
+tool: go
+os: any
+seen: main redeclared in this block
+cause: All .go files in a folder form one package, so two files with func main clash.
+write: put each program in its own folder: cmd/NAME/main.go
+ref: go help packages, section Package names
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir m && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > server.go
+    printf 'package main\n\nfunc main() {}\n' > seed.go
+    go build ./...
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/seed && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package main\n\nfunc main() {}\n' > server.go
+    printf 'package main\n\nfunc main() {}\n' > cmd/seed/main.go
+    go build ./...
+
+== go-run-not-main
+tool: go
+os: any
+seen: is not a main package
+cmd-re: \bgo\s+run\b
+cause: go run needs package main with func main, and this folder is a library package.
+write: go run ./cmd/NAME for a program; go test ./... for a library
+ref: go help run
+fails:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/app && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package m\n\nfunc F() {}\n' > m.go
+    printf 'package main\n\nfunc main() {}\n' > cmd/app/main.go
+    go run .
+works:
+    export GOCACHE=$PWD/.gocache GOTOOLCHAIN=local
+    mkdir -p m/cmd/app && cd m
+    printf 'module example.com/m\n\ngo 1.22\n' > go.mod
+    printf 'package m\n\nfunc F() {}\n' > m.go
+    printf 'package main\n\nfunc main() {}\n' > cmd/app/main.go
+    go run ./cmd/app
