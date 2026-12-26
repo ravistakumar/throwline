@@ -1,5 +1,7 @@
 # Demo: what an agent sees when its shell command fails
 
+![The demo in a terminal: failed commands, the one-line hints, and the Claude Code hook](../../docs/demo.gif)
+
 From a fresh clone, this takes a few seconds once Go has its build cache:
 
 ```sh

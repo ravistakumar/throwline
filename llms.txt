@@ -8,7 +8,9 @@ Program: `go install github.com/ravistakumar/throwline/cmd/throwline@latest`. Us
 
 ## Docs
 
-- [README](https://raw.githubusercontent.com/ravistakumar/throwline/main/README.md): what it is, install of the skills, the program and the plugins, exit statuses, what it never does
+- [README](https://raw.githubusercontent.com/ravistakumar/throwline/main/README.md): what it is, the short install, exit statuses, what it never does
+- [Install](https://raw.githubusercontent.com/ravistakumar/throwline/main/docs/install.md): the skills, the program, the plugins and the hook, for each agent
+- [Measured](https://raw.githubusercontent.com/ravistakumar/throwline/main/docs/measured.md): what was run, where, and what has not been run
 - [How it works](https://raw.githubusercontent.com/ravistakumar/throwline/main/docs/how-it-works.md): matching, commands and exit statuses
 - [Agents](https://raw.githubusercontent.com/ravistakumar/throwline/main/docs/agents.md): the hook for each coding agent
 - [Hints by tool](https://raw.githubusercontent.com/ravistakumar/throwline/main/docs/hints/README.md): one page per row file, each row under a heading named by its ID
